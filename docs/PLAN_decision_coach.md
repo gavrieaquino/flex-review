@@ -1,6 +1,6 @@
 # Plan: decision coach
 
-Written 2026-12-23, before any results. Waits for the owner's approval. Only the data collection is running.
+Written 2026-12-23, before any results. Approved by the owner the same day. Built in `coach.py`; not trained yet.
 
 **Goal.** Put a price on each play in a game, in win chance, so the stack sees which plays cost the most and which kinds of play
 keep costing them. After the game only.
@@ -11,7 +11,7 @@ keep costing them. After the game only.
 |---|---|
 | A death | The player who died |
 | A kill | Shared equally by the killer and assisters |
-| Tower, inhibitor, dragon, Void Grubs, Herald, Baron | The team |
+| Tower, inhibitor, dragon, Elder Dragon, Void Grubs, Herald, Baron | The team |
 
 A price is the win chance just after the play minus just before it. Being dead, and the gold paid, count at once. What the other team
 usually does next is in the price too, because the model learns what tends to follow. What they actually did next is its own play.
@@ -21,7 +21,7 @@ above. The coach also cannot say what a different choice would have done. Earlie
 
 ## The two models
 
-Both see the same moment: the lead in gold and XP, towers, inhibitors, dragons, Baron, who is dead and for how long, and the clock.
+Both see the same moment: the lead in gold and XP, towers, inhibitors, dragons, Baron, Elder, who is dead and for how long, and the clock.
 Both give the opposite answer when the teams swap.
 
 1. **Simple model.** The formula we use now, refit on Gold to Emerald games, with the clock added. This is the one to beat.
@@ -47,10 +47,17 @@ use the newest 4,000, for different questions. The games come from two patches, 
 simple model's, with the whole 95% range below zero, resampling whole games. For scale: on 450 games the gold lead alone scored 0.471 and
 the simple model 0.462. If the two models differ from game to game as much as those did, 4,000 games can reliably show a gap of about 0.004.
 
-**B. Honest percentages.** In ten equal groups, the average distance between the stated and real win rate must be 2 points or less.
+**B. Honest percentages.** In ten equal groups, the average distance between the stated and real win rate must be 2 points or less, both at
+whole minutes and at random moments. Prices are read at random moments, when the numbers can be up to a minute old.
 
 **C. Honest prices.** This matters most for a coach. For each kind of play (deaths before 15, deaths after 15, first towers, other towers,
-dragon, Baron), the win chance must match the real win rate both just before and just after it, within 3 points. A kind that fails gets no price.
+inhibitors, dragon, Elder Dragon, Void Grubs, Herald, Baron), the win chance just after it must match the real win rate within 3 points,
+separately for teams it leaves ahead and teams it leaves behind (each needs 100 plays). A kind that fails gets no price.
+
+*Changed the same evening, before any ranked result was seen.* C first also asked for a match just before the play. That was a mistake: picking
+moments because a play follows uses the future. In a simulated game with known odds, a perfect model was 5 points off before and 0 after. Teams
+that are ahead also take most Barons and towers, so judging by who was ahead does not repair it. Splitting ahead from behind is new and
+stricter: without it, a model far too sure of itself passed because its errors cancelled.
 
 | Result | What we do |
 |---|---|
@@ -77,11 +84,10 @@ else's mistake, and a sum would hide that. Each page says prices show what usual
 
 ## Steps
 
-1. Finish collecting. Games saved without positions (the first 450) are skipped, so the run now aims for 20,450.
+1. Finish collecting. Games saved without positions (the first 450) are skipped, so the run now aims for 20,600.
 2. Build the moment-by-moment view and both models, with tests on made-up games where the right price is known.
 3. Train and choose on the first 16,000. Commit the code and the chosen settings.
 4. Open the newest 4,000 once. Write the result in `docs/HISTORY.md`, pass or fail.
 5. If something passes, add prices to the reports.
 
-**Needs the owner's OK:** installing PyTorch in this project, the library that trains the network. The version without graphics card support is
-the smaller download and should do for a network this size.
+PyTorch, the library that trains the network, was installed on 2026-12-23 with the owner's OK (the version without graphics card support).

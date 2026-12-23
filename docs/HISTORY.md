@@ -4,7 +4,7 @@
 
 - **Owner's request:** a reviewer for the flex stack, in its own repo, tied to what pro games say about winning. Then: study
   how pros use the map, such as when bot and mid swap lanes.
-- **Own folder:** `C:\Users\Gavrie\flex-review`. `projects/` has a CLAUDE.md about another project that would apply here too.
+- **Own folder:** `its own folder`. `projects/` has a CLAUDE.md about another project that would apply here too.
 - **No pro VODs.** Leaguepedia publishes pro match timelines in the format Riot's API uses for ranked games: every
   player's position and gold each minute, plus every kill, tower and monster. That covers map questions at one-minute
   detail, and the same code runs on the stack's games. Video would only add what happens inside a minute.
@@ -105,3 +105,13 @@
 - The collector now also keeps positions, inhibitors and the gold for each kill. The first 450 games were saved without them, so the coach skips those.
 - First look at those 450 games: the pro win-chance model scores 0.462 log loss and one refit on them scores 0.462, so refitting the same
   simple model on nearby ranks has not helped yet. Gold lead alone scores 0.471. Minute 3 onwards, five-fold by game.
+
+## 2026-12-23 · Entry 10: decision coach built, not trained
+
+- `coach.py` turns a game into positions at any second and holds both models and the one-time final check. `prices.py` turns the result into
+  report lines. Nothing is trained on ranked games yet and none of their results have been looked at.
+- **Check C was changed before any ranked result was seen.** Its "just before the play" half would have failed a perfect model. The plan says why.
+- **Found in review and fixed:** the network's side input was scaled wrongly, Elder Dragon was counted as a normal dragon, nexus towers never came
+  back, and towers and Baron paid nothing until the next minute.
+- **Dry run on 1,350 pro games:** the simple model did better than the network on the tuning games (error 0.432 against 0.447). That is
+  few games for a network. The real test has 14,000 to learn from.

@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 from pull_stack import FLEX, by_order, player_order, riot
-from timeline import compact
+from timeline import compact, extras
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "data" / "ranked"
@@ -52,18 +52,6 @@ def describe(match: dict, tier: str) -> dict | None:
             "win": next(bool(p["win"]) for p in ps if p["teamId"] == 100), "order": order,
             "champs": by_order(ps, order, lambda p: p["championName"]), "items": by_order(ps, order, lambda p: [p[f"item{i}"] for i in range(7)]),
             "dealt": by_order(ps, order, lambda p: [p[k] for k in ("physicalDamageDealtToChampions", "magicDamageDealtToChampions", "trueDamageDealtToChampions", "totalHeal")])}
-
-
-def extras(tl: dict, order: dict[int, int]) -> dict:
-    """What pricing a play needs on top: inhibitors [sec, team that took it] and the gold for each kill [sec, victim, bounty, shutdown]."""
-    inhibitors, gold = [], []
-    for e in (e for f in tl["info"]["frames"] for e in f["events"]):
-        t = e["timestamp"] / 1000
-        if e["type"] == "BUILDING_KILL" and e.get("buildingType") == "INHIBITOR_BUILDING":
-            inhibitors.append([t, 100 if e["teamId"] == 200 else 200])
-        elif e["type"] == "CHAMPION_KILL":
-            gold.append([t, order.get(e["victimId"], 0), e.get("bounty", 0), e.get("shutdownBounty", 0)])
-    return {"inhibitors": inhibitors, "kill_gold": gold}
 
 
 def slim(match: dict, tl: dict, tier: str) -> dict | None:

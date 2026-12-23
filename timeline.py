@@ -42,6 +42,18 @@ def compact(tl: dict, order: dict[int, int] | None = None) -> dict:
     return taken_only({"frames": frames, "kills": kills, "towers": towers, "monsters": monsters})
 
 
+def extras(tl: dict, order: dict[int, int]) -> dict:
+    """What pricing a play needs on top: inhibitors [sec, team that took it] and the gold for each kill [sec, victim, bounty, shutdown]."""
+    inhibitors, gold = [], []
+    for e in (e for f in tl["info"]["frames"] for e in f["events"]):
+        t = e["timestamp"] / 1000
+        if e["type"] == "BUILDING_KILL" and e.get("buildingType") == "INHIBITOR_BUILDING":
+            inhibitors.append([t, 100 if e["teamId"] == 200 else 200])
+        elif e["type"] == "CHAMPION_KILL":
+            gold.append([t, order.get(e["victimId"], 0), e.get("bounty", 0), e.get("shutdownBounty", 0)])
+    return {"inhibitors": inhibitors, "kill_gold": gold}
+
+
 def taken_only(game: dict) -> dict:
     """Riot logs a monster that despawns as killed by team 300 (seen with leftover Void Grubs). Nobody took those."""
     game["monsters"] = [m for m in game["monsters"] if m[1] in (100, 200)]

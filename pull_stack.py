@@ -18,12 +18,12 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from timeline import compact, read, save
+from timeline import compact, extras, read, save
 
 HERE = Path(__file__).resolve().parent
 OUT, FLEX, PAUSE_S = HERE / "data" / "stack", 440, 1.25  # personal keys allow 100 calls per 2 minutes
 AGENT = "Mozilla/5.0 (hobby script)"  # Riot's firewall blocks Python's default name with a 403
-SAVED = 2  # raise when keep() stores something new; older saves are then refreshed
+SAVED = 3  # raise when keep() stores something new; older saves are then refreshed
 PAGES = 10  # hundreds of flex games to look back through for each player
 POSITIONS = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
@@ -126,7 +126,7 @@ def main() -> None:
         if not path.exists() or read(path)["info"].get("v") != SAVED:
             match = riot(cfg["match_region"], f"/lol/match/v5/matches/{m}", key)
             info = keep(match, puuids, need) if match else None
-            if info and path.exists():  # saved by an older version: the timeline is already here
+            if info and path.exists() and "kill_gold" in read(path):  # saved by an older version: the timeline is already here
                 info.pop("order")
                 save(path, {**read(path), "info": info})
                 got += 1
@@ -134,7 +134,8 @@ def main() -> None:
             tl = riot(cfg["match_region"], f"/lol/match/v5/matches/{m}/timeline", key) if info else None
             if not tl:
                 continue
-            save(path, {**compact(tl, info.pop("order")), "info": info})
+            order = info.pop("order")
+            save(path, {**compact(tl, order), **extras(tl, order), "info": info})
         got += 1
     print(f"{got} games ready. Next: stack_report.py")
 
