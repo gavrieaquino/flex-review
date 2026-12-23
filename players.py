@@ -83,6 +83,13 @@ def cs_slump(g: dict, i: int, pace: list[float], span: int = 4) -> tuple[int, in
     return a, a + span, gap[a] - gap[a + span]
 
 
+def arrow_count(value: float, pro: dict, k: str) -> int:
+    """How far from the average pro, in pro standard deviations: 0 about equal (under 0.25), then 1, 2 (from 1) or 3 (from 2).
+    Positive is above the pro average, whether or not that is good."""
+    z = (value - pro["mean"][k]) / max(pro["sd"][k], 1e-6)
+    return 0 if abs(z) < 0.25 else (1 if z > 0 else -1) * (1 + (abs(z) >= 1) + (abs(z) >= 2))
+
+
 def times(kills: list, most: int = 4) -> str:
     t = [clock(k[0]) for k in kills]
     return join(t) if len(t) <= most else ", ".join(t[:most]) + f" and {len(t) - most} more"
@@ -194,6 +201,6 @@ def breakdown(d: dict, past: list, pros: dict) -> list[dict]:
             way = -1 if k in FEWER else 1
             at_pro, slipped = way * (a[k] - pro["mean"][k]) >= 0, k not in own[0] or way * (a[k] - own[0][k]) < 0
             shade = 0 if k == "gold15" else 1 if at_pro else -1 if slipped else 0
-            table.append((label, f.format(a[k]), wide.format(pro["mean"][k]), wide.format(own[0][k]) if k in own[0] else "", shade))
+            table.append((label, f.format(a[k]), wide.format(pro["mean"][k]), wide.format(own[0][k]) if k in own[0] else "", shade, arrow_count(a[k], pro, k)))
         out.append({**advice(g, us + r, a, pro, own, role), "table": table})
     return out

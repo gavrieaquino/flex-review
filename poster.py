@@ -181,10 +181,22 @@ def curve(wc: list[float], swings: list[dict], ph: int = 210) -> str:
     return "".join(s) + f'<text x="24" y="{pad + ph + 18}" font-size="14">Minute</text></svg>'
 
 
+ARROWS = "Arrows show the distance to the average pro: one is small, two is over 1 standard deviation, three is over 2, and a dash is about equal. Up means a higher number, so up is bad for deaths."
+
+
+def arrows(n: int, colour: str) -> str:
+    """Up or down arrows (n from -3 to 3), a dash for 0."""
+    if n == 0:
+        return f'<svg width="12" height="16" viewBox="0 0 12 16" role="img" aria-label="about equal"><path d="M1 8H11" stroke="{colour}" stroke-width="3"/></svg>'
+    shape = "M6 1L11 7H7.6V15H4.4V7H1Z" if n > 0 else "M6 15L1 9H4.4V1H7.6V9H11Z"
+    paths = "".join(f'<path transform="translate({12 * i})" d="{shape}" fill="{colour}"/>' for i in range(abs(n)))
+    return f'<svg width="{12 * abs(n)}" height="16" viewBox="0 0 {12 * abs(n)} 16" role="img" aria-label="{abs(n)} {"up" if n > 0 else "down"}">{paths}</svg>'
+
+
 def player_block(name: str, champ: str, line: dict, p: dict, art: Art) -> str:
     """Half a page for one player: art and score, what went well, what to work on with something to try, and the numbers."""
-    cells = "".join(f'<div><p>{t}</p><p class="d" style="font-size:29px;margin:3px 0 2px;color:{US if s > 0 else THEM if s < 0 else INK}">{you}</p><p>pro {them}{f", usual {was}" if was else ""}</p></div>'
-                    for t, you, them, was, s in p["table"])
+    cells = "".join(f'<div><p>{t}</p><p class="d" style="font-size:29px;margin:3px 0 2px;color:{(tone := US if s > 0 else THEM if s < 0 else INK)}">{you} {arrows(far, tone)}</p><p>pro {them}{f", usual {was}" if was else ""}</p></div>'
+                    for t, you, them, was, s, far in p["table"])
     good = f'<p style="color:{US}">Went well: {e(". ".join(x[0].upper() + x[1:] if n else x for n, x in enumerate(p["good"])))}.</p>' if p["good"] else ""
     work = "".join(f'<p class="d" style="font-size:27px;margin-top:12px">{e(t)}</p><p style="margin-top:4px">{e(text)}</p><p style="margin-top:4px"><span class="try">Try</span>{e(tip)}</p>' for t, text, tip in p["work"])
     work = work or '<p style="margin-top:9px">At or near pro level on everything we check. Keep doing this.</p>'
@@ -244,7 +256,7 @@ Below is your chance of winning, with a dotted line at 50%.</p></div><div style=
     whole = f"""<div><h3>Team habits</h3><table><tr><th></th><th>You</th><th>Them</th><th>Typical pro winner</th></tr>{team}</table>
 <h3 style="margin-top:20px">Who got there first</h3><table><tr><th></th><th>This game</th><th>Pro teams that get it win</th></tr>{firsts}</table>
 <p style="margin-top:9px">{swap} Most pro teams do it between minutes {q[0]:.0f} and {q[4]:.0f}.</p>
-<p class="note" style="margin-top:9px">Blue habit numbers match typical pro winners, red ones typical pro losers. Player numbers sit next to the average pro in that role and the player's own usual: blue is pro level or better, black is short of a pro but no worse than usual, red is short of both. Gold isn't judged, because Gold games have about 2.5 times the kills.
+<p class="note" style="margin-top:9px">Blue habit numbers match typical pro winners, red ones typical pro losers. Player numbers sit next to the average pro in that role and the player's own usual: blue is pro level or better, black is short of a pro but no worse than usual, red is short of both. {ARROWS} Gold isn't judged, because Gold games have about 2.5 times the kills.
 The Try lines are common coaching advice matched to the numbers, not something this data proves. Win chance comes from {bench["games"]:,} pro games in the same position, so read it as a guide. One game is a small sample. Not endorsed by Riot Games.</p></div>"""
     halves = [player_block(info["names"][i], champs[us + i], p, d["players"][i], art) for i, p in enumerate(lines)] + [whole]
     pages += [f'<section><div class="in two">{halves[i]}{halves[i + 1]}</div></section>' for i in range(0, 6, 2)]

@@ -71,6 +71,7 @@
   Gold share the same habits, so that comparison hid them.
 - **The average pro in each role** comes from the same 1,768 games and code (`players` in `reports/pro_benchmarks.json`). Vision, control
   wards and damage come from Oracle's Elixir. Advice goes to what is well short of pro level and slipped most from the player's usual.
+- **Arrows** show the distance to the average pro in pro standard deviations: a dash under 0.25, one arrow under 1, two under 2, then three.
 - **What it shows:** the group is close to pros at getting to dragon and Baron, and furthest on early farm, vision and early deaths. These
   are gaps, not proof of what loses games. The try lines are common coaching advice, not findings.
 - **Team summary** (`team_summary.py`): record, one focus, everyone next to the average pro, and a part for each player. The focus still

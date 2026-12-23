@@ -18,8 +18,8 @@ import numpy as np
 from game_report import save_pdf
 from measure import measure
 from moments import join
-from players import CS_GOLD, FEWER, SHORT, history, judged, usual
-from poster import INK, PAPER, PW, THEM, US, Art, document, e
+from players import CS_GOLD, FEWER, SHORT, arrow_count, history, judged, usual
+from poster import ARROWS, INK, PAPER, PW, THEM, US, Art, arrows, document, e
 from stack_report import habits
 from timeline import ROLES, read
 
@@ -84,14 +84,15 @@ def pro_table(people: list[dict], pros: dict) -> str:
                 continue
             pro = pros[p["seat"]]
             z = (-1 if k in FEWER else 1) * (p["mean"][k] - pro["mean"][k]) / max(pro["sd"][k], 1e-6)
-            cells += f'<td><span class="d" style="font-size:31px;color:{THEM if z <= -SHORT else US if z >= 0 else INK}">{f.format(p["mean"][k])}</span> <span style="font-size:13px">pro {f.format(pro["mean"][k])}</span></td>'
+            tone = THEM if z <= -SHORT else US if z >= 0 else INK
+            cells += f'<td><span class="d" style="font-size:31px;color:{tone}">{f.format(p["mean"][k])} {arrows(arrow_count(p["mean"][k], pro, k), tone)}</span><p style="font-size:13px">pro {f.format(pro["mean"][k])}</p></td>'
         rows += f"<tr><td>{e(p['name'])}, {p['role']}</td>{cells}</tr>"
     shared = {k: float(np.mean([p["gap"][k] for p in people if k in p["gap"]])) for k in ("cs15", "cs_late", "deaths15", "share", "setup", "vision") if any(k in p["gap"] for p in people)}
     names = {"cs15": "early farm", "cs_late": "farm after 15", "deaths15": "early deaths", "share": "joining fights", "setup": "getting to dragon and Baron", "vision": "vision"}
     far = [names[k] for k in sorted(shared, key=shared.__getitem__)[:3] if shared[k] <= -SHORT]
     near = [names[k] for k in shared if shared[k] > -SHORT / 2]
     text = (f"Furthest from pro level as a group: {join(far)}." if far else "") + (f" Close to pro level: {join(near)}." if near else "")
-    return f'<table><tr><th></th>{head}</tr>{rows}</table><p style="margin-top:16px;font-size:17px">{text}</p>'
+    return f'<table><tr><th></th>{head}</tr>{rows}</table><p style="margin-top:16px;font-size:17px">{text}</p><p class="note" style="margin-top:8px">{ARROWS}</p>'
 
 
 def bands(ms: list[dict], wins: list[bool]) -> list[tuple[str, int, int]]:

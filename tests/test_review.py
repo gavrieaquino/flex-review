@@ -11,7 +11,7 @@ from find_roster import regulars
 from game_report import prepare
 from measure import MEASURES, alone, measure, state, swap_minute, win_chance
 from moments import first_to_watch, moments, pick, player_lines, score, verdict
-from players import advice, breakdown, numbers
+from players import advice, arrow_count, breakdown, numbers
 from poster import poster, review, spread
 from pull_stack import POSITIONS, keep, player_order
 from stack_report import habits, report
@@ -253,3 +253,8 @@ def test_team_summary_reads_end_to_end():
     assert [k for k, _ in p["work"]] == ["cs15"] and pattern(past, "b", PROS) is None
     text = build(games, past, PRO, PROS, NoArt())
     assert "nan" not in text and "6 of 12 won" in text
+
+
+def test_arrows_follow_the_distance_to_a_pro():
+    # the made-up pro has 140 CS at 15 with a standard deviation of 14
+    assert [arrow_count(v, PROS["top"], "cs15") for v in (140, 143, 146, 156, 170, 134, 120, 100)] == [0, 0, 1, 2, 3, -1, -2, -3]
