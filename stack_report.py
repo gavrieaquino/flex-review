@@ -102,11 +102,12 @@ def report(games: list[dict], pro: dict, pro_map: dict) -> str:
     for kind, label in (("DRAGON", "Dragon"), ("BARON_NASHOR", "Baron")):
         o, p = [x for x in obs if x["kind"] == kind], pro_map["objectives"][kind]
         if o:
+            short = [x for x in o if x["lost_us"] and not x["lost_them"]]
             rows.append([label, f"{sum(x['ours'] for x in o)} of {len(o)}",
                          f"{np.mean([x['near_us'] for x in o]):.1f} of you, {np.mean([x['near_them'] for x in o]):.1f} of them",
-                         f"{100 * np.mean([x['lost_us'] > 0 for x in o]):.0f}% of the time",
+                         f"{len(short)} times, and you still took {sum(x['ours'] for x in short)}",
                          f"{p['lost_a_player_just_before']['took']:.0f}%"])
-    out += table(rows, ["Objective", "You took", "Players near the pit beforehand", "One of you died in the minute before",
+    out += table(rows, ["Objective", "You took", "Players near the pit beforehand", "Only you lost someone in the minute before",
                         "Pro teams take it after that"])
     s = [m["swap"] for m in ms]
     done = [x for x in s if x is not None]

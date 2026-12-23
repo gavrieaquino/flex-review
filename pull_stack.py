@@ -20,6 +20,7 @@ from timeline import compact, save
 
 HERE = Path(__file__).resolve().parent
 OUT, FLEX, PAUSE_S = HERE / "data" / "stack", 440, 1.25  # personal keys allow 100 calls per 2 minutes
+AGENT = "Mozilla/5.0 (hobby script)"  # Riot's firewall blocks Python's default name with a 403
 POSITIONS = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
 
@@ -28,9 +29,11 @@ def riot(host: str, path: str, key: str, **query: object) -> object:
     for _ in range(5):
         time.sleep(PAUSE_S)
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Riot-Token": key}), timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Riot-Token": key, "User-Agent": AGENT}), timeout=30) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
+            if e.code == 403 and b"error code" in e.read():
+                raise SystemExit("Riot's firewall blocked the request before checking the key. The key may be fine.") from None
             if e.code in (401, 403):
                 raise SystemExit("Riot refused the key. Development keys stop working after 24 hours: get a new one, "
                                  "put it in riot_key.txt and run this again.") from None
@@ -73,8 +76,8 @@ def main() -> None:
     for f in ("riot_key.txt", "stack.json"):
         if not (HERE / f).exists():
             raise SystemExit(f"{f} is missing. See README.md, 'Your games'.")
-    key = (HERE / "riot_key.txt").read_text(encoding="utf-8").strip()
-    cfg = json.loads((HERE / "stack.json").read_text(encoding="utf-8"))
+    key = (HERE / "riot_key.txt").read_text(encoding="utf-8-sig").strip()
+    cfg = json.loads((HERE / "stack.json").read_text(encoding="utf-8-sig"))
     puuids = {}
     for name in cfg["players"]:
         user, _, tag = name.partition("#")

@@ -7,8 +7,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from game_report import moments, page, scorecard
+from find_roster import regulars
+from game_report import prepare
 from measure import MEASURES, alone, measure, state, swap_minute, win_chance
+from moments import first_to_watch, moments, pick, player_lines, score, verdict
+from poster import poster, review, spread
 from pull_stack import POSITIONS, keep, player_order
 from stack_report import habits, report
 from timeline import compact, zone
@@ -115,7 +118,7 @@ def test_report_reads_end_to_end():
 MODEL = [0.1, 0.1, 0.05, 0.05, 0.1, 0.1, 0.5]
 TYPICAL = {k: {"winners": 1.0 if up else 0.0, "losers": -1.0 if up else 1.0} for k, (_, up) in MEASURES.items()}
 FULL_MAP = {"swap": {"minute_quartiles": [13, 14, 15, 16, 19]}, "objectives": {
-    k: {"players_ahead_near_pit": {str(i): {"took": 50 + 10 * i} for i in range(4)}} for k in ("DRAGON", "BARON_NASHOR")}}
+    k: {"lost_a_player_just_before": {"took": 20}, "players_ahead_near_pit": {str(i): {"took": 50 + 10 * i} for i in range(4)}} for k in ("DRAGON", "BARON_NASHOR")}}
 
 
 def test_state_and_win_chance_mirror():
@@ -137,14 +140,69 @@ def test_moments_never_overlap_and_ignore_small_moves():
     assert [(m["from"], m["to"], round(m["move"])) for m in mo] == [(2, 4, 20), (5, 7, -10), (8, 9, -12)]
 
 
-def test_scorecard_uses_pro_medians():
-    rows = {r["label"]: r["verdict"] for r in scorecard({"gold15_top": 1, "gold15_mid": -1, "gold15_bot": 0, "our_deaths15": 1, "alone10": 0.0}, TYPICAL)}
-    assert sorted(rows.values()) == ["between", "right", "right", "wrong", "wrong"]
+def test_verdict_uses_pro_medians():
+    assert [verdict("gold15_top", v, TYPICAL) for v in (1, 0, -1)] == ["right", "between", "wrong"]
+    assert [verdict("deaths15", v, TYPICAL) for v in (0, 0.5, 1)] == ["right", "between", "wrong"]
+
+
+def test_pick_shows_both_directions():
+    got = pick([{"from": i, "to": i + 9, "move": m} for i, m in enumerate((-40, -30, -20, 5))], count=2)
+    assert [x["move"] for x in got] == [-40, 5]
+
+
+def test_spread_separates_portraits_and_stays_on_the_map():
+    pts = spread([[5.0, 5.0], [5.0, 5.0], [100.0, 100.0]], 18, 196)
+    assert abs(pts[0][0] - pts[1][0]) + abs(pts[0][1] - pts[1][1]) > 10 and pts[2] == [100.0, 100.0]
+    assert all(11 <= v <= 185 for p in pts for v in p)
+
+
+class NoArt:
+    def name(self, c):
+        return c
+
+    def face(self, c):
+        return None
+
+    def map(self):
+        return ""
+
+    def art(self, kind, c):
+        return ""
+
+
+def test_first_to_watch_skips_the_opening_minutes():
+    early, late = {"to": 3, "move": -30}, {"to": 12, "move": -10}
+    assert first_to_watch([early, late]) is late
+    assert first_to_watch([early]) is early
+    assert first_to_watch([{"to": 9, "move": 5}]) is None
+
+
+def test_player_lines_and_score():
+    g = game()
+    g["kills"][2][3] = [2, 3]
+    top, jungle = player_lines(g, True)[:2]
+    assert (top["kills"], top["deaths"], top["assists"], top["share"], top["gold15"]) == (2, 1, 0, 100, 100)
+    assert (jungle["kills"], jungle["deaths"], jungle["assists"], jungle["share"]) == (0, 1, 1, 50)
+    assert score(g, True) == [("Kills", 2, 2), ("Towers", 1, 1), ("Dragons", 1, 0), ("Barons", 0, 1)]
+    assert score(g, False)[0] == ("Kills", 2, 2) and score(g, False)[2] == ("Dragons", 0, 1)
 
 
 @pytest.mark.parametrize("blue", [True, False])
 def test_page_holds_together(blue):
     info = {"blue": blue, "win": blue, "champs": [f"C{i}" for i in range(1, 11)], "names": ["<b>x</b>"] * 5, "minutes": 30.0, "against": "",
             "when": "today", "title": "t"}
-    text = page(game(), info, {"model": MODEL, "typical": TYPICAL, "games": 1}, FULL_MAP)
-    assert "<b>x</b>" not in text and "nan" not in text and "Replay from" in text
+    bench = {"model": MODEL, "typical": TYPICAL, "games": 1}
+    d = prepare(game(), info, bench, FULL_MAP, NoArt())
+    text = review(d, bench, FULL_MAP, PRO, NoArt()) + poster(d, NoArt())
+    assert "<b>x</b>" not in text and "nan" not in text and "Watch this first" in text
+
+
+def test_roster_is_repeat_teammates_only():
+    def match(mates: list[str], tag: str) -> dict:
+        ours = [{"puuid": p, "teamId": 100, "riotIdGameName": p, "riotIdTagline": tag} for p in ["me", *mates]]
+        foes = [{"puuid": "foe", "teamId": 200, "riotIdGameName": "foe", "riotIdTagline": "x"}]
+        return {"info": {"participants": ours + foes}}
+
+    games = [match(["a", "b", "c", f"random{i}"], "new" if i == 0 else "old") for i in range(4)] + [match(["a", "d"], "old")] * 3
+    assert regulars(games, "me", 7) == [("a#new", 7), ("b#new", 4), ("c#new", 4), ("d#old", 3)]
+    assert len(regulars(games, "me", 3)) == 2

@@ -29,3 +29,25 @@
 - **Sample:** a Gen.G loss to Hanwha Life (27 May 2026), checked against the game's event log.
 - **Still open:** no stack game has been read yet (key and Riot IDs needed). Gold games swing more than pro games, so the win chance
   will be too sure of itself for them. Measure by how much once enough stack games are in.
+
+## 2026-12-23 · Entry 3: Roster found from match history
+
+- **Owner:** the stack is seven players who rotate, and they'd rather not type the list. `find_roster.py` takes the owner's Riot
+  ID and picks the teammates who appear most in their last 60 flex games (at least 3 together).
+- `pull_stack.py` already handles rotation: it keeps any game with five of the roster, including ones the owner sat out.
+
+## 2026-12-23 · Entry 4: First stack games; report redesigned
+
+- **50 games read** (27 wins, 23 losses). No habit is clearly below even yet. Riot's firewall blocks Python's default client
+  name with a 403, which looked like a bad key; the scripts now send their own name.
+- **Win chance fits Gold games:** slope 0.97 (95% 0.65 to 1.37; 1.0 is a perfect fit) over 50 games (`check_stack.py`). Entry 2
+  expected it to be too sure of itself. That was not borne out, though 50 games is a small sample.
+- **One-game habits changed after seeing stack games:** deaths before 15 and times caught alone are now us minus them.
+  Gold games have about 12 deaths a side by 15 minutes and pro winners about 3, so the old rows would always say wrong. The
+  habit list in `stack_report.py` is unchanged.
+- **Map timing fixed:** when someone died in the minute before an objective, the map now shows the snapshot before the first
+  death, and the text says who died. A head count at that point would include dead players.
+- **Look:** the owner found the first redesign generic, liked a matchday-poster version, then asked for more information.
+  Now: a full review (PNG and PDF) and a poster of the one moment to watch. Cobalt is us, red is them, on paper. References: esports
+  matchday posters on Behance. The moment to watch first skips the first 5 minutes of lane when anything later went wrong.
+- **Split:** `moments.py` decides what mattered, `poster.py` draws it, `game_report.py` runs it.

@@ -14,9 +14,10 @@ Results from pro games: [reports/pro_findings.md](reports/pro_findings.md). Plan
 
 1. Sign in at https://developer.riotgames.com with your Riot account and copy the development key. It lasts 24 hours.
 2. Save it as `riot_key.txt` in this folder. Don't paste it in a chat.
-3. Copy `stack.example.json` to `stack.json` and fill in the five Riot IDs (`Name#TAG`). The regions are set for Southeast
-   Asia. Elsewhere, use `americas` or `europe` for both.
-4. Run `pull_stack.py`, then `game_report.py` for one page on your newest game (PDF and PNG), or `stack_report.py` for
+3. Run `find_roster.py "Name#TAG"` with your own Riot ID. It finds your regular teammates in your flex history and writes
+   `stack.json`. Fix the list by hand if it picked someone wrong. The regions are set for Southeast Asia. Elsewhere, change
+   both in `stack.example.json` to `americas` or `europe` first.
+4. Run `pull_stack.py`, then `game_report.py` for your newest game (a full review as PNG and PDF, and a poster for the group chat), or `stack_report.py` for
    habits across all of them. Both land in `reports/private/`.
 
 Example: [a pro game reviewed](reports/sample/LOLTMNT02_413377.pdf).

@@ -11,7 +11,7 @@ TOP, JNG, MID, BOT, SUP = range(5)
 # What the one-game report judges against pro teams: key -> (label, True if higher is better)
 MEASURES = {**{f"gold15_{r}": (f"{n} gold lead at 15 min", True)
                for r, n in zip(ROLES, ("Top", "Jungle", "Mid", "Bot", "Support"))},
-            "our_deaths15": ("Deaths before 15 min", False), "alone10": ("Deaths caught alone, per 10 min", False),
+            "deaths15": ("Deaths before 15 min, us minus them", False), "alone": ("Deaths caught alone, us minus them", False),
             "setup": ("Players at dragon and Baron, us minus them", True)}
 
 
@@ -95,8 +95,9 @@ def measure(g: dict, blue: bool) -> dict:
     out["their_swap"] = swap_minute(fr, them)
     out["bot_tower_min"] = next((t[0] / 60 for t in g["towers"] if t[2] == "BOT_LANE"), None)
     out["objectives"] = objectives(g, us, them, mine)
-    out["alone"] = sum(alone(g, k, us) for k in g["kills"] if k[2] in ids)
-    out["alone10"] = 10 * out["alone"] / max(1, out["minutes"])
+    out["our_alone"] = sum(alone(g, k, us) for k in g["kills"] if k[2] in ids)
+    out["their_alone"] = sum(alone(g, k, them) for k in g["kills"] if them < k[2] <= them + 5)
+    out["alone"] = out["our_alone"] - out["their_alone"]
     if len(out["objectives"]) >= 2:
         out["setup"] = sum(o["near_us"] - o["near_them"] for o in out["objectives"]) / len(out["objectives"])
     return out
