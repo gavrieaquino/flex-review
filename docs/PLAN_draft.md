@@ -1,0 +1,74 @@
+# Plan: draft review
+
+Written 2026-12-23, before any results from ranked games. Asked for by the owner. The tests below wait for the owner's approval.
+
+**Goal.** After a game, show the win chance the draft gave us, how much of it came from how well we know our champions, and what the draft did
+right and wrong. After the game only: no help in champion select and no looking up opponents beforehand.
+
+## What we know already
+
+- **Our own games can't answer it.** Over our last 84 games, a lineup's earlier stack games on its champions went with winning only weakly (correlation
+  0.11, 95% range -0.10 to 0.32). Of 168 player and champion pairs, 114 have one or two games and only 8 have ten or more. So the effect has to be
+  learned from many teams near our rank, then applied to us.
+- **The best-known study is doubtful.** Do and others (2021) report 75% accuracy from champion experience, on 5,000 games. They used each player's season
+  win rate on the champion, and don't say whether it included the game being predicted. If it did, the answer leaked in. We expect far less.
+
+## Measuring how well someone knows a champion
+
+Riot gives lifetime mastery points for each player and champion, but only as they stand today. Asking weeks after a game counts later games too.
+- **Ranked sample:** only games that ended in the last 24 hours, asked right away, with one typical game's points taken off. New champions are
+  the most affected, so the test is repeated without anyone under 5,000 points. If the result depends on them, it fails.
+- **Our games:** save everyone's mastery each time games are pulled, and use the last save from before the game. Older games get no experience number.
+- **Never used:** a player's win rate on the champion. It is mostly luck at these counts, and it is where the answer can leak in.
+
+## Which games
+
+| Games | Extra download | Use |
+|---|---|---|
+| The 20,600 being collected | None, champions are already saved | Champion strength and the draft checks |
+| 4,000 new ones with mastery for all ten players | About 45,000 calls, 15 hours, after the current run | Champion experience |
+
+Ids are used to ask for mastery and then dropped. No names or ids are saved with a game.
+
+## Draft win chance: the test, fixed now
+
+Small models with few numbers in them, tested in five blocks by date. Each step must lower the error, with the whole 95% range below zero.
+1. Side and account levels only. This is the one to beat.
+2. Add champion experience: the team's average on a log scale, and its least experienced player.
+3. Add champion strength, only if the champion test in `PLAN_loop_and_champions.md` passes.
+
+Stated percentages must also be within 2 points of the real ones on average. In a simulation, 4,000 games find a true accuracy of 54% almost every time
+(97%), 53% about half the time (58%) and 52% rarely (10%). If nothing passes, the report shows no draft percentage and says so.
+
+**Expect small numbers.** Most drafts will probably land between 45% and 55%.
+
+## What the draft did right and wrong
+
+These six checks are the whole list. Each is tested on the ranked games for whether it goes with winning, with ranges widened for making six checks.
+
+| Check | Wrong when |
+|---|---|
+| Comfort | Someone is on a champion they barely know |
+| Role | A champion is played outside its usual roles |
+| Damage mix | Nearly all our damage is one type |
+| Front line | Nobody can take hits |
+| Crowd control | Little to start or stop a fight |
+| Lane matchup | Our champion does worse than usual into theirs (common matchups only) |
+
+- The exact cut-offs are written down before looking at results. The first two and the lane matchup come from counts. The other three use fixed champion lists.
+- A check that fails is left out of "right" and "wrong". It is not replaced with an opinion.
+- Lane matchups need the most games, and most will be too rare to judge. That one is the least likely to pass.
+
+**Not possible.** Riot gives the order of bans but not of picks, so we can't say a pick was a counterpick or came too early.
+
+## In the report
+
+One page a game: the draft win chance, what moved it (such as "two players new to their champion: -3"), and the checks that went right or wrong. The team
+summary gets each player's best-known champions. It calls these associations, and never says the draft lost the game.
+
+## Steps
+
+1. Save our mastery at every pull, starting now, because it can't be recovered later.
+2. Let the current run finish. Test champions and the draft checks on it: the oldest 16,000 to learn, the newest 4,000 to check.
+3. Collect the 4,000 games with mastery, then test champion experience.
+4. Add what passed to the report.
