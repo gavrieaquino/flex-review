@@ -181,16 +181,18 @@ def curve(wc: list[float], swings: list[dict], ph: int = 210) -> str:
     return "".join(s) + f'<text x="24" y="{pad + ph + 18}" font-size="14">Minute</text></svg>'
 
 
-ARROWS = "Arrows show the distance to the average pro: one is small, two is over 1 standard deviation, three is over 2, and a dash is about equal. Up means a higher number, so up is bad for deaths."
+ARROWS = "Arrows compare with the average pro: one is a slight gap, two stacked is a big one (over 2 standard deviations), a dash is about equal. Up means a higher number, so up is bad for deaths."
 
 
 def arrows(n: int, colour: str) -> str:
-    """Up or down arrows (n from -3 to 3), a dash for 0."""
+    """A chevron up or down for a slight gap, two stacked for an urgent one (n from -2 to 2), a dash for 0."""
     if n == 0:
-        return f'<svg width="12" height="16" viewBox="0 0 12 16" role="img" aria-label="about equal"><path d="M1 8H11" stroke="{colour}" stroke-width="3"/></svg>'
-    shape = "M6 1L11 7H7.6V15H4.4V7H1Z" if n > 0 else "M6 15L1 9H4.4V1H7.6V9H11Z"
-    paths = "".join(f'<path transform="translate({12 * i})" d="{shape}" fill="{colour}"/>' for i in range(abs(n)))
-    return f'<svg width="{12 * abs(n)}" height="16" viewBox="0 0 {12 * abs(n)} 16" role="img" aria-label="{abs(n)} {"up" if n > 0 else "down"}">{paths}</svg>'
+        path, label = "M2 10H14", "about equal"
+    else:
+        tops = (7,) if abs(n) == 1 else (3, 10)
+        path = "".join(f"M2 {y + 6}L8 {y}L14 {y + 6}" if n > 0 else f"M2 {y}L8 {y + 6}L14 {y}" for y in tops)
+        label = f"{'slightly' if abs(n) == 1 else 'far'} {'above' if n > 0 else 'below'}"
+    return f'<svg width="16" height="20" viewBox="0 0 16 20" style="vertical-align:-1px" role="img" aria-label="{label}"><path d="{path}" fill="none" stroke="{colour}" stroke-width="3"/></svg>'
 
 
 def player_block(name: str, champ: str, line: dict, p: dict, art: Art) -> str:

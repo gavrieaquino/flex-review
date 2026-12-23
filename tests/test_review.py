@@ -257,4 +257,4 @@ def test_team_summary_reads_end_to_end():
 
 def test_arrows_follow_the_distance_to_a_pro():
     # the made-up pro has 140 CS at 15 with a standard deviation of 14
-    assert [arrow_count(v, PROS["top"], "cs15") for v in (140, 143, 146, 156, 170, 134, 120, 100)] == [0, 0, 1, 2, 3, -1, -2, -3]
+    assert [arrow_count(v, PROS["top"], "cs15") for v in (140, 143, 146, 156, 170, 134, 120, 100)] == [0, 0, 1, 1, 2, -1, -1, -2]

@@ -84,10 +84,10 @@ def cs_slump(g: dict, i: int, pace: list[float], span: int = 4) -> tuple[int, in
 
 
 def arrow_count(value: float, pro: dict, k: str) -> int:
-    """How far from the average pro, in pro standard deviations: 0 about equal (under 0.25), then 1, 2 (from 1) or 3 (from 2).
+    """How far from the average pro, in pro standard deviations: 0 about equal (under 0.25), 1 slight, 2 urgent (from 2).
     Positive is above the pro average, whether or not that is good."""
     z = (value - pro["mean"][k]) / max(pro["sd"][k], 1e-6)
-    return 0 if abs(z) < 0.25 else (1 if z > 0 else -1) * (1 + (abs(z) >= 1) + (abs(z) >= 2))
+    return 0 if abs(z) < 0.25 else (1 if z > 0 else -1) * (2 if abs(z) >= 2 else 1)
 
 
 def times(kills: list, most: int = 4) -> str:
