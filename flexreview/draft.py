@@ -25,7 +25,7 @@ OFF_ROLE, KNOWN = 0.05, 50  # a role that holds under 5% of a champion's games, 
 MIX, SOFT = 0.90, 0.15  # the most one-sided tenth of teams by damage, the lowest 15% by crowd control
 PAIR, PULL, WORSE = 50, 200, -0.03  # matchup: games needed, games' worth of doubt, points of win rate below expected
 NEW, GAME = 10000, 700  # points under which a champion is barely known, points one game typically adds
-CONTROL = re.compile(r"\b(stun|root(?:s|ed|ing)?\b|snar|knock(?!\w* down)|into the air|airborne|charm|fear(?:s|ed|ing)?\b|flee|terrif|taunt|suppress|asleep|sleep|polymorph|immobiliz|drag|pull)", re.I)
+CONTROL = re.compile(r"\b(stun|root(?:s|ed|ing)?\b|snar|knock(?!\w* down)|into the air|airborne|charm|fear(?:s|ed|ing)?\b|flee|terrif|taunt|suppress|asleep|sleep|polymorph|immobiliz|drag|pull)", re.IGNORECASE)
 CHECKS = ("comfort", "role", "damage mix", "front line", "crowd control", "lane matchup")
 
 
@@ -100,7 +100,7 @@ def off_role(champ: str, seat: int, f: dict) -> bool:
 def wrong(team: list[str], f: dict) -> dict[str, bool]:
     """The four checks that need only our own five champions, top to support."""
     return {"role": any(off_role(c, i, f) for i, c in enumerate(team)), "damage mix": one_sided(team, f) > f["mix"], "front line": not any(f["info"].get(c, {"tank": False})["tank"] for c in team),
-            "crowd control": control(team, f) < f["soft"]}
+            "crowd control": control(team, f) <= f["soft"]}
 
 
 def sigmoid(z: np.ndarray) -> np.ndarray:
