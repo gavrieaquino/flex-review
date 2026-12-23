@@ -1,39 +1,100 @@
 # flex-review
 
-Finds the team habits that cost a Ranked Flex five-stack the most games, using pro games as the yardstick.
+Reviews your group's League of Legends Ranked Flex games after you play them. It compares each game with pro games and
+shows which moments and team habits to work on. It never gives advice during a game.
 
-```
-pro results (Oracle's Elixir) ---> what goes with winning ---+
-pro timelines (Leaguepedia) -----> how pros use the map -----+--> ranked list of your habits
-your flex games (Riot API) ------> the same measurements ----+
-```
+<img src="reports/sample/LOLTMNT02_413377_poster.png" alt="Sample poster: the moment to watch first in a Gen.G loss, with a map and the win chance before and after" width="380">
 
-Results from pro games: [reports/pro_findings.md](reports/pro_findings.md). Plan and decisions: [docs/HISTORY.md](docs/HISTORY.md).
+That is the poster for a pro game. The [full sample review](reports/sample/LOLTMNT02_413377.pdf) is a PDF.
 
-## Your games
+You get:
 
-1. Sign in at https://developer.riotgames.com with your Riot account and copy the development key. It lasts 24 hours. To avoid the daily swap, register the project there for a personal key.
-2. Save it as `riot_key.txt` in this folder. Don't paste it in a chat.
-3. Run `find_roster.py "Name#TAG"` with your own Riot ID. It finds your regular teammates in your flex history and writes
-   `stack.json`. Fix the list by hand if it picked someone wrong. The regions are set for Southeast Asia. Elsewhere, change
-   both in `stack.example.json` to `americas` or `europe` first.
-4. Run `pull_stack.py`, then `game_report.py` for your newest game (a landscape PDF with a page part for each player, and a poster for the group chat), `team_summary.py` for a PDF on the whole team, `practice.py` for how the current practice habit is going, or `stack_report.py` for
-   habits across all of them. Both land in `reports/private/`.
+- a review of each game (PDF) and a poster of the one moment to watch first
+- a team summary (PDF) with a page for each player
+- a ranked list of team habits across all your games
+- a practice loop: pick one habit, play 20 games, get one verdict
 
-Example: [a pro game reviewed](reports/sample/LOLTMNT02_413377.pdf).
+## Setup
 
-After that, double-click `after_games.bat` when you finish a session (not while League is open: the browser that draws the
-pictures stalls). It pulls your new games, makes the review and poster for the latest one and opens the folder.
+You need Windows, Microsoft Edge (it draws the PDFs and posters) and Python. This was built with Python 3.13.
 
-Games count when at least four of the roster played on the same team. Set `min_together` in `stack.json` to 5 to leave out
+1. Download the code and install what it needs, in PowerShell:
+
+   ```
+   git clone https://github.com/gavrieaquino/flex-review
+   cd flex-review
+   python -m venv .venv
+   .venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+
+2. Sign in at https://developer.riotgames.com and copy your own development key. Save it as `riot_key.txt` in this folder.
+   It lasts 24 hours. Register the project there for a personal key if you don't want to replace it every day.
+3. The regions in `stack.example.json` are set for Southeast Asia. For the Americas or Europe, change both to `americas` or
+   `europe`.
+4. Find your regular teammates from your match history. This writes `stack.json`, which you can fix by hand:
+
+   ```
+   .venv\Scripts\python.exe -m flexreview.find_roster "Name#TAG"
+   ```
+
+5. Download your last 50 games:
+
+   ```
+   .venv\Scripts\python.exe -m flexreview.pull_stack 50
+   ```
+
+Your key, names, match data and reports stay on your computer. Git ignores them.
+
+## Everyday use
+
+After a session, double-click `after_games.bat`. It downloads new games, makes the review and poster for the latest one,
+updates the team summary and opens the folder, `reports/private/`. Close League first, because Edge can stall while it runs.
+
+To run one part, use `.venv\Scripts\python.exe -m flexreview.NAME` from this folder:
+
+| Name | What it does |
+|---|---|
+| `pull_stack 20` | Downloads your newest games |
+| `game_report` | Review and poster for the newest game. Add a match ID for another one |
+| `team_summary` | PDF on the whole team (needs 20 games) |
+| `stack_report` | Habits across all your games (needs 10 games) |
+| `practice` | How the current practice habit is going |
+| `practice start cs15` | Starts a practice loop (needs 40 games) |
+
+A game counts when at least four of the roster played on the same team. Set `min_together` in `stack.json` to 5 to leave out
 games with a sub.
 
-Git ignores the key, the names, the match data and the report.
+`practice.json` holds this team's own starting numbers, not a general target. `practice start` replaces it with yours.
+
+## What's in the folder
+
+| Path | What it holds |
+|---|---|
+| `flexreview/` | All the code. Each file says what it does at the top |
+| `reports/` | Results from pro games, which your reports are compared with, and the sample |
+| `docs/` | [Project history](docs/HISTORY.md), and the plans for [practice and champions](docs/PLAN_loop_and_champions.md) and the [decision coach](docs/PLAN_decision_coach.md) |
+| `tests/` | Run with `.venv\Scripts\python.exe -m pytest` |
+
+The decision coach (`coach`, `prices`) is meant to put a win-chance price on each play. It is built but not trained, and no
+report uses it yet. It learns from games that `collect_ranked` downloads, which is set to the Singapore server.
+
+## Where the data comes from
+
+- **Your games:** the Riot Games API, with your own key.
+- **Pro results:** [Oracle's Elixir](https://oracleselixir.com).
+- **Pro timelines:** [Leaguepedia](https://lol.fandom.com). The LPL publishes none, so it is left out.
+- **Champion art and the map:** Riot's Data Dragon.
+
+The pro results are already in `reports/`, so you can review your own games without the pro data. To rebuild them, put the
+2023 to 2026 Oracle's Elixir CSV files in `../lol-autoresearch/data/raw`, a folder next to this one. They are not included here.
+`pro_levers`, `pro_benchmarks`, `check_timelines` and `game_report --pro` need them. The last three, and `pro_map`, also need
+the timelines that `fetch_pro` downloads.
 
 ## Limits
 
-- Pro habits go with winning. That doesn't prove copying them wins Gold games.
+- Pro habits go with winning. That doesn't prove copying them wins Gold games. See [what pro games say](reports/pro_findings.md).
 - Player positions come once a minute, so map timings are good to about a minute.
-- The LPL publishes no timelines, so the map study leaves it out.
 
-Data: Oracle's Elixir, Leaguepedia and the Riot Games API. Not endorsed by Riot Games.
+flex-review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved
+in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered
+trademarks of Riot Games, Inc.
