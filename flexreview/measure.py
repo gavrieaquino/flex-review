@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from timeline import PITS, ROLES, near, zone
+from flexreview.timeline import PITS, ROLES, near, zone
 
 TOP, JNG, MID, BOT, SUP = range(5)
 

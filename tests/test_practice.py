@@ -1,14 +1,10 @@
 """Checks on the practice loop with made-up games where the answer is known."""
 
-import sys
-from pathlib import Path
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import practice as p
+from flexreview import practice as p
 
 
 def game(day: int, cs: float, names: str = "abcde", subs: tuple = ()) -> dict:

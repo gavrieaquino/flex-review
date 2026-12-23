@@ -1,22 +1,18 @@
 """Checks on made-up games where the right answer is known. No real match data is needed."""
 
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from find_roster import regulars
-from game_report import prepare
-from measure import MEASURES, alone, measure, state, swap_minute, win_chance
-from moments import first_to_watch, moments, pick, player_lines, score, verdict
-from players import advice, arrow_count, breakdown, numbers
-from poster import poster, review, spread
-from pull_stack import POSITIONS, keep, player_order
-from stack_report import habits, report
-from team_summary import build, pattern
-from timeline import ROLES, compact, zone
+from flexreview.find_roster import regulars
+from flexreview.game_report import prepare
+from flexreview.measure import MEASURES, alone, measure, state, swap_minute, win_chance
+from flexreview.moments import first_to_watch, moments, pick, player_lines, score, verdict
+from flexreview.players import advice, arrow_count, breakdown, numbers
+from flexreview.poster import poster, review, spread
+from flexreview.pull_stack import POSITIONS, keep, player_order
+from flexreview.stack_report import habits, report
+from flexreview.team_summary import build, pattern
+from flexreview.timeline import ROLES, compact, zone
 
 SPOT = {"top": (1200, 12000), "jng": (5000, 8500), "mid": (7400, 7400), "bot": (12800, 1500), "dragon": (9800, 4400)}
 

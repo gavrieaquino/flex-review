@@ -12,9 +12,9 @@ from pathlib import Path
 
 import numpy as np
 
-from measure import alone
-from moments import clock, join
-from timeline import PITS, ROLES, near, read
+from flexreview.measure import alone
+from flexreview.moments import clock, join
+from flexreview.timeline import PITS, ROLES, near, read
 
 CS_GOLD = 20  # rough gold for one CS
 SHORT = 0.6  # how far below the pro average (in pro standard deviations) before a stat becomes advice

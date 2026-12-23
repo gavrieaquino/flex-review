@@ -1,15 +1,11 @@
 """Checks on play prices with made-up games and a made-up win chance, so every answer can be worked out by hand."""
 
-import sys
-from pathlib import Path
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import prices as pr
-from coach import KINDS, P, T
+from flexreview import prices as pr
+from flexreview.coach import KINDS, P, T
 
 
 def game(kills: tuple = (), towers: tuple = (), monsters: tuple = ()) -> dict:

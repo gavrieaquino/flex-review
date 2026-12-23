@@ -5,8 +5,8 @@ patches. Saved: patch, rank, champions, items and when they were bought, gold, X
 objectives and the result. Never saved with a game: names or player ids. The list of players still to read sits in
 data/ranked/state.json while collecting and is removed when the target is reached. Everything stays in data/, which git ignores.
 
-Run:  .venv/Scripts/python.exe collect_ranked.py [games]     (default 20000, about 18 hours; run again to resume)
-      .venv/Scripts/python.exe collect_ranked.py status
+Run:  .venv/Scripts/python.exe -m flexreview.collect_ranked [games]     (default 20000, about 18 hours; run again to resume)
+      .venv/Scripts/python.exe -m flexreview.collect_ranked status
 """
 
 from __future__ import annotations
@@ -20,11 +20,11 @@ import sys
 import time
 from pathlib import Path
 
-from pull_stack import FLEX, by_order, player_order, riot
-from timeline import compact, extras
+from flexreview.paths import ROOT
+from flexreview.pull_stack import FLEX, by_order, player_order, riot
+from flexreview.timeline import compact, extras
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE / "data" / "ranked"
+OUT = ROOT / "data" / "ranked"
 PLATFORM, REGION, DAYS = "sg2", "sea", 30
 TIERS, DIVISIONS = ("GOLD", "PLATINUM", "EMERALD"), ("I", "II", "III", "IV")
 PAGES, EACH, PART, TRIES = 4, 8, 50, 60  # ladder pages per division, games per player, games per file, retries (rides out an outage)
@@ -118,9 +118,9 @@ def ladder(key: str) -> list[list[str]]:
 
 
 def collect(want: int, key: str, store: Store) -> None:
-    versions = [patch_of(v) for v in json.loads((HERE / "data" / "ranked" / "versions.json").read_text(encoding="utf-8"))]
+    versions = [patch_of(v) for v in json.loads((ROOT / "data" / "ranked" / "versions.json").read_text(encoding="utf-8"))]
     newest = list(dict.fromkeys(versions))[:2]
-    ours = {f.name.split(".")[0] for f in (HERE / "data" / "stack").glob("*.gz")}  # the stack's own games are what we want to explain
+    ours = {f.name.split(".")[0] for f in (ROOT / "data" / "stack").glob("*.gz")}  # the stack's own games are what we want to explain
     began, had, at_ladder = time.time(), store.total, -1
     print(f"patches {newest}, {store.total} games so far, aiming for {want}", flush=True)
     while store.total < want:
@@ -157,13 +157,13 @@ def collect(want: int, key: str, store: Store) -> None:
 
 
 def main() -> None:
-    key = (HERE / "riot_key.txt").read_text(encoding="utf-8-sig").strip()
+    key = (ROOT / "riot_key.txt").read_text(encoding="utf-8-sig").strip()
     store = Store(OUT, key)
     if sys.argv[1:] == ["status"]:
         newest = max((f.stat().st_mtime for f in OUT.glob("part_*.gz")), default=0)
         print(f"{store.saved} games saved" + (f", last at {time.strftime('%d %b %H:%M', time.localtime(newest))}" if newest else ""))
         return
-    from poster import Art  # only for Riot's public version list
+    from flexreview.poster import Art  # only for Riot's public version list
 
     put(OUT / "versions.json", Art._get(f"{Art.BASE}/api/versions.json"))
     if sys.platform == "win32":  # keep the laptop awake while this runs; Windows forgets it when the program ends

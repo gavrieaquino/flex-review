@@ -2,28 +2,26 @@
 
 Uses the timelines fetch_pro.py saved. Positions are once a minute, so timings are good to about a minute.
 
-Run:  .venv/Scripts/python.exe pro_map.py      writes reports/pro_map.json
+Run:  .venv/Scripts/python.exe -m flexreview.pro_map      writes reports/pro_map.json
 """
 
 from __future__ import annotations
 
 import json
 from collections import Counter
-from pathlib import Path
 
 import numpy as np
 import polars as pl
 
-from measure import measure
-from pro_levers import elo, swing
-from timeline import ROLES, read, zone
-
-HERE = Path(__file__).resolve().parent
+from flexreview.measure import measure
+from flexreview.paths import ROOT
+from flexreview.pro_levers import elo, swing
+from flexreview.timeline import ROLES, read, zone
 
 
 def load() -> tuple[pl.DataFrame, list[dict], dict[str, dict]]:
-    rows = [r for r in json.loads((HERE / "data" / "pro_index.json").read_text(encoding="utf-8"))
-            if (HERE / "data" / "pro" / f"{r['id']}.json.gz").exists() and r["winner"] in ("1", "2")]
+    rows = [r for r in json.loads((ROOT / "data" / "pro_index.json").read_text(encoding="utf-8"))
+            if (ROOT / "data" / "pro" / f"{r['id']}.json.gz").exists() and r["winner"] in ("1", "2")]
     rows = list({r["id"]: r for r in rows}.values())
     g = pl.DataFrame({"id": [r["id"] for r in rows], "teamname": [r["blue"] for r in rows], "red_team": [r["red"] for r in rows],
                       "result": [float(r["winner"] == "1") for r in rows], "date": [r["date"] for r in rows],
@@ -31,7 +29,7 @@ def load() -> tuple[pl.DataFrame, list[dict], dict[str, dict]]:
     g = g.with_columns(pl.Series("elo", elo(g)), pl.concat_str(
         [pl.col("date").str.slice(0, 10), pl.min_horizontal("teamname", "red_team"), pl.max_horizontal("teamname", "red_team")],
         separator="|").alias("series"))
-    games = {r["id"]: read(HERE / "data" / "pro" / f"{r['id']}.json.gz") for r in rows}
+    games = {r["id"]: read(ROOT / "data" / "pro" / f"{r['id']}.json.gz") for r in rows}
     return g, [measure(games[i], True) for i in g["id"]], games
 
 
@@ -86,7 +84,7 @@ def main() -> None:
             "lost_a_player_just_before": share([o for o in obs if o["lost_us"] and not o["lost_them"]]),
             "taker_had_near": round(float(np.mean([o["near_us"] for o in obs if o["ours"]])), 2),
             "loser_had_near": round(float(np.mean([o["near_us"] for o in obs if not o["ours"]])), 2)}
-    (HERE / "reports" / "pro_map.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (ROOT / "reports" / "pro_map.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "where"}, indent=1))
     for r in ("mid", "bot", "sup"):
         print(r, {m: lanes[r][m] for m in (6, 10, 14, 16, 18, 22)})

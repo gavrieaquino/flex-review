@@ -1,8 +1,8 @@
 """One game: a full review (PDF, landscape pages) and a poster of the one moment to watch. Pro games are the yardstick.
 
-    game_report.py                      your newest flex game
-    game_report.py SG2_123456           one of your games
-    game_report.py --pro ID "Gen.G"     a pro game from that team's side (a demo)
+    python -m flexreview.game_report                      your newest flex game
+    python -m flexreview.game_report SG2_123456           one of your games
+    python -m flexreview.game_report --pro ID "Gen.G"     a pro game from that team's side (a demo)
 
 Writes to reports/private/ (your games) or reports/sample/ (pro games): NAME.pdf (review) and NAME_poster.png.
 moments.py decides what mattered and how it is judged; poster.py draws it.
@@ -18,13 +18,13 @@ import tempfile
 import time
 from pathlib import Path
 
-from measure import measure, win_chance
-from moments import describe, moments, pick
-from players import breakdown, history
-from poster import Art, H, W, poster, review
-from timeline import ROLES, read
+from flexreview.measure import measure, win_chance
+from flexreview.moments import describe, moments, pick
+from flexreview.paths import ROOT
+from flexreview.players import breakdown, history
+from flexreview.poster import Art, H, W, poster, review
+from flexreview.timeline import ROLES, read
 
-HERE = Path(__file__).resolve().parent
 EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 QUIET = ("--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-sync", "--disable-background-networking",
          "--disable-component-update")
@@ -72,9 +72,9 @@ def save_png(text: str, out: Path, width: int, height: int) -> None:
 def pro_game(gid: str, team: str) -> tuple[dict, dict]:
     import polars as pl
 
-    from pro_levers import RAW
+    from flexreview.pro_levers import RAW
 
-    row = next(r for r in json.loads((HERE / "data" / "pro_index.json").read_text(encoding="utf-8")) if r["id"] == gid)
+    row = next(r for r in json.loads((ROOT / "data" / "pro_index.json").read_text(encoding="utf-8")) if r["id"] == gid)
     ends = ("total cs", "visionscore", "controlwardsbought", "damagetochampions")
     d = pl.read_csv(RAW / "2026_LoL_esports_match_data_from_OraclesElixir.csv", columns=["gameid", "side", "position", "playername", "champion", *ends],
                     infer_schema_length=0).filter((pl.col("gameid") == gid) & (pl.col("position") != "team"))
@@ -83,30 +83,30 @@ def pro_game(gid: str, team: str) -> tuple[dict, dict]:
     ten = [at[s, p] for s in ("Blue", "Red") for p in ROLES]
     blue = row["blue"] == team
     other = row["red"] if blue else row["blue"]
-    return read(HERE / "data" / "pro" / f"{gid}.json.gz"), {
+    return read(ROOT / "data" / "pro" / f"{gid}.json.gz"), {
         "stats": [num[s, p] for s in ("Blue", "Red") for p in ROLES], "blue": blue, "win": (row["winner"] == "1") == blue, "champs": [c for _, c in ten], "names": [n for n, _ in ten[0 if blue else 5:][:5]],
         "minutes": float(row["minutes"]), "against": f" against {other}", "when": f"{team}, {int(row['date'][8:10])} {dt.date.fromisoformat(row['date'][:10]):%B %Y}", "title": f"{team} against {other}"}
 
 
 def stack_game(gid: str | None) -> tuple[dict, dict, str]:
-    files = sorted((HERE / "data" / "stack").glob("*.json.gz"), key=lambda p: int(p.name.split(".")[0].split("_")[1]))
+    files = sorted((ROOT / "data" / "stack").glob("*.json.gz"), key=lambda p: int(p.name.split(".")[0].split("_")[1]))
     if not files:
-        raise SystemExit("no games yet; run pull_stack.py first")
-    path = HERE / "data" / "stack" / f"{gid}.json.gz" if gid else files[-1]
+        raise SystemExit("no games yet; run python -m flexreview.pull_stack first")
+    path = ROOT / "data" / "stack" / f"{gid}.json.gz" if gid else files[-1]
     g = read(path)
     when = dt.datetime.fromtimestamp(g["info"]["date"] / 1000)
     return g, {**g["info"], "against": "", "when": f"{when.day} {when:%B %Y}", "title": "Flex game review"}, path.name.split(".")[0]
 
 
 def main() -> None:
-    bench, pro_map, levers = (json.loads((HERE / "reports" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
+    bench, pro_map, levers = (json.loads((ROOT / "reports" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
     if sys.argv[1:2] == ["--pro"]:
         gid = sys.argv[2]
         g, info = pro_game(gid, sys.argv[3])
-        folder, past = HERE / "reports" / "sample", []
+        folder, past = ROOT / "reports" / "sample", []
     else:
         g, info, gid = stack_game(sys.argv[1] if len(sys.argv) > 1 else None)
-        folder, past = HERE / "reports" / "private", history(HERE / "data" / "stack", gid)
+        folder, past = ROOT / "reports" / "private", history(ROOT / "data" / "stack", gid)
     art = Art()
     d = prepare(g, info, bench, pro_map, art, past)
     save_pdf(review(d, bench, pro_map, levers, art), folder / f"{gid}.pdf")

@@ -2,7 +2,7 @@
 
 Major leagues that publish timelines, 2026 season. The LPL publishes none. One request at a time, with a pause.
 
-Run:  .venv/Scripts/python.exe fetch_pro.py
+Run:  .venv/Scripts/python.exe -m flexreview.fetch_pro
 """
 
 from __future__ import annotations
@@ -13,12 +13,11 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
 
-from timeline import compact, save
+from flexreview.paths import ROOT
+from flexreview.timeline import compact, save
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE / "data" / "pro"
+OUT = ROOT / "data" / "pro"
 API = "https://lol.fandom.com/api.php"
 LEAGUES = ("LoL Champions Korea", "LoL EMEA Championship", "League of Legends Championship Pacific",
            "Circuit Brazilian League of Legends", "League of Legends Championship Series")
@@ -64,7 +63,7 @@ def index() -> list[dict]:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     rows = index()
-    (HERE / "data" / "pro_index.json").write_text(json.dumps(rows), encoding="utf-8")
+    (ROOT / "data" / "pro_index.json").write_text(json.dumps(rows), encoding="utf-8")
     todo = [r for r in rows if not (OUT / f"{r['id']}.json.gz").exists()]
     print(f"{len(rows)} games listed, {len(todo)} to fetch", flush=True)
     for i in range(0, len(todo), BATCH):

@@ -3,7 +3,7 @@
 Each player is compared with the average pro in the role they play most (reports/pro_benchmarks.json, same code). The focus
 is the habit in practice.json; without one, the habit that costs us most against our own opponents.
 
-Run:  .venv/Scripts/python.exe team_summary.py      writes reports/private/team_summary.pdf
+Run:  .venv/Scripts/python.exe -m flexreview.team_summary      writes reports/private/team_summary.pdf
 """
 
 from __future__ import annotations
@@ -11,20 +11,19 @@ from __future__ import annotations
 import datetime as dt
 import json
 from collections import Counter
-from pathlib import Path
 
 import numpy as np
 
-from game_report import save_pdf
-from measure import measure
-from moments import join
-from players import CS_GOLD, FEWER, SHORT, arrow_count, history, judged, usual
-from poster import ARROWS, FG, LINE, MUTE, PW, THEM, US, Art, arrows, document, e, name_size
-from practice import current, sentence
-from stack_report import habits
-from timeline import ROLES, read
+from flexreview.game_report import save_pdf
+from flexreview.measure import measure
+from flexreview.moments import join
+from flexreview.paths import ROOT
+from flexreview.players import CS_GOLD, FEWER, SHORT, arrow_count, history, judged, usual
+from flexreview.poster import ARROWS, FG, LINE, MUTE, PW, THEM, US, Art, arrows, document, e, name_size
+from flexreview.practice import current, sentence
+from flexreview.stack_report import habits
+from flexreview.timeline import ROLES, read
 
-HERE = Path(__file__).resolve().parent
 ROLE = dict(zip(range(5), ("top", "jungle", "mid", "bot", "support")))
 MIN_GAMES = 8  # in a role before a player is compared
 COLUMNS = (("CS at 15", "cs15", "{:.0f}"), ("CS a minute after 15", "cs_late", "{:.1f}"), ("Early deaths", "deaths15", "{:.1f}"), ("In on kills", "share", "{:.0f}%"),
@@ -181,12 +180,12 @@ Not endorsed by Riot Games.</p></div>""")
 
 
 def main() -> None:
-    games = [read(f) for f in sorted((HERE / "data" / "stack").glob("*.json.gz"))]
+    games = [read(f) for f in sorted((ROOT / "data" / "stack").glob("*.json.gz"))]
     if len(games) < 20:
-        raise SystemExit(f"{len(games)} games found; run pull_stack.py first (20 or more needed)")
-    pro = json.loads((HERE / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
-    bench = json.loads((HERE / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))
-    save_pdf(build(games, history(HERE / "data" / "stack"), pro, bench["players"], Art(), current(games)), HERE / "reports" / "private" / "team_summary.pdf")
+        raise SystemExit(f"{len(games)} games found; run python -m flexreview.pull_stack first (20 or more needed)")
+    pro = json.loads((ROOT / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
+    bench = json.loads((ROOT / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))
+    save_pdf(build(games, history(ROOT / "data" / "stack"), pro, bench["players"], Art(), current(games)), ROOT / "reports" / "private" / "team_summary.pdf")
 
 
 if __name__ == "__main__":

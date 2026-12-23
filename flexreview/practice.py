@@ -7,8 +7,8 @@ The verdict compares each player with their own usual in the role they played, s
 change. It is read once, after 20 games: improved if the 95% interval of the change is above zero, worse if below, otherwise
 no clear change. A pass means the habit improved. It does not prove that practice is why.
 
-Run:  .venv/Scripts/python.exe practice.py start cs15
-      .venv/Scripts/python.exe practice.py            how far along, or the verdict
+Run:  .venv/Scripts/python.exe -m flexreview.practice start cs15
+      .venv/Scripts/python.exe -m flexreview.practice            how far along, or the verdict
 """
 
 from __future__ import annotations
@@ -17,15 +17,14 @@ import datetime as dt
 import hashlib
 import json
 import sys
-from pathlib import Path
 
 import numpy as np
 
-from players import numbers
-from timeline import read
+from flexreview.paths import ROOT
+from flexreview.players import numbers
+from flexreview.timeline import read
 
-HERE = Path(__file__).resolve().parent
-RULE, GAMES, BASE = HERE / "practice.json", 20, 40
+RULE, GAMES, BASE = ROOT / "practice.json", 20, 40
 # name, seats counted (0-4 top to support), better when: +1 higher, -1 lower, number format. Only habits that 20 games can judge.
 HABITS = {
     "cs15": ("CS at 15 minutes", (0, 1, 2, 3), 1, "{:.0f}", "Everyone but the support: push the wave in before you leave lane, and take a camp or wave on the way back."),
@@ -77,7 +76,7 @@ def compare(before: list[float], after: list[float]) -> tuple[float, float, floa
 
 
 def stack_games() -> list[dict]:
-    return sorted((read(f) for f in (HERE / "data" / "stack").glob("*.json.gz")), key=lambda g: g["info"]["date"])
+    return sorted((read(f) for f in (ROOT / "data" / "stack").glob("*.json.gz")), key=lambda g: g["info"]["date"])
 
 
 def freeze(games: list[dict], habit: str, now: float) -> tuple[dict, dict]:
@@ -112,7 +111,7 @@ def current(games: list[dict]) -> dict | None:
     if not RULE.exists():
         return None
     rule = json.loads(RULE.read_text(encoding="utf-8"))
-    private = HERE / "data" / "practice" / f"{rule['habit']}.json"
+    private = ROOT / "data" / "practice" / f"{rule['habit']}.json"
     return progress(rule, json.loads(private.read_text(encoding="utf-8")), games) if private.exists() else None
 
 
@@ -136,12 +135,12 @@ def main() -> None:
         if now and not now["verdict"]:
             raise SystemExit(f"{now['name']} is still running ({now['played']} of {now['practice_games']} games). Finish it first, so the verdict stays fair.")
         rule, base = freeze(games, habit, dt.datetime.now().timestamp() * 1000)
-        private = HERE / "data" / "practice" / f"{habit}.json"
+        private = ROOT / "data" / "practice" / f"{habit}.json"
         private.parent.mkdir(parents=True, exist_ok=True)
         private.write_text(json.dumps(base), encoding="utf-8")
         RULE.write_text(json.dumps(rule, indent=1) + "\n", encoding="utf-8")
     p = current(games)
-    print(f"{p['name']}. {sentence(p)}" if p else "Nothing started. Try: practice.py start cs15")
+    print(f"{p['name']}. {sentence(p)}" if p else "Nothing started. Try: python -m flexreview.practice start cs15")
 
 
 if __name__ == "__main__":

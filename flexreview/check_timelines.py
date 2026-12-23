@@ -2,9 +2,9 @@
 
 import polars as pl
 
-from pro_levers import FIRSTS, load
-from pro_map import load as load_map
-from timeline import ROLES
+from flexreview.pro_levers import FIRSTS, load
+from flexreview.pro_map import load as load_map
+from flexreview.timeline import ROLES
 
 g, ms, _ = load_map()
 cols = ["gold15", "deaths15", "grubs", *(f"gold15_{r}" for r in ROLES), *(k for k in FIRSTS if k != "firstblood")]

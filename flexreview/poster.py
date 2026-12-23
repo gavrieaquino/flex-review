@@ -11,11 +11,10 @@ import base64
 import html
 import json
 import urllib.request
-from pathlib import Path
 
-from moments import clock, first_to_watch, player_lines, score, verdict
+from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
+from flexreview.paths import ROOT
 
-HERE = Path(__file__).resolve().parent
 BG, FG, US, THEM, MUTE, LINE = "#050506", "#F1F0EC", "#4C7DFF", "#FF4A3D", "#B9B8B3", "#3D3D40"
 W, H = 560, 720  # the poster
 PW, PH = 1120, 630  # one landscape PDF page, the shape of a PC screen
@@ -28,7 +27,7 @@ class Art:
     BASE = "https://ddragon.leagueoflegends.com"
 
     def __init__(self) -> None:
-        self.dir = HERE / "data" / "ddragon"
+        self.dir = ROOT / "data" / "ddragon"
         self.dir.mkdir(parents=True, exist_ok=True)
         if not (self.dir / "champion.json").exists():
             version = json.loads(self._get(f"{self.BASE}/api/versions.json"))[0]

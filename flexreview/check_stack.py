@@ -4,9 +4,9 @@ import json
 
 import numpy as np
 
-from game_report import HERE
-from measure import win_chance
-from timeline import read
+from flexreview.measure import win_chance
+from flexreview.paths import ROOT
+from flexreview.timeline import read
 
 
 def fit_slope(z: np.ndarray, y: np.ndarray) -> float:
@@ -19,8 +19,8 @@ def fit_slope(z: np.ndarray, y: np.ndarray) -> float:
 
 
 def main() -> None:
-    model = json.loads((HERE / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))["model"]
-    games = [read(f) for f in sorted((HERE / "data" / "stack").glob("*.json.gz"))]
+    model = json.loads((ROOT / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))["model"]
+    games = [read(f) for f in sorted((ROOT / "data" / "stack").glob("*.json.gz"))]
     zs = [np.array([np.log(p / (100 - p)) for p in win_chance(g, g["info"]["blue"], model)]) for g in games]
     ys = [float(g["info"]["win"]) for g in games]
     rng = np.random.default_rng(20261223)

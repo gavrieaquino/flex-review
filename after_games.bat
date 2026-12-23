@@ -3,10 +3,10 @@ rem Double-click after a session: pulls your new flex games and makes the review
 rem and refreshes the team summary.
 cd /d "%~dp0"
 set PYTHONUTF8=1
-.venv\Scripts\python.exe pull_stack.py 20 || goto end
-.venv\Scripts\python.exe game_report.py || goto end
-.venv\Scripts\python.exe team_summary.py || goto end
-.venv\Scripts\python.exe practice.py
+.venv\Scripts\python.exe -m flexreview.pull_stack 20 || goto end
+.venv\Scripts\python.exe -m flexreview.game_report || goto end
+.venv\Scripts\python.exe -m flexreview.team_summary || goto end
+.venv\Scripts\python.exe -m flexreview.practice
 start "" reports\private
 :end
 pause

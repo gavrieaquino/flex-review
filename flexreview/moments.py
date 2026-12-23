@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from measure import MEASURES, alone
+from flexreview.measure import MEASURES, alone
 
 MIN_MOVE = 4.0  # points of win chance; smaller runs are not worth a replay
 LANE_START = 5  # the swing to watch first starts from this minute, unless there is none

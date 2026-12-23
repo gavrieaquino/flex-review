@@ -1,16 +1,12 @@
 """Checks on the decision coach with made-up games where the right answer is known."""
 
 import json
-import sys
-from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import coach as c
+from flexreview import coach as c
 
 torch.set_num_threads(1)  # small networks run faster without sharing work out
 

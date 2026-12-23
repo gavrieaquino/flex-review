@@ -3,7 +3,7 @@
 Needs two files that git ignores: riot_key.txt (your key from developer.riotgames.com) and stack.json (copy
 stack.example.json). Only games where at least `min_together` of the listed players were on the same team are kept.
 
-Run:  .venv/Scripts/python.exe pull_stack.py [games]      (default 50)
+Run:  .venv/Scripts/python.exe -m flexreview.pull_stack [games]      (default 50)
 """
 
 from __future__ import annotations
@@ -16,12 +16,11 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
 
-from timeline import compact, extras, read, save
+from flexreview.paths import ROOT
+from flexreview.timeline import compact, extras, read, save
 
-HERE = Path(__file__).resolve().parent
-OUT, FLEX, PAUSE_S = HERE / "data" / "stack", 440, 1.25  # personal keys allow 100 calls per 2 minutes
+OUT, FLEX, PAUSE_S = ROOT / "data" / "stack", 440, 1.25  # personal keys allow 100 calls per 2 minutes
 AGENT = "Mozilla/5.0 (hobby script)"  # Riot's firewall blocks Python's default name with a 403
 SAVED = 3  # raise when keep() stores something new; older saves are then refreshed
 PAGES = 10  # hundreds of flex games to look back through for each player
@@ -96,10 +95,10 @@ def keep(match: dict, puuids: dict[str, str], need: int) -> dict | None:
 def main() -> None:
     want = int(sys.argv[1]) if len(sys.argv) > 1 else 50
     for f in ("riot_key.txt", "stack.json"):
-        if not (HERE / f).exists():
-            raise SystemExit(f"{f} is missing. See README.md, 'Your games'.")
-    key = (HERE / "riot_key.txt").read_text(encoding="utf-8-sig").strip()
-    cfg = json.loads((HERE / "stack.json").read_text(encoding="utf-8-sig"))
+        if not (ROOT / f).exists():
+            raise SystemExit(f"{f} is missing. See README.md, 'Setup'.")
+    key = (ROOT / "riot_key.txt").read_text(encoding="utf-8-sig").strip()
+    cfg = json.loads((ROOT / "stack.json").read_text(encoding="utf-8-sig"))
     puuids = {}
     for name in cfg["players"]:
         user, _, tag = name.partition("#")
@@ -137,7 +136,7 @@ def main() -> None:
             order = info.pop("order")
             save(path, {**compact(tl, order), **extras(tl, order), "info": info})
         got += 1
-    print(f"{got} games ready. Next: stack_report.py")
+    print(f"{got} games ready. Next: python -m flexreview.stack_report")
 
 
 if __name__ == "__main__":

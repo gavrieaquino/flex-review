@@ -4,7 +4,7 @@ The list of habits below is fixed before looking at the stack's games. For each 
     cost = how far below even the stack is on it, times how much it goes with winning in pro games.
 Costs overlap (a lost first tower is also lost gold), so they rank habits; they don't add up.
 
-Run:  .venv/Scripts/python.exe stack_report.py      writes reports/private/stack_report.md (ignored by git)
+Run:  .venv/Scripts/python.exe -m flexreview.stack_report      writes reports/private/stack_report.md (ignored by git)
 """
 
 from __future__ import annotations
@@ -12,14 +12,13 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
-from pathlib import Path
 
 import numpy as np
 
-from measure import measure
-from timeline import ROLES, read
+from flexreview.measure import measure
+from flexreview.paths import ROOT
+from flexreview.timeline import ROLES, read
 
-HERE = Path(__file__).resolve().parent
 YES_NO = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firsttothreetowers", "firstbaron")
 HABITS = 5 + 2 + len(YES_NO)  # lanes, deaths and grubs, firsts
 ROLE_NAMES = {"top": "Top", "jng": "Jungle", "mid": "Mid", "bot": "Bot", "sup": "Support"}
@@ -136,14 +135,14 @@ def report(games: list[dict], pro: dict, pro_map: dict) -> str:
 
 
 def main() -> None:
-    files = sorted((HERE / "data" / "stack").glob("*.json.gz"))
+    files = sorted((ROOT / "data" / "stack").glob("*.json.gz"))
     if len(files) < 10:
-        raise SystemExit(f"{len(files)} games found; run pull_stack.py first (10 or more needed)")
-    pro = json.loads((HERE / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
-    pro_map = json.loads((HERE / "reports" / "pro_map.json").read_text(encoding="utf-8"))
+        raise SystemExit(f"{len(files)} games found; run python -m flexreview.pull_stack first (10 or more needed)")
+    pro = json.loads((ROOT / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
+    pro_map = json.loads((ROOT / "reports" / "pro_map.json").read_text(encoding="utf-8"))
     games = [read(f) for f in files]
     full = [g for g in games if g["info"].get("together", 5) == 5]
-    out = HERE / "reports" / "private"
+    out = ROOT / "reports" / "private"
     out.mkdir(parents=True, exist_ok=True)
     for name, rows in (("stack_report.md", games), ("stack_report_full_roster.md", full)):
         if len(rows) >= 10:

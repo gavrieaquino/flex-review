@@ -1,15 +1,11 @@
 """Checks for the ranked collector on made-up matches. Nothing here calls Riot."""
 
 import json
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import collect_ranked as c
-from pull_stack import POSITIONS
+from flexreview import collect_ranked as c
+from flexreview.pull_stack import POSITIONS
 
 
 def match(version: str = "16.24.1.2", minutes: int = 25) -> dict:
@@ -62,7 +58,7 @@ class FakeRiot:
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
-    monkeypatch.setattr(c, "HERE", tmp_path)
+    monkeypatch.setattr(c, "ROOT", tmp_path)
     out = tmp_path / "data" / "ranked"
     out.mkdir(parents=True)
     (out / "versions.json").write_text('["16.24.1", "16.23.1", "16.22.1"]')

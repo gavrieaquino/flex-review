@@ -10,9 +10,9 @@ from collections.abc import Callable, Collection
 
 import numpy as np
 
-from coach import plays
-from moments import clock
-from players import n_of
+from flexreview.coach import plays
+from flexreview.moments import clock
+from flexreview.players import n_of
 
 SMALLEST = 2.0  # points; smaller prices are not shown to a player
 
