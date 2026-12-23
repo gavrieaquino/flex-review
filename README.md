@@ -95,6 +95,11 @@ the timelines that `fetch_pro` downloads.
 - Pro habits go with winning. That doesn't prove copying them wins Gold games. See [what pro games say](reports/pro_findings.md).
 - Player positions come once a minute, so map timings are good to about a minute.
 
+## License
+
+The code is under the [MIT License](LICENSE). Champion art and the map in the samples belong to Riot Games, and the match data belongs
+to its sources, so the license doesn't cover those.
+
 flex-review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved
 in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered
 trademarks of Riot Games, Inc.
