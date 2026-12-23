@@ -49,6 +49,10 @@ def player_order(parts: list[dict]) -> dict[int, int] | None:
     return order if sorted(order.values()) == list(range(1, 11)) else None
 
 
+def by_order(parts: list[dict], order: dict[int, int], value) -> list:
+    return [value(p) for p in sorted(parts, key=lambda p: order[p["participantId"]])]
+
+
 def keep(match: dict, puuids: set[str], need: int) -> dict | None:
     """The stack's side of a usable game, or None (remakes, too few of us, unclear roles)."""
     info = match["info"]
@@ -59,7 +63,8 @@ def keep(match: dict, puuids: set[str], need: int) -> dict | None:
             if info["gameDuration"] < 600 or order is None:
                 return None
             return {"blue": team == 100, "win": bool(ours[0]["win"]), "date": info["gameCreation"], "order": order,
-                    "ours": {p["teamPosition"]: [p.get("riotIdGameName") or "?", p["championName"]] for p in ours}}
+                    "champs": by_order(info["participants"], order, lambda p: p["championName"]),
+                    "names": by_order(ours, order, lambda p: p.get("riotIdGameName") or "?"), "minutes": info["gameDuration"] / 60}
     return None
 
 

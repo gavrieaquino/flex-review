@@ -2,9 +2,51 @@
 
 from __future__ import annotations
 
+import math
+
 from timeline import PITS, ROLES, near, zone
 
 TOP, JNG, MID, BOT, SUP = range(5)
+
+# What the one-game report judges against pro teams: key -> (label, True if higher is better)
+MEASURES = {**{f"gold15_{r}": (f"{n} gold lead at 15 min", True)
+               for r, n in zip(ROLES, ("Top", "Jungle", "Mid", "Bot", "Support"))},
+            "our_deaths15": ("Deaths before 15 min", False), "alone10": ("Deaths caught alone, per 10 min", False),
+            "setup": ("Players at dragon and Baron, us minus them", True)}
+
+
+def state(g: dict, minute: int, blue: bool) -> list[float]:
+    """The position at a minute, us minus them, as the win-chance model sees it."""
+    us, them, mine, theirs = (0, 5, 100, 200) if blue else (5, 0, 200, 100)
+    f, now = g["frames"][minute], minute * 60
+    gold = [sum(f[s + i][2] for i in range(5)) for s in (us, them)]
+    xp = sum(f[us + i][3] - f[them + i][3] for i in range(5))
+
+    def lead(rows: list, since: float = 0) -> int:
+        return sum((r[1] == mine) - (r[1] == theirs) for r in rows if since < r[0] <= now)
+
+    dragons = [m for m in g["monsters"] if m[2] == "DRAGON"]
+    baron = lead([m for m in g["monsters"] if m[2] == "BARON_NASHOR"], now - 180)
+    return [(gold[0] - gold[1]) / 1000, 100 * (gold[0] - gold[1]) / sum(gold), xp / 1000, 100 * xp / max(1, sum(p[3] for p in f)),
+            lead(g["towers"]), lead(dragons), baron]
+
+
+def win_chance(g: dict, blue: bool, model: list[float]) -> list[float]:
+    """Win chance in percent at every minute, going by pro games in the same position."""
+    out = [50.0, 50.0]
+    for m in range(2, len(g["frames"])):
+        z = sum(a * b for a, b in zip(state(g, m, blue), model))
+        out.append(100 / (1 + math.exp(-z)))
+    return out[:len(g["frames"])]
+
+
+def alone(g: dict, kill: list, us: int) -> bool:
+    """A death to two or more enemies with no teammate close by (closest snapshot) and none helping."""
+    t, _, victim, helpers, x, y = kill
+    if len(helpers) < 1 or x is None:
+        return False
+    f = g["frames"][min(len(g["frames"]) - 1, round(t / 60))]
+    return not any(near(f[us + i], (x, y), 3000) for i in range(5) if us + i + 1 != victim)
 
 
 def swap_minute(frames: list, base: int) -> int | None:
@@ -53,6 +95,10 @@ def measure(g: dict, blue: bool) -> dict:
     out["their_swap"] = swap_minute(fr, them)
     out["bot_tower_min"] = next((t[0] / 60 for t in g["towers"] if t[2] == "BOT_LANE"), None)
     out["objectives"] = objectives(g, us, them, mine)
+    out["alone"] = sum(alone(g, k, us) for k in g["kills"] if k[2] in ids)
+    out["alone10"] = 10 * out["alone"] / max(1, out["minutes"])
+    if len(out["objectives"]) >= 2:
+        out["setup"] = sum(o["near_us"] - o["near_them"] for o in out["objectives"]) / len(out["objectives"])
     return out
 
 

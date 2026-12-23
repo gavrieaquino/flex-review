@@ -16,7 +16,10 @@ Results from pro games: [reports/pro_findings.md](reports/pro_findings.md). Plan
 2. Save it as `riot_key.txt` in this folder. Don't paste it in a chat.
 3. Copy `stack.example.json` to `stack.json` and fill in the five Riot IDs (`Name#TAG`). The regions are set for Southeast
    Asia. Elsewhere, use `americas` or `europe` for both.
-4. Run `pull_stack.py`, then `stack_report.py`. The report lands in `reports/private/`.
+4. Run `pull_stack.py`, then `game_report.py` for one page on your newest game (PDF and PNG), or `stack_report.py` for
+   habits across all of them. Both land in `reports/private/`.
+
+Example: [a pro game reviewed](reports/sample/LOLTMNT02_413377.pdf).
 
 Git ignores the key, the names, the match data and the report.
 

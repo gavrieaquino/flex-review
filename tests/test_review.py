@@ -7,7 +7,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from measure import measure, swap_minute
+from game_report import moments, page, scorecard
+from measure import MEASURES, alone, measure, state, swap_minute, win_chance
 from pull_stack import POSITIONS, keep, player_order
 from stack_report import habits, report
 from timeline import compact, zone
@@ -109,3 +110,41 @@ def test_habits_point_the_right_way():
 def test_report_reads_end_to_end():
     text = report([game(win=i % 3 == 0) for i in range(12)], PRO, MAP)
     assert "4 wins, 8 losses" in text and "12 of 12 games" in text and "nan" not in text
+
+
+MODEL = [0.1, 0.1, 0.05, 0.05, 0.1, 0.1, 0.5]
+TYPICAL = {k: {"winners": 1.0 if up else 0.0, "losers": -1.0 if up else 1.0} for k, (_, up) in MEASURES.items()}
+FULL_MAP = {"swap": {"minute_quartiles": [13, 14, 15, 16, 19]}, "objectives": {
+    k: {"players_ahead_near_pit": {str(i): {"took": 50 + 10 * i} for i in range(4)}} for k in ("DRAGON", "BARON_NASHOR")}}
+
+
+def test_state_and_win_chance_mirror():
+    g = game()
+    assert state(g, 26, True) == [-v for v in state(g, 26, False)]
+    assert all(abs(a + b - 100) < 1e-9 for a, b in zip(win_chance(g, True, MODEL), win_chance(g, False, MODEL)))
+
+
+def test_alone_needs_two_enemies_and_no_friend_near():
+    g = game()
+    far, home = (12800, 13000), SPOT["bot"]
+    assert alone(g, [600, 6, 1, [7], *far], 0)
+    assert not alone(g, [600, 6, 1, [], *far], 0)  # one on one
+    assert not alone(g, [600, 6, 4, [7], *home], 0)  # support is there
+
+
+def test_moments_never_overlap_and_ignore_small_moves():
+    mo = moments({}, [50, 50, 50, 60, 70, 69.5, 66, 60, 61.5, 50])
+    assert [(m["from"], m["to"], round(m["move"])) for m in mo] == [(2, 4, 20), (5, 7, -10), (8, 9, -12)]
+
+
+def test_scorecard_uses_pro_medians():
+    rows = {r["label"]: r["verdict"] for r in scorecard({"gold15_top": 1, "gold15_mid": -1, "gold15_bot": 0, "our_deaths15": 1, "alone10": 0.0}, TYPICAL)}
+    assert sorted(rows.values()) == ["between", "right", "right", "wrong", "wrong"]
+
+
+@pytest.mark.parametrize("blue", [True, False])
+def test_page_holds_together(blue):
+    info = {"blue": blue, "win": blue, "champs": [f"C{i}" for i in range(1, 11)], "names": ["<b>x</b>"] * 5, "minutes": 30.0, "against": "",
+            "when": "today", "title": "t"}
+    text = page(game(), info, {"model": MODEL, "typical": TYPICAL, "games": 1}, FULL_MAP)
+    assert "<b>x</b>" not in text and "nan" not in text and "Replay from" in text
