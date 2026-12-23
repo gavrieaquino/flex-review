@@ -97,3 +97,11 @@
   `stack_report.py` is unchanged.
 - **New look**, chosen by the owner, after the Worlds 2025 broadcast: black, tall capitals, no Riot logos or event branding. Each player now has
   a full page, with every number on a line against the average pro and their own usual.
+
+## 2026-12-23 · Entry 9: plan for the decision coach
+
+- `docs/PLAN_decision_coach.md` sets the tests a neural network must pass before it prices plays in the reports. Written before any
+  of its results.
+- The collector now also keeps positions, inhibitors and the gold for each kill. The first 450 games were saved without them, so the coach skips those.
+- First look at those 450 games: the pro win-chance model scores 0.462 log loss and one refit on them scores 0.462, so refitting the same
+  simple model on nearby ranks has not helped yet. Gold lead alone scores 0.471. Minute 3 onwards, five-fold by game.

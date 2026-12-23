@@ -54,14 +54,25 @@ def describe(match: dict, tier: str) -> dict | None:
             "dealt": by_order(ps, order, lambda p: [p[k] for k in ("physicalDamageDealtToChampions", "magicDamageDealtToChampions", "trueDamageDealtToChampions", "totalHeal")])}
 
 
+def extras(tl: dict, order: dict[int, int]) -> dict:
+    """What pricing a play needs on top: inhibitors [sec, team that took it] and the gold for each kill [sec, victim, bounty, shutdown]."""
+    inhibitors, gold = [], []
+    for e in (e for f in tl["info"]["frames"] for e in f["events"]):
+        t = e["timestamp"] / 1000
+        if e["type"] == "BUILDING_KILL" and e.get("buildingType") == "INHIBITOR_BUILDING":
+            inhibitors.append([t, 100 if e["teamId"] == 200 else 200])
+        elif e["type"] == "CHAMPION_KILL":
+            gold.append([t, order.get(e["victimId"], 0), e.get("bounty", 0), e.get("shutdownBounty", 0)])
+    return {"inhibitors": inhibitors, "kill_gold": gold}
+
+
 def slim(match: dict, tl: dict, tier: str) -> dict | None:
     d = describe(match, tier)
     if d is None:
         return None
     order = d.pop("order")
     g = compact(tl, order)
-    g["frames"] = [[[None, None, *p[2:]] if p else None for p in f] for f in g["frames"]]  # positions are not needed and are most of the size
-    return {"info": d, **g, "buys": bought(tl, order)}
+    return {"info": d, **g, "buys": bought(tl, order), **extras(tl, order)}
 
 
 def load_all(folder: Path = OUT) -> list[dict]:

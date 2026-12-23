@@ -22,7 +22,9 @@ def match(version: str = "16.24.1.2", minutes: int = 25) -> dict:
 def timeline() -> dict:
     row = {str(i): {"participantId": i, "position": {"x": 1, "y": 2}, "totalGold": 500 + i, "xp": 0, "minionsKilled": 1, "jungleMinionsKilled": 0} for i in range(1, 11)}
     events = [{"type": "ITEM_PURCHASED", "timestamp": 61000, "participantId": 1, "itemId": 3078}, {"type": "ITEM_UNDO", "timestamp": 62000, "participantId": 1, "beforeId": 3078, "afterId": 0},
-              {"type": "WARD_PLACED", "timestamp": 1, "creatorId": 1}]
+              {"type": "WARD_PLACED", "timestamp": 1, "creatorId": 1},
+              {"type": "CHAMPION_KILL", "timestamp": 80000, "killerId": 6, "victimId": 1, "bounty": 300, "shutdownBounty": 150, "position": {"x": 3, "y": 4}},
+              {"type": "BUILDING_KILL", "timestamp": 90000, "buildingType": "INHIBITOR_BUILDING", "teamId": 200, "killerId": 1}]
     return {"info": {"frames": [{"participantFrames": row, "events": events}]}}
 
 
@@ -31,7 +33,8 @@ def test_a_match_is_kept_in_role_order_without_anyone_named():
     assert g["info"]["patch"] == "16.24" and g["info"]["win"] is True
     assert g["info"]["champs"][:5] == ["C4", "C3", "C2", "C1", "C0"]  # Riot's order here was support first
     assert g["buys"] == [[61, 5, "B", 3078, 0], [62, 5, "U", 3078, 0]]
-    assert g["frames"][0][4] == [None, None, 501, 0, 1]
+    assert g["frames"][0][4] == [1, 2, 501, 0, 1]
+    assert g["inhibitors"] == [[90, 100]] and g["kill_gold"] == [[80, 5, 300, 150]]  # participant 1 sits in seat 5
     assert "secret" not in json.dumps(g)
 
 

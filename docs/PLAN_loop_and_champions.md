@@ -49,8 +49,8 @@ item advice will always show options. No scraping and no third-party data.
 **Which games.** 20,000 Ranked Flex games on the stack's own server (sg2), the two newest patches, evenly from the three ranks,
 at most eight per player. Same queue, server and nearby ranks as our games. The stack's own games are left out.
 
-**What is kept.** Patch, rank, champions, final items, every purchase with its time, gold, XP and CS each minute, kills, towers,
-objectives, damage types and the result. No names or player ids go into a game's record. The list of players still to read is
+**What is kept.** Patch, rank, champions, final items, every purchase with its time, gold, XP, CS and position each minute, kills and
+their gold, towers, inhibitors, objectives, damage types and the result. No names or player ids go into a game's record. The list of players still to read is
 removed when the run finishes. Everything stays in `data/`, which git ignores.
 
 **Order of tests.** The oldest 16,000 games are for learning, the newest 4,000 for checking. Rules are fixed before looking.
