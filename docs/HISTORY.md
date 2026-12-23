@@ -51,3 +51,15 @@
   Now: a full review (PNG and PDF) and a poster of the one moment to watch. Cobalt is us, red is them, on paper. References: esports
   matchday posters on Behance. The moment to watch first skips the first 5 minutes of lane when anything later went wrong.
 - **Split:** `moments.py` decides what mattered, `poster.py` draws it, `game_report.py` runs it.
+
+## 2026-12-23 · Entry 5: 104 games, and two corrections
+
+- **Games with a sub now count** (`min_together` 4): 56 full-roster games became 104 (54 wins, 50 losses). This was decided after seeing
+  the full-roster results, so `stack_report.py` writes both versions. That is every flex game Riot still lists for the roster.
+- **Correction to entry 4:** the win-chance fit was 0.97 on 50 games, 0.72 on 56 and is 0.79 on 104 (95% 0.60 to 1.04). It leans
+  towards being too sure of itself, as entry 2 expected, but that isn't settled. The model is unchanged.
+- **Stricter verdicts:** the report called three habits clear, but it checks 13 at once. "Clearly" now has to allow for that.
+- **Best lead: jungle gold at 15**, about 310 behind. It misses the strict test narrowly (adjusted p 0.054). All four regular junglers are
+  behind on average, so it may be how the team plays around the jungle, not one player. In these games the team won 56% with the jungle ahead
+  and 49% with it behind, which is weak support. Next check: the coming 20 games.
+- `after_games.bat` pulls new games and makes the latest report in one click.

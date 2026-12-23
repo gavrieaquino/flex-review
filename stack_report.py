@@ -21,6 +21,7 @@ from timeline import ROLES, read
 
 HERE = Path(__file__).resolve().parent
 YES_NO = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firsttothreetowers", "firstbaron")
+HABITS = 5 + 2 + len(YES_NO)  # lanes, deaths and grubs, firsts
 ROLE_NAMES = {"top": "Top", "jng": "Jungle", "mid": "Mid", "bot": "Bot", "sup": "Support"}
 
 
@@ -31,8 +32,15 @@ def slope(win_pct: float) -> float:
 def interval(x: list[float], seed: int = 20261223) -> tuple[float, float]:
     """95% bootstrap interval of the mean."""
     a = np.array(x, dtype=float)
-    boot = a[np.random.default_rng(seed).integers(0, len(a), (4000, len(a)))].mean(1)
+    boot = a[np.random.default_rng(seed).integers(0, len(a), (20000, len(a)))].mean(1)
     return float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))
+
+
+def chance(x: list[float], seed: int = 20261223) -> float:
+    """How often luck alone would put the mean this far from even, either way (random sign flips)."""
+    a = np.array(x, dtype=float)
+    flips = np.random.default_rng(seed).choice(np.array([-1.0, 1.0]), (40000, len(a)))
+    return float((np.sum(np.abs((flips * a).mean(1)) >= abs(a.mean()) - 1e-12) + 1) / 40001)
 
 
 def habits(ms: list[dict], pro: dict) -> list[dict]:
@@ -42,9 +50,10 @@ def habits(ms: list[dict], pro: dict) -> list[dict]:
     def add(name: str, detail: str, values: list[float]) -> None:
         if len(values) >= 10:
             lo, hi = interval(values)
+            strict = chance(values) * HABITS < 0.05  # 13 habits are checked at once, so luck gets 13 chances
             z = float(np.mean(values))
             rows.append({"name": name, "detail": detail, "n": len(values), "cost": 50 - 100 / (1 + math.exp(-z)),
-                         "clear": hi < 0, "good": lo > 0})
+                         "clear": strict and z < 0, "likely": hi < 0, "good": strict and z > 0, "likely_good": lo > 0})
 
     lv = pro["levers"]
     for i, r in enumerate(ROLES):
@@ -76,17 +85,21 @@ def report(games: list[dict], pro: dict, pro_map: dict) -> str:
     wins = [g["info"]["win"] for g in games]
     day = [dt.datetime.fromtimestamp(g["info"]["date"] / 1000, dt.UTC).date().isoformat() for g in games]
     hs = habits(ms, pro)
-    out = [f"# Your last {len(games)} flex games together", "",
+    subs = sum(g["info"].get("together", 5) < 5 for g in games)
+    out = [f"# Your last {len(games)} flex games together", "", *([f"{subs} of them had four of you and a sub.", ""] if subs else []),
            f"{sum(wins)} wins, {len(wins) - sum(wins)} losses, {min(day)} to {max(day)}.", "",
            "## What costs you most", ""]
     top = [h for h in hs if h["clear"]][:3]
     if top:
         out += [f"{i}. **{h['name']}**: {h['detail']}." for i, h in enumerate(top, 1)]
-        out += ["", "These are clearly below even, not bad luck, and pro games say they matter. Start with the first one only.", ""]
+        out += ["", "These are below even by more than luck should explain, and they go with losing in pro games. Start with the first one only.", ""]
     else:
-        out += ["Nothing is clearly below even in these games. The table shows the leanings; more games will settle them.", ""]
+        out += ["Nothing passes the strict test yet, which allows for checking 13 habits at once.", ""]
+        likely = [h for h in hs if h["likely"]][:3]
+        if likely:
+            out += ["Worth watching, strongest first:", "", *(f"- **{h['name']}**: {h['detail']}." for h in likely), ""]
     out += ["## Every habit checked", "", "Cost is in win-chance points, using pro games as the yardstick. They overlap, so don't add them up.", ""]
-    out += table([[h["name"], h["detail"], f"{h['cost']:+.1f}", "clearly costs you" if h["clear"] else "a strength" if h["good"] else "not clear"]
+    out += table([[h["name"], h["detail"], f"{h['cost']:+.1f}", "clearly costs you" if h["clear"] else "a clear strength" if h["good"] else "likely costs you" if h["likely"] else "likely a strength" if h["likely_good"] else "not clear"]
                   for h in hs], ["Habit", "You", "Cost", "Verdict"])
     out += ["## Holding a lead at 15 minutes", ""]
     rows = []
@@ -116,7 +129,7 @@ def report(games: list[dict], pro: dict, pro_map: dict) -> str:
             f"games, half of them by minute {pro_map['swap']['minute_quartiles'][2]:.0f}.")
     out += ["## Moving bot lane to mid", "", swap, "",
             "## How far to trust this", "",
-            f"- {len(games)} games is a small sample. \"Clearly\" means the 95% range stays below even.",
+            f"- {len(games)} games is a small sample. \"Clearly\" passes a test that allows for checking 13 habits at once. \"Likely\" passes only the ordinary 95% test.",
             "- The weights come from pro games. Gold games punish mistakes less, so treat the order as a guide.",
             "- These habits go with winning. That doesn't prove that fixing one wins games, so check your next 20 games.", ""]
     return "\n".join(out)
@@ -128,10 +141,14 @@ def main() -> None:
         raise SystemExit(f"{len(files)} games found; run pull_stack.py first (10 or more needed)")
     pro = json.loads((HERE / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
     pro_map = json.loads((HERE / "reports" / "pro_map.json").read_text(encoding="utf-8"))
-    out = HERE / "reports" / "private" / "stack_report.md"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(report([read(f) for f in files], pro, pro_map), encoding="utf-8")
-    print(f"wrote {out}")
+    games = [read(f) for f in files]
+    full = [g for g in games if g["info"].get("together", 5) == 5]
+    out = HERE / "reports" / "private"
+    out.mkdir(parents=True, exist_ok=True)
+    for name, rows in (("stack_report.md", games), ("stack_report_full_roster.md", full)):
+        if len(rows) >= 10:
+            (out / name).write_text(report(rows, pro, pro_map), encoding="utf-8")
+            print(f"wrote {out / name}")
 
 
 if __name__ == "__main__":

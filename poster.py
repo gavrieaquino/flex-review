@@ -230,7 +230,7 @@ th:first-child,td:first-child{{text-align:left}} td img{{vertical-align:middle;m
 <h2>Team habits</h2><table><tr><th></th><th>You</th><th>Them</th><th>Typical pro winner</th></tr>{team}</table>
 <h2>Who got there first</h2><table><tr><th></th><th>This game</th><th>Pro teams that get it win</th></tr>{firsts}</table>
 <p style="margin-top:12px">{swap} Most pro teams do it between minutes {q[0]:.0f} and {q[4]:.0f}.</p>
-<p style="margin-top:12px;font-size:12.5px">Your habit numbers are blue when they match typical pro winners and red when they match typical pro losers. CS and gold are against the lane opponent. Win chance comes from {bench["games"]:,} pro games in the same position.
+<p style="margin-top:12px;font-size:12.5px">Your habit numbers are blue when they match typical pro winners and red when they match typical pro losers. CS and gold are against the lane opponent. Win chance comes from {bench["games"]:,} pro games in the same position, so read it as a guide.
 Maps show the last one-minute snapshot before it went off, and crosses mark deaths. One game is a small sample. Not endorsed by Riot Games.</p></div></body></html>"""
 
 
@@ -244,10 +244,11 @@ def poster(d: dict, art: Art) -> str | None:
     kills = f" Kills went {x['fight']}." if x["fight"] and "fighting" not in x["title"] else ""
     h1, h2 = headline(d["info"]["win"], d["wc"], d["info"]["minutes"])
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Watch this first</title><style>{BASE} body{{width:{W}px;height:{H}px;background:{THEM};color:{PAPER}}}</style><body>
-<img src="{art.art("splash", d["champs"][x["star"] if x["star"] is not None else d["us"]])}" style="position:absolute;left:50%;top:0;height:380px;transform:translateX(-50%)">
+<img src="{art.art("splash", d["champs"][x["star"] if x["star"] is not None else d["us"]])}" style="position:absolute;left:50%;top:44px;height:380px;transform:translateX(-50%)">
 <div style="position:absolute;left:0;right:0;top:330px;bottom:0;background:{THEM}"></div>
-<p style="position:absolute;left:24px;top:20px;font-size:19px;background:{INK};padding:5px 9px">Watch this first</p>
-<p style="position:absolute;right:24px;top:20px;font-size:19px;background:{INK};padding:5px 9px">{h1} {h2}, {e(d["info"]["when"])}</p>
+<div style="position:absolute;left:0;right:0;top:0;height:44px;background:{INK}"></div>
+<p style="position:absolute;left:24px;top:10px;font-size:18px">Watch this first</p>
+<p style="position:absolute;right:24px;top:10px;font-size:18px">{h1} {h2}, {e(d["info"]["when"])}</p>
 <p class="d" style="position:absolute;left:20px;top:196px;font-size:222px;line-height:.8;letter-spacing:-2px">{clock(x["start"])}</p>
 <div style="position:absolute;left:24px;top:396px;width:250px;font-size:16px"><p class="d" style="font-size:41px">{e(x["title"])}</p><p style="margin-top:9px">{e(x["story"])}{kills}</p><p style="margin-top:8px">{e(x["pro"])}</p></div>
 <div style="position:absolute;right:24px;top:396px">{game_map(d["g"], x, d["us"], d["champs"], art, 240, 28)}</div>

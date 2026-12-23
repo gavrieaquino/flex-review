@@ -21,6 +21,7 @@ from timeline import compact, save
 HERE = Path(__file__).resolve().parent
 OUT, FLEX, PAUSE_S = HERE / "data" / "stack", 440, 1.25  # personal keys allow 100 calls per 2 minutes
 AGENT = "Mozilla/5.0 (hobby script)"  # Riot's firewall blocks Python's default name with a 403
+PAGES = 10  # hundreds of flex games to look back through for each player
 POSITIONS = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
 
@@ -61,11 +62,12 @@ def keep(match: dict, puuids: set[str], need: int) -> dict | None:
     info = match["info"]
     for team in (100, 200):
         ours = [p for p in info["participants"] if p["teamId"] == team]
-        if sum(p["puuid"] in puuids for p in ours) >= need:
+        together = sum(p["puuid"] in puuids for p in ours)
+        if together >= need:
             order = player_order(info["participants"])
             if info["gameDuration"] < 600 or order is None:
                 return None
-            return {"blue": team == 100, "win": bool(ours[0]["win"]), "date": info["gameCreation"], "order": order,
+            return {"together": together, "blue": team == 100, "win": bool(ours[0]["win"]), "date": info["gameCreation"], "order": order,
                     "champs": by_order(info["participants"], order, lambda p: p["championName"]),
                     "names": by_order(ours, order, lambda p: p.get("riotIdGameName") or "?"), "minutes": info["gameDuration"] / 60}
     return None
@@ -87,9 +89,12 @@ def main() -> None:
         puuids[a["puuid"]] = name
     seen: dict[str, int] = {}
     for p in puuids:
-        for start in (0, 100):
-            for m in riot(cfg["match_region"], f"/lol/match/v5/matches/by-puuid/{p}/ids", key, queue=FLEX, count=100, start=start) or []:
+        for start in range(0, PAGES * 100, 100):
+            page = riot(cfg["match_region"], f"/lol/match/v5/matches/by-puuid/{p}/ids", key, queue=FLEX, count=100, start=start) or []
+            for m in page:
                 seen[m] = seen.get(m, 0) + 1
+            if len(page) < 100:
+                break
     need = cfg.get("min_together", 5)
     ids = sorted((m for m, n in seen.items() if n >= need), key=lambda m: int(m.split("_")[1]), reverse=True)
     print(f"{len(ids)} flex games with {need}+ of you in them")

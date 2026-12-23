@@ -10,10 +10,11 @@ from timeline import read
 
 
 def fit_slope(z: np.ndarray, y: np.ndarray) -> float:
-    b = 1.0
-    for _ in range(30):
-        q = 1 / (1 + np.exp(-b * z))
-        b += float(np.sum(z * (y - q)) / np.sum(z * z * q * (1 - q)))
+    """Best multiplier for the log-odds, searched between 0 and 5 (always converges, unlike Newton steps)."""
+    lo, hi = 0.0, 5.0
+    for _ in range(40):
+        b = (lo + hi) / 2
+        lo, hi = (b, hi) if np.sum(z * (y - 1 / (1 + np.exp(-b * z)))) > 0 else (lo, b)
     return b
 
 

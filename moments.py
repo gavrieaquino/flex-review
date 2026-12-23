@@ -48,7 +48,7 @@ def describe(g: dict, mo: dict, blue: bool, champs: list[str], pro_map: dict, ob
     lo, hi, good = mo["from"] * 60, mo["to"] * 60, mo["move"] > 0
     kills = [k for k in g["kills"] if lo < k[0] <= hi]
     lost = sum(us < k[2] <= us + 5 for k in kills)
-    fight = f"{len(kills) - lost} for {lost}"
+    fight = f"{len(kills) - lost}\u00a0for\u00a0{lost}"
     c = Counter(NAMES[m[2]] for m in g["monsters"] if lo < m[0] <= hi and m[2] in NAMES and (m[1] == mine) == good)
     towers = sum((t[1] == mine) == good for t in g["towers"] if lo < t[0] <= hi)
     prize = [x for x in NAMES.values() if x in c]

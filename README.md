@@ -22,6 +22,12 @@ Results from pro games: [reports/pro_findings.md](reports/pro_findings.md). Plan
 
 Example: [a pro game reviewed](reports/sample/LOLTMNT02_413377.pdf).
 
+After that, double-click `after_games.bat` when you finish a session (not while League is open: the browser that draws the
+pictures stalls). It pulls your new games, makes the review and poster for the latest one and opens the folder.
+
+Games count when at least four of the roster played on the same team. Set `min_together` in `stack.json` to 5 to leave out
+games with a sub.
+
 Git ignores the key, the names, the match data and the report.
 
 ## Limits
