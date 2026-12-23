@@ -3,16 +3,17 @@
 
 import pytest
 
+from flexreview import pull_stack
 from flexreview.find_roster import regulars
 from flexreview.game_report import prepare
 from flexreview.measure import MEASURES, alone, measure, state, swap_minute, win_chance
-from flexreview.moments import first_to_watch, moments, pick, player_lines, score, verdict
+from flexreview.moments import first_to_watch, last_fight, moments, name_last, pick, player_lines, score, verdict
 from flexreview.players import advice, arrow_count, breakdown, numbers
 from flexreview.poster import poster, review, spread
 from flexreview.pull_stack import POSITIONS, keep, player_order
 from flexreview.stack_report import habits, report
 from flexreview.team_summary import build, pattern
-from flexreview.timeline import ROLES, compact, zone
+from flexreview.timeline import ROLES, compact, read, save, zone
 
 SPOT = {"top": (1200, 12000), "jng": (5000, 8500), "mid": (7400, 7400), "bot": (12800, 1500), "dragon": (9800, 4400)}
 
@@ -254,3 +255,35 @@ def test_team_summary_reads_end_to_end():
 def test_arrows_follow_the_distance_to_a_pro():
     # the made-up pro has 140 CS at 15 with a standard deviation of 14
     assert [arrow_count(v, PROS["top"], "cs15") for v in (140, 143, 146, 156, 170, 134, 120, 100)] == [0, 0, 1, 1, 2, -1, -1, -2]
+
+
+def closing(win: bool, deaths: int) -> dict:
+    g = game(win)
+    end = 60 * (len(g["frames"]) - 1) + 20
+    g["info"] = {"minutes": end / 60}
+    g["kills"] = [[end - 70 + 10 * k, 6, k + 1, [], 100, 100] for k in range(deaths)]
+    return g
+
+
+def test_the_last_fight_runs_to_the_result_and_never_leads_the_poster():
+    wc = [70.0] * len(closing(False, 4)["frames"])
+    x = last_fight(closing(False, 4), wc, True, False)
+    assert (x["before"], x["after"], x["move"]) == (70, 0, -70)
+    assert last_fight(closing(False, 2), wc, True, False) is None  # no real fight
+    assert last_fight(closing(False, 4), wc, True, True) is None  # the winners' deaths are not what ended it
+    named = name_last({**x, "story": "", "title": ""}, closing(False, 4), True)
+    assert named["title"] == "Lost the last fight 0\u00a0for\u00a04" and "ended the game at" in named["story"]
+    small = {"from": 10, "to": 12, "move": -8}
+    assert first_to_watch([small, {**x, **named}]) is small
+
+
+def test_mastery_is_saved_as_points_without_ids(monkeypatch, tmp_path):
+    m = {**riot_match(), "metadata": {"matchId": "SG2_1"}}
+    for i, p in enumerate(m["info"]["participants"]):
+        p.update(championId=i, summonerLevel=30, puuid=f"secret{i}")
+    monkeypatch.setattr(pull_stack, "riot", lambda server, path, key: {"championPoints": 5000} if server == "sg2" and not path.endswith("/3") else None)
+    f = tmp_path / "g.json.gz"
+    save(f, game())
+    pull_stack.add_draft(f, m, "k")
+    got = read(f)["draft"]["players"]
+    assert len(got) == 10 and sorted(x[1] for x in got) == [0] + [5000] * 9 and "secret" not in str(read(f))

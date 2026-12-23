@@ -104,6 +104,26 @@ def describe(g: dict, mo: dict, blue: bool, champs: list[str], pro_map: dict, ob
             "star": dead[0][2] - 1 if dead else None}
 
 
+def last_fight(g: dict, wc: list[float], blue: bool, win: bool) -> dict | None:
+    """The fight that ended the game, if the losing side lost three or more in its last two minutes. The win chance is only read
+    once a minute, so it misses this. It runs to the result itself: 0 or 100."""
+    loser, end = 0 if blue != win else 5, g["info"]["minutes"] * 60
+    dead = [k for k in g["kills"] if loser < k[2] <= loser + 5 and k[0] > end - 120]
+    if len(dead) < 3:
+        return None
+    a = min(int(dead[0][0] // 60), len(wc) - 2)
+    after = 100.0 if win else 0.0
+    return {"from": a, "to": len(wc) - 1, "move": after - wc[a], "before": wc[a], "after": after}
+
+
+def name_last(x: dict, g: dict, blue: bool) -> dict:
+    """Put the last fight in words: the title is the fight, and the story says how the game ended."""
+    us, end, good = 0 if blue else 5, g["info"]["minutes"] * 60, x["move"] > 0
+    kills = [k for k in g["kills"] if k[0] > x["from"] * 60]
+    lost = sum(us < k[2] <= us + 5 for k in kills)
+    return {**x, "title": f"{'Won' if good else 'Lost'} the last fight {len(kills) - lost}\u00a0for\u00a0{lost}", "story": f"{x['story']} {'You' if good else 'They'} ended the game at {clock(end)}.", "last": True}
+
+
 def pick(found: list[dict], count: int = 5) -> list[dict]:
     """The biggest swings, with at least one each way, in game order."""
     size = sorted(found, key=lambda x: -abs(x["move"]))
@@ -116,7 +136,7 @@ def pick(found: list[dict], count: int = 5) -> list[dict]:
 
 def first_to_watch(found: list[dict]) -> dict | None:
     """The swing that cost the most, leaving out the first minutes of lane when there is anything later."""
-    bad = [x for x in found if x["move"] < 0]
+    bad = [x for x in found if x["move"] < 0 and not x.get("last")]  # every loss ends at 0, so the last fight isn't a fair comparison
     return min([x for x in bad if x["to"] > LANE_START] or bad, key=lambda x: x["move"], default=None)
 
 

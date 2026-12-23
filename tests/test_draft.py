@@ -1,0 +1,81 @@
+"""Checks on the draft review with made-up drafts where the answer is known."""
+
+import time
+
+import numpy as np
+
+import flexreview.collect_draft as cd
+import flexreview.draft as d
+
+INFO = {f"c{i}": {"tank": i % 5 == 0, "control": i % 3} for i in range(40)}
+
+
+def drafts(n: int, rule, seed: int = 0) -> list[dict]:
+    """Each seat has its own eight champions. `rule` gives blue's log-odds from the ten champions."""
+    rng, out = np.random.default_rng(seed), []
+    for k in range(n):
+        picks = [f"c{s * 8 + rng.integers(8)}" for s in (0, 1, 2, 3, 4)] + [f"c{s * 8 + rng.integers(8)}" for s in (0, 1, 2, 3, 4)]
+        out.append({"date": k, "win": bool(rng.random() < d.sigmoid(np.array(rule(picks)))), "champs": picks, "dealt": [[9, 1, 0] if int(c[1:]) % 2 else [1, 9, 0] for c in picks]})
+    return out
+
+
+def test_a_real_effect_is_found_and_no_effect_is_not(monkeypatch):
+    monkeypatch.setattr(d, "CHECK", 2000)
+
+    def tank(t):
+        return any(INFO[c]["tank"] for c in t)
+
+    real = d.run_checks(drafts(10000, lambda p: 0.9 * (tank(p[:5]) - tank(p[5:]))), INFO)["result"]["checks"]
+    assert real["front line"]["pass"] and abs(real["front line"]["older"]["points"] + 21) < 3  # 0.9 in log-odds is 21 points
+    none = d.run_checks(drafts(10000, lambda p: 0.0, 1), INFO)["result"]
+    assert not any(c["pass"] for c in none["checks"].values()) and not none["strength"]["pass"]
+
+
+def test_champion_strength_is_found_when_it_is_there(monkeypatch):
+    monkeypatch.setattr(d, "CHECK", 2000)
+    r = d.run_checks(drafts(10000, lambda p: 0.8 * (("c0" in p[:5]) - ("c0" in p[5:])) - 0.8 * (("c9" in p[:5]) - ("c9" in p[5:]))), INFO)
+    assert r["result"]["strength"]["pass"] and r["facts"]["power"]["c0"] > 0.3 > -0.3 > r["facts"]["power"]["c9"]
+
+
+def test_control_reads_the_tags_and_not_the_flavour_text():
+    assert d.stops({"tooltip": "<status>Knocking Up</status> enemies", "description": ""}) and d.stops({"description": "Her third hit stuns."})
+    assert not d.stops({"tooltip": "<status>Slowing</status> them. Taste their fear.", "description": "fear"})
+
+
+def test_off_role_needs_enough_games():
+    f = {"seat": {"a": {"0": 96, "4": 4}, "b": {"0": 9}}}
+    assert d.off_role("a", 4, f) and not d.off_role("a", 0, f) and not d.off_role("b", 4, f)
+
+
+def mastery(n: int, weight: float) -> list[dict]:
+    rng, out = np.random.default_rng(3), []
+    for k in range(n):
+        pts = (10 ** rng.uniform(3, 5.7, 10)).tolist()
+        gap = d.experience(pts[:5])[0] - d.experience(pts[5:])[0]
+        out.append({"date": k, "win": bool(rng.random() < d.sigmoid(np.array(weight * gap))), "players": [[p, 100] for p in pts]})
+    return out
+
+
+def test_experience_passes_only_when_it_matters():
+    assert d.run_experience(mastery(4000, 1.5))["experience"]["pass"]
+    r = d.run_experience(mastery(4000, 0.0))
+    assert not r["experience"]["pass"] and not r["comfort"]["pass"]
+
+
+def test_a_perfect_model_can_miss_by_two_points_from_luck_alone():
+    low, high = d.run_experience(mastery(4000, 0.5))["gap a perfect model would show"]
+    assert 1.5 < low < 2.5 < high  # so the plan's flat 2-point mark would fail good models
+
+
+def test_old_games_are_refused_and_no_ids_are_kept(monkeypatch):
+    from tests.test_collect import match
+
+    m = match()
+    m["info"]["gameCreation"] = 1000 * (time.time() - 3 * 86400)
+    for i, p in enumerate(m["info"]["participants"]):
+        p.update(championId=i, summonerLevel=50 + i)
+    monkeypatch.setattr(cd, "champion_points", lambda server, key, who, champ: 100 * champ)
+    assert cd.draft_of(m, "GOLD", "k") is None
+    m["info"]["gameCreation"] = 1000 * (time.time() - 3600)
+    g = cd.draft_of(m, "GOLD", "k")
+    assert g["champs"][0] == "C4" and g["players"][0] == [400, 54] and "secret" not in str(g)

@@ -115,3 +115,10 @@
   back, and towers and Baron paid nothing until the next minute.
 - **Dry run on 1,350 pro games:** the simple model did better than the network on the tuning games (error 0.432 against 0.447). That is
   few games for a network. The real test has 14,000 to learn from.
+
+## 2026-12-24 · Entry 11: last fights, saved mastery, draft tests ready
+
+- **Reports now include the fight that ended the game**, when the losing side lost three or more in the last two minutes. The win chance is read once
+  a minute, so it used to miss this. It never leads the poster: every loss ends at 0, so it isn't a fair comparison with the other swings.
+- **Mastery is saved at every pull** from today, so later drafts can be judged on what we knew before the game.
+- **Draft tests written before any result** (`docs/PLAN_draft.md`): champion strength, six checks and champion experience.

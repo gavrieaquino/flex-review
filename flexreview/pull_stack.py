@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 from flexreview.paths import ROOT
 from flexreview.timeline import compact, extras, read, save
@@ -67,6 +68,9 @@ def by_order(parts: list[dict], order: dict[int, int], value) -> list:
     return [value(p) for p in sorted(parts, key=lambda p: order[p["participantId"]])]
 
 
+DAY = 86400
+
+
 def end_stats(p: dict) -> dict:
     """What the timeline leaves out: vision, wards, damage and final CS."""
     return {"cs": p["totalMinionsKilled"] + p["neutralMinionsKilled"], "vision": p["visionScore"], "pinks": p.get("visionWardsBoughtInGame", 0),
@@ -90,6 +94,29 @@ def keep(match: dict, puuids: dict[str, str], need: int) -> dict | None:
                     # today's name for the roster, so a player who renamed keeps one history
                     "names": by_order(ours, order, lambda p: puuids[p["puuid"]].split("#")[0] if p["puuid"] in puuids else p.get("riotIdGameName") or "?"), "minutes": info["gameDuration"] / 60}
     return None
+
+
+def champion_points(server: str, key: str, puuid: str, champion: int) -> int:
+    """Lifetime mastery points on a champion, as they stand now. 0 if never played."""
+    m = riot(server, f"/lol/champion-mastery/v4/champion-masteries/by-puuid/{puuid}/by-champion/{champion}", key)
+    return m["championPoints"] if m else 0
+
+
+def save_mastery(server: str, key: str, puuids: dict[str, str]) -> None:
+    """Our own points on every champion today. Riot only shows them as they are now, so a later game needs a save from before it."""
+    now = {name: {str(c["championId"]): c["championPoints"] for c in riot(server, f"/lol/champion-mastery/v4/champion-masteries/by-puuid/{p}", key) or []} for p, name in puuids.items()}
+    out = ROOT / "data" / "mastery" / f"{int(time.time())}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(now), encoding="utf-8")
+
+
+def add_draft(path: Path, match: dict, key: str) -> None:
+    """All ten players' points on their champion, for a game under a day old. Points only: no ids or opponents' names."""
+    parts, server = match["info"]["participants"], match["metadata"]["matchId"].split("_")[0].lower()
+    order = player_order(parts)
+    if order:
+        points = by_order(parts, order, lambda p: [p["championId"], champion_points(server, key, p["puuid"], p["championId"]), p["summonerLevel"]])
+        save(path, {**read(path), "draft": {"asked": time.time(), "players": points}})
 
 
 def main() -> None:
@@ -117,6 +144,7 @@ def main() -> None:
     need = cfg.get("min_together", 5)
     ids = sorted((m for m, n in seen.items() if n >= need), key=lambda m: int(m.split("_")[1]), reverse=True)
     print(f"{len(ids)} flex games with {need}+ of you in them")
+    save_mastery(ids[0].split("_")[0].lower(), key, puuids) if ids else None
     got = 0
     for m in ids:
         if got == want:
@@ -136,6 +164,9 @@ def main() -> None:
             order = info.pop("order")
             save(path, {**compact(tl, order), **extras(tl, order), "info": info})
         got += 1
+        saved = read(path)
+        if "draft" not in saved and time.time() - saved["info"]["date"] / 1000 < DAY and (match := riot(cfg["match_region"], f"/lol/match/v5/matches/{m}", key)):
+            add_draft(path, match, key)
     print(f"{got} games ready. Next: python -m flexreview.stack_report")
 
 

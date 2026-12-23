@@ -1,6 +1,7 @@
 # Plan: draft review
 
-Written 2026-12-23, before any results from ranked games. Asked for by the owner. The tests below wait for the owner's approval.
+Written 2026-12-23, before any results from ranked games. Asked for and approved by the owner.
+The exact cut-offs were added on 2026-12-24, still before any results.
 
 **Goal.** After a game, show the win chance the draft gave us, how much of it came from how well we know our champions, and what the draft did
 right and wrong. After the game only: no help in champion select and no looking up opponents beforehand.
@@ -37,7 +38,9 @@ Small models with few numbers in them, tested in five blocks by date. Each step 
 2. Add champion experience: the team's average on a log scale, and its least experienced player.
 3. Add champion strength, only if the champion test in `PLAN_loop_and_champions.md` passes.
 
-Stated percentages must also be within 2 points of the real ones on average. In a simulation, 4,000 games find a true accuracy of 54% almost every time
+Stated percentages must also be within 2 points of the real ones on average. **Open question (2026-12-24, no results seen):** with only 4,000
+games a perfect model misses by about 2 points through luck alone, so this mark would fail good models. Proposed instead: the miss must be no larger than
+a perfect model shows 95% of the time. The report shows no draft percentage until the owner decides. In a simulation, 4,000 games find a true accuracy of 54% almost every time
 (97%), 53% about half the time (58%) and 52% rarely (10%). If nothing passes, the report shows no draft percentage and says so.
 
 **Expect small numbers.** Most drafts will probably land between 45% and 55%.
@@ -55,7 +58,12 @@ These six checks are the whole list. Each is tested on the ranked games for whet
 | Crowd control | Little to start or stop a fight |
 | Lane matchup | Our champion does worse than usual into theirs (common matchups only) |
 
-- The exact cut-offs are written down before looking at results. The first two and the lane matchup come from counts. The other three use fixed champion lists.
+- **Cut-offs** (in `flexreview/draft.py`): comfort, a player under 10,000 mastery points. Role, a seat that holds under 5% of that champion's games.
+  Damage mix, the most one-sided tenth of teams (about 72% physical or magic). Front line, nobody Riot tags as a tank. Crowd control, the lowest
+  15% of teams by abilities that stop someone, counted from Riot's ability texts. Lane matchup, 3 points or more below what both champions' strength says, for
+  pairs with 50 or more games.
+- **Passing:** clearly goes with losing in the oldest 16,000 games, and the newest 4,000 agree at half the size or more. The lane matchup is built from the
+  older results, so it must pass on the newest games alone. Comfort is tested on the games with mastery.
 - A check that fails is left out of "right" and "wrong". It is not replaced with an opinion.
 - Lane matchups need the most games, and most will be too rare to judge. That one is the least likely to pass.
 

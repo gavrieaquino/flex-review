@@ -72,11 +72,13 @@ games with a sub.
 |---|---|
 | `flexreview/` | All the code. Each file says what it does at the top |
 | `reports/` | Results from pro games, which your reports are compared with, and the sample |
-| `docs/` | [Project history](docs/HISTORY.md), and the plans for [practice and champions](docs/PLAN_loop_and_champions.md) and the [decision coach](docs/PLAN_decision_coach.md) |
+| `docs/` | [Project history](docs/HISTORY.md), and the plans for [practice and champions](docs/PLAN_loop_and_champions.md) the [decision coach](docs/PLAN_decision_coach.md) and the [draft review](docs/PLAN_draft.md) |
 | `tests/` | Run with `.venv\Scripts\python.exe -m pytest` |
 
 The decision coach (`coach`, `prices`) is meant to put a win-chance price on each play. It is built but not trained, and no
 report uses it yet. It learns from games that `collect_ranked` downloads, which is set to the Singapore server.
+
+The draft review (`draft`, `collect_draft`) will test which drafts go with winning near your rank. It isn't in the reports yet either.
 
 ## Where the data comes from
 

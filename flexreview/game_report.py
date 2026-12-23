@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 from flexreview.measure import measure, win_chance
-from flexreview.moments import describe, moments, pick
+from flexreview.moments import describe, last_fight, moments, name_last, pick
 from flexreview.paths import ROOT
 from flexreview.players import breakdown, history
 from flexreview.poster import Art, H, W, poster, review
@@ -34,7 +34,13 @@ def prepare(g: dict, info: dict, bench: dict, pro_map: dict, art: Art, past: lis
     """Everything the pictures need, worked out once."""
     blue = info["blue"]
     champs, m, wc = [art.name(c) for c in info["champs"]], measure(g, blue), win_chance(g, blue, bench["model"])
-    swings = pick([describe(g, x, blue, champs, pro_map, m["objectives"]) for x in moments(g, wc)])
+    found, end = moments(g, wc), last_fight({**g, "info": info}, wc, blue, info["win"])
+    if end:
+        found = [x for x in found if x["to"] <= end["from"]]
+    swings = pick([describe(g, x, blue, champs, pro_map, m["objectives"]) for x in found], 4 if end else 5)
+    if end:
+        swings.append(name_last(describe(g, end, blue, champs, pro_map, m["objectives"]), {**g, "info": info}, blue))
+        wc = [*wc[:-1], end["after"]]  # the chart ends where the game did
     d = {"g": g, "info": info, "champs": champs, "m": m, "wc": wc, "swings": swings, "us": 0 if blue else 5}
     return {**d, "players": breakdown(d, past, bench["players"])}
 
