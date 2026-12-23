@@ -1,6 +1,6 @@
 # Plan: practice loop, then champions and items
 
-Written 2026-12-23. Part 1 waits for the owner's approval. Part 2 is approved. Parked by the owner: automatic reports after each loss.
+Written 2026-12-23. Part 1 is built and running since 2026-12-23. Part 2 is approved and collecting. Parked by the owner: automatic reports after each loss.
 
 ## 1. Practice loop
 
@@ -26,7 +26,7 @@ opponents on it goes with winning in our games (correlation 0.47 over 104 games)
 - Baseline: the 40 newest games. Test: the next 20 flex games with at least four of the roster, all counted, no early verdict.
 - Each player is compared with their own usual in that role, so a different lineup doesn't look like a change.
 - Improved if the 95% interval of the change is above zero, worse if below, otherwise no clear change.
-- Wins are shown but not judged: 20 games leave a win rate uncertain by about 22 points either way.
+- Wins are not judged: 20 games leave a win rate uncertain by about 22 points either way.
 
 **Drifting back to average.** Picking the worst habit and testing it on the same games gave a false "improved" 6.8% of the
 time in a simulation, against 2.8% with separate games. So the habit is picked on older games and the baseline is the newest
@@ -35,7 +35,7 @@ time in a simulation, against 2.8% with separate games. So the habit is picked o
 **Limit.** The rule called CS at 15 improved in 2 of 12 past windows with nobody practising it (the windows overlap). A pass
 means the habit improved, not that practice caused it.
 
-**Build:** `practice.py` (start, status, verdict), a progress line in the team summary, tests on made-up games. The habit list
+**Built:** `practice.py` (start, status, verdict), a progress line in the team summary, tests on made-up games. The habit list
 in `stack_report.py` stays as it is. The team summary's focus changes to the chosen habit, recorded in HISTORY.
 
 ## 2. Champions and items from Gold, Platinum and Emerald

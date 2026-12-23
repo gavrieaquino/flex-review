@@ -85,3 +85,15 @@
   `docs/PLAN_loop_and_champions.md`. The tests and their rules come after the data and are not built yet.
 - **Correction to entry 5:** 20 games cannot settle the jungle gold habit. It swings by about 1,060 gold a game, so a clear change would
   need about 800. The team summary no longer says the next 20 games will tell.
+
+## 2026-12-23 · Entry 8: first practice loop, and the Worlds look
+
+- **The first practice habit is CS at 15 minutes** (`practice.py`, rule in `practice.json`, approved by the owner). The start is 102 over the
+  newest 40 games. Around 108 would be a clear improvement. One verdict after the next 20 games, none before.
+- **Checked on our own 104 games in random order**, 3,000 tries: with no real change it says "improved" 2.9% of the time and "worse" 2.5%. It
+  catches a real gain of 6 CS 70% of the time, 9 CS 95% and 3 CS 26%. In date order it called an improvement in 2 of 12 overlapping
+  past windows with nobody practising, so a pass does not show that practice is why.
+- **Change to the team summary:** its focus is now the practice habit instead of jungle gold, which 20 games cannot judge. The habit list in
+  `stack_report.py` is unchanged.
+- **New look**, chosen by the owner, after the Worlds 2025 broadcast: black, tall capitals, no Riot logos or event branding. Each player now has
+  a full page, with every number on a line against the average pro and their own usual.

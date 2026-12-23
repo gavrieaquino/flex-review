@@ -90,6 +90,11 @@ def arrow_count(value: float, pro: dict, k: str) -> int:
     return 0 if abs(z) < 0.25 else (1 if z > 0 else -1) * (2 if abs(z) >= 2 else 1)
 
 
+def place(value: float, pro: dict, k: str) -> float:
+    """Where to draw a value on a line with the average pro in the middle: 0 to 100, the ends being 3 standard deviations away."""
+    return 50 + 50 * max(-3.0, min(3.0, (value - pro["mean"][k]) / max(pro["sd"][k], 1e-6))) / 3
+
+
 def times(kills: list, most: int = 4) -> str:
     t = [clock(k[0]) for k in kills]
     return join(t) if len(t) <= most else ", ".join(t[:most]) + f" and {len(t) - most} more"
@@ -200,7 +205,9 @@ def breakdown(d: dict, past: list, pros: dict) -> list[dict]:
             wide = "{:.1f}" if f == "{:.0f}" and k != "cs15" else f  # averages of small counts need a decimal
             way = -1 if k in FEWER else 1
             at_pro, slipped = way * (a[k] - pro["mean"][k]) >= 0, k not in own[0] or way * (a[k] - own[0][k]) < 0
-            shade = 0 if k == "gold15" else 1 if at_pro else -1 if slipped else 0
-            table.append((label, f.format(a[k]), wide.format(pro["mean"][k]), wide.format(own[0][k]) if k in own[0] else "", shade, arrow_count(a[k], pro, k)))
+            far = arrow_count(a[k], pro, k)
+            shade = 0 if k == "gold15" else 1 if at_pro else -1 if slipped and far else 0
+            table.append({"label": label, "you": f.format(a[k]), "pro": wide.format(pro["mean"][k]), "usual": wide.format(own[0][k]) if k in own[0] else "", "shade": shade,
+                          "far": far, "at": place(a[k], pro, k), "usual_at": place(own[0][k], pro, k) if k in own[0] else None})
         out.append({**advice(g, us + r, a, pro, own, role), "table": table})
     return out

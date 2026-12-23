@@ -17,7 +17,7 @@ Results from pro games: [reports/pro_findings.md](reports/pro_findings.md). Plan
 3. Run `find_roster.py "Name#TAG"` with your own Riot ID. It finds your regular teammates in your flex history and writes
    `stack.json`. Fix the list by hand if it picked someone wrong. The regions are set for Southeast Asia. Elsewhere, change
    both in `stack.example.json` to `americas` or `europe` first.
-4. Run `pull_stack.py`, then `game_report.py` for your newest game (a landscape PDF with a page part for each player, and a poster for the group chat), `team_summary.py` for a PDF on the whole team, or `stack_report.py` for
+4. Run `pull_stack.py`, then `game_report.py` for your newest game (a landscape PDF with a page part for each player, and a poster for the group chat), `team_summary.py` for a PDF on the whole team, `practice.py` for how the current practice habit is going, or `stack_report.py` for
    habits across all of them. Both land in `reports/private/`.
 
 Example: [a pro game reviewed](reports/sample/LOLTMNT02_413377.pdf).

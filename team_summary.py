@@ -1,7 +1,7 @@
 """A shareable PDF on how the stack is doing across all its games: record, one focus, when it wins, and each player.
 
 Each player is compared with the average pro in the role they play most (reports/pro_benchmarks.json, same code). The focus
-habit is chosen as before, from how we do against our own opponents.
+is the habit in practice.json; without one, the habit that costs us most against our own opponents.
 
 Run:  .venv/Scripts/python.exe team_summary.py      writes reports/private/team_summary.pdf
 """
@@ -19,7 +19,8 @@ from game_report import save_pdf
 from measure import measure
 from moments import join
 from players import CS_GOLD, FEWER, SHORT, arrow_count, history, judged, usual
-from poster import ARROWS, INK, PAPER, PW, THEM, US, Art, arrows, document, e
+from poster import ARROWS, FG, LINE, MUTE, PW, THEM, US, Art, arrows, document, e, name_size
+from practice import current, sentence
 from stack_report import habits
 from timeline import ROLES, read
 
@@ -84,8 +85,8 @@ def pro_table(people: list[dict], pros: dict) -> str:
                 continue
             pro = pros[p["seat"]]
             z = (-1 if k in FEWER else 1) * (p["mean"][k] - pro["mean"][k]) / max(pro["sd"][k], 1e-6)
-            tone = THEM if z <= -SHORT else US if z >= 0 else INK
-            cells += f'<td><span class="d" style="font-size:31px;color:{tone}">{f.format(p["mean"][k])} {arrows(arrow_count(p["mean"][k], pro, k), tone)}</span><p style="font-size:13px">pro {f.format(pro["mean"][k])}</p></td>'
+            tone = THEM if z <= -SHORT else US if z >= 0 else FG
+            cells += f'<td><span class="n" style="font-size:26px;color:{tone}">{f.format(p["mean"][k])} {arrows(arrow_count(p["mean"][k], pro, k), tone)}</span><p class="s">pro {f.format(pro["mean"][k])}</p></td>'
         rows += f"<tr><td>{e(p['name'])}, {p['role']}</td>{cells}</tr>"
     shared = {k: float(np.mean([p["gap"][k] for p in people if k in p["gap"]])) for k in ("cs15", "cs_late", "deaths15", "share", "setup", "vision") if any(k in p["gap"] for p in people)}
     names = {"cs15": "early farm", "cs_late": "farm after 15", "deaths15": "early deaths", "share": "joining fights", "setup": "getting to dragon and Baron", "vision": "vision"}
@@ -129,14 +130,14 @@ def aim(k: str, p: dict) -> str:
     return f" First target: {f.format(p['best'][k])}." if f and k in p["best"] and p["best"][k] > p["mean"][k] * 1.05 else ""
 
 
-def build(games: list[dict], past: list, pro: dict, pros: dict, art: Art) -> str:
+def build(games: list[dict], past: list, pro: dict, pros: dict, art: Art, practice: dict | None = None) -> str:
     ms, wins = [measure(g, g["info"]["blue"]) for g in games], [g["info"]["win"] for g in games]
     seats = Counter(n for g in games for n, ok in zip(g["info"]["names"], g["info"]["roster"]) if ok)
     roster = [n for n, _ in seats.most_common()]
     champs = {n: Counter(g["info"]["champs"][(0 if g["info"]["blue"] else 5) + g["info"]["names"].index(n)] for g in games if n in g["info"]["names"]).most_common(1)[0][0] for n in roster}
-    strip = "".join(f'<div style="flex:1;min-width:0"><div style="height:330px;background:url({art.art("loading", champs[n])}) center 6%/{PW / len(roster) * 1.25:.0f}px"></div>'
-                    f'<div style="background:{US if i % 2 == 0 else "#1834AE"};color:{PAPER};padding:8px 10px 9px;white-space:nowrap;overflow:hidden"><p>{e(n)}</p><p class="d" style="font-size:32px;margin-top:4px">{seats[n]}</p></div></div>'
-                    for i, n in enumerate(roster))
+    col = PW / len(roster)
+    strip = "".join(f'<div style="flex:1;min-width:0"><div style="height:330px;background:url({art.art("loading", champs[n])}) center 8%/{col * 1.3:.0f}px"></div>'
+                    f'<div style="padding:10px 10px 0;overflow:hidden"><p class="h" style="white-space:nowrap;font-size:{name_size(n, col - 20, 26):.0f}px">{e(n)}</p><p class="s" style="margin-top:3px">{seats[n]} games</p></div></div>' for n in roster)
     hs = habits(ms, pro)
     likely = [h for h in hs if h["likely"]]
     focus = likely[0] if likely else hs[0]
@@ -144,7 +145,7 @@ def build(games: list[dict], past: list, pro: dict, pros: dict, art: Art) -> str
     last = [w for _, w in sorted(zip([g["info"]["date"] for g in games], wins))][-20:]
 
     def bars(rows: list[tuple[str, int, int]], what: str) -> str:
-        return "".join(f'<div class="bar"><span>{label}</span><div><i style="width:{100 * k / max(1, n):.0f}%;background:{US if k * 2 >= n else THEM}"></i></div><b class="d">{100 * k / max(1, n):.0f}%</b><span>{k} of {n} {what}</span></div>' for label, k, n in rows)
+        return "".join(f'<div class="bar"><span>{label}</span><div><i style="width:{100 * k / max(1, n):.0f}%;background:{US if k * 2 >= n else THEM}"></i></div><b class="n">{100 * k / max(1, n):.0f}%</b><span>{k} of {n} {what}</span></div>' for label, k, n in rows)
 
     def lines(rows: list[dict], colour: str) -> str:
         return "".join(f'<p style="margin-top:7px"><span style="color:{colour}">{e(h["name"])}</span>: {e(h["detail"])}</p>' for h in rows) or "<p>Nothing stands out yet.</p>"
@@ -153,26 +154,29 @@ def build(games: list[dict], past: list, pro: dict, pros: dict, art: Art) -> str
     people = []
     for p in known:
         n = p["name"]
-        work = "".join(f'<p style="margin-top:9px">Work on. {compare(k, p, pros)}.{aim(k, p)}</p><p style="margin-top:3px"><span class="try">Try</span>{tip}</p>' for k, tip in p["work"])
+        work = "".join(f'<p style="margin-top:9px">{compare(k, p, pros)}.{aim(k, p)}</p><p style="margin-top:3px;color:{MUTE}">Try: {tip}</p>' for k, tip in p["work"])
         people.append(f'<div class="pl"><div style="background:url({art.art("loading", champs[n])}) center 12%/cover;min-height:262px"></div><div><div style="display:flex;justify-content:space-between;align-items:baseline">'
-                      f'<p class="d" style="font-size:44px">{e(n)}</p><p>{p["role"]}, {p["games"]} games</p></div>{work or "<p>Near pro level on everything we check.</p>"}</div></div>')
+                      f'<p class="h" style="white-space:nowrap;font-size:{name_size(n, 210, 38):.0f}px">{e(n)}</p><p>{p["role"]}, {p["games"]} games</p></div>{work or "<p>Near pro level on everything we check.</p>"}</div></div>')
     people.append("""<div class="note"><h3>How to read this</h3><p>Each of us is next to the average pro in the role we play most, from 1,768 pro games of 2026. Nobody in Gold is expected to match a pro. It shows which gaps are biggest.
 The first target is a level that player already reaches in their better games. Our games have about 2.5 times the kills of pro games, so some of the gap in deaths comes from that.
-The focus and the lists of what we do well and where we slip compare us with our own opponents, because that is what decides our games. There before dragon or Baron means nearby 15 to 75 seconds before either team took it. The Try lines are common coaching advice matched to the numbers, not something this data proves.
+The lists of what we do well and where we slip compare us with our own opponents, because that is what decides our games. There before dragon or Baron means nearby 15 to 75 seconds before either team took it. The Try lines are common coaching advice matched to the numbers, not something this data proves.
 Not endorsed by Riot Games.</p></div>""")
-    title = f"Early {focus['name'].removesuffix(' at 15 minutes').lower()}" if focus["name"].endswith(" at 15 minutes") else focus["name"]
-    tip = f'<p style="margin-top:20px"><span class="try" style="background:{PAPER};color:{INK}">Try</span>{FOCUS_TRY[focus["name"]]}</p>' if focus["name"] in FOCUS_TRY else ""
+    if practice:
+        kicker, title, text, tip, end = "What we are practising", practice["name"], sentence(practice), practice["tip"], ""
+    else:
+        kicker, title, text = "Our focus", f"Early {focus['name'].removesuffix(' at 15 minutes').lower()}" if focus["name"].endswith(" at 15 minutes") else focus["name"], focus_text(focus["name"], focus["detail"], past)
+        tip, end = FOCUS_TRY.get(focus["name"], ""), "This passes our strictest test." if focus["clear"] else "This is our strongest lead, not proven yet."
     pages = [
-        f"""<section><div style="display:flex;background:{INK}">{strip}</div><div style="padding:32px 40px 0;display:flex;gap:44px;align-items:flex-end"><p class="d" style="font-size:170px;line-height:.76;white-space:nowrap"><span style="color:{US}">{sum(wins)}</span><span style="font-size:66px"> wins </span><span style="color:{THEM}">{len(wins) - sum(wins)}</span><span style="font-size:66px"> losses</span></p>
-<p style="font-size:17px">{len(games)} flex games with at least four of us, {min(day):%B %Y} to {max(day):%B %Y}. We won {sum(last)} of the last {len(last)}. Under each name is how many games they played, with their most played champion.</p></div></section>""",
-        f"""<section style="background:{INK};color:{PAPER}"><div class="in" style="font-size:22px;padding:48px 120px 48px 56px"><p>Our focus for the next 20 games</p><p class="d" style="font-size:92px;margin:18px 0 26px">{e(title)}</p>
-<p>{e(focus_text(focus["name"], focus["detail"], past))}</p>{tip}<p style="margin-top:20px">{"This passes our strictest test." if focus["clear"] else "This is our strongest lead, not proven yet."}</p></div></section>""",
+        f"""<section><div style="display:flex">{strip}</div><div class="abs" style="left:40px;right:40px;bottom:30px;display:flex;gap:44px;align-items:flex-end"><p class="h" style="font-size:138px;line-height:.8;white-space:nowrap"><span style="color:{US}">{sum(wins)}</span><span style="font-size:46px"> wins </span><span style="color:{THEM}">{len(wins) - sum(wins)}</span><span style="font-size:46px"> losses</span></p>
+<p>{len(games)} flex games with at least four of us, {min(day):%B %Y} to {max(day):%B %Y}. We won {sum(last)} of the last {len(last)}. Each of us is shown with our most played champion.</p></div></section>""",
+        f"""<section><div class="in" style="font-size:21px;padding:48px 110px 40px 56px"><p>{kicker}</p><p class="h" style="font-size:92px;margin:20px 0 28px">{e(title)}</p>
+<p>{e(text)}</p>{f'<p style="margin-top:20px;color:{MUTE}">Try: {tip}</p>' if tip else ""}<p style="margin-top:20px">{end}</p></div></section>""",
         f"""<section><div class="in two"><div><h3>How often we win, by gold at 15 minutes</h3>{bars(bands(ms, wins), "won")}</div><div><h3>How often we get dragon, by who died just before</h3>{bars(dragons(ms), "taken")}
 <p style="margin-top:10px">Just before means in the last minute. Staying alive for that minute goes with taking it.</p></div>
 <div style="font-size:17px"><h3>What we do well</h3>{lines([h for h in reversed(hs) if h["likely_good"]], US)}</div><div style="font-size:17px"><h3>Where we slip</h3>{lines(likely, THEM)}</div></div></section>""",
         f'<section><div class="in"><h2>Us next to the average pro</h2>{pro_table(known, pros)}</div></section>',
         *(f'<section><div class="in two">{"".join(people[i:i + 4])}</div></section>' for i in range(0, len(people), 4))]
-    return document("Team summary", pages, f""".bar{{display:grid;grid-template-columns:160px 1fr 50px 104px;gap:10px;align-items:center;border-top:2px solid {INK};padding:9px 0}} .bar div{{height:26px;background:#DAD8D1}} .bar i{{display:block;height:26px}} .bar b{{font-size:34px;text-align:right}}
+    return document("Team summary", pages, f""".bar{{display:grid;grid-template-columns:172px 1fr 58px 108px;gap:10px;align-items:center;border-top:1px solid {LINE};padding:9px 0}} .bar div{{height:24px;background:#26262A}} .bar i{{display:block;height:24px}} .bar b{{font-size:27px;text-align:right}}
 .pl{{display:grid;grid-template-columns:120px 1fr;gap:18px}} .cells{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin-top:11px;font-size:13px}}""")
 
 
@@ -182,7 +186,7 @@ def main() -> None:
         raise SystemExit(f"{len(games)} games found; run pull_stack.py first (20 or more needed)")
     pro = json.loads((HERE / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
     bench = json.loads((HERE / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))
-    save_pdf(build(games, history(HERE / "data" / "stack"), pro, bench["players"], Art()), HERE / "reports" / "private" / "team_summary.pdf")
+    save_pdf(build(games, history(HERE / "data" / "stack"), pro, bench["players"], Art(), current(games)), HERE / "reports" / "private" / "team_summary.pdf")
 
 
 if __name__ == "__main__":
