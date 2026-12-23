@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROLE = dict(zip(range(5), ("top", "jungle", "mid", "bot", "support")))
 MIN_GAMES = 8  # in a role before a player is compared
 COLUMNS = (("CS at 15", "cs15", "{:.0f}"), ("CS a minute after 15", "cs_late", "{:.1f}"), ("Early deaths", "deaths15", "{:.1f}"), ("In on kills", "share", "{:.0f}%"),
-           ("Near dragon, Baron", "setup", "{:.0f}%"), ("Vision a minute", "vision", "{:.1f}"), ("Control wards", "pinks", "{:.1f}"))
+           ("There before dragon or Baron", "setup", "{:.0f}%"), ("Vision a minute", "vision", "{:.1f}"), ("Control wards", "pinks", "{:.1f}"))
 TRY = {
     "cs15": "Push the wave in before leaving lane, and look for the camp or wave on the way back.",
     "cs_late": "Pick up a side wave or camp on the way to each fight.",
@@ -49,7 +49,7 @@ FOCUS_TRY = {
 
 
 def pattern(past: list, name: str, pros: dict) -> dict | None:
-    """A player's averages next to the average pro in the role they play most: closest to pro level, and furthest from it."""
+    """A player's averages next to the average pro in the role they play most: what is furthest from pro level."""
     roles = Counter(r for n, r, *_ in past if n == name)
     if not roles or roles.most_common(1)[0][1] < MIN_GAMES:
         return None
@@ -62,7 +62,7 @@ def pattern(past: list, name: str, pros: dict) -> dict | None:
     if "deaths15" in work and "deaths" in work:  # say it once
         work.remove(max(("deaths15", "deaths"), key=work.index))
     tips = JUNGLE_TRY if role == "jng" else TRY
-    return {"name": name, "role": ROLE[seat], "seat": role, "games": games, "mean": mean, "best": best, "gap": gap, "good": order[-1] if order and gap[order[-1]] > -SHORT else None,
+    return {"name": name, "role": ROLE[seat], "seat": role, "games": games, "mean": mean, "best": best, "gap": gap,
             "work": [(k, tips[k]) for k in work[:2]]}
 
 
@@ -90,8 +90,7 @@ def pro_table(people: list[dict], pros: dict) -> str:
     shared = {k: float(np.mean([p["gap"][k] for p in people if k in p["gap"]])) for k in ("cs15", "cs_late", "deaths15", "share", "setup", "vision") if any(k in p["gap"] for p in people)}
     names = {"cs15": "early farm", "cs_late": "farm after 15", "deaths15": "early deaths", "share": "joining fights", "setup": "getting to dragon and Baron", "vision": "vision"}
     far = [names[k] for k in sorted(shared, key=shared.__getitem__)[:3] if shared[k] <= -SHORT]
-    near = [names[k] for k in shared if shared[k] > -SHORT / 2]
-    text = (f"Furthest from pro level as a group: {join(far)}." if far else "") + (f" Close to pro level: {join(near)}." if near else "")
+    text = (f"Furthest from pro level as a group: {join(far)}." if far else "")
     return f'<table><tr><th></th>{head}</tr>{rows}</table><p style="margin-top:16px;font-size:17px">{text}</p><p class="note" style="margin-top:8px">{ARROWS}</p>'
 
 
@@ -154,13 +153,12 @@ def build(games: list[dict], past: list, pro: dict, pros: dict, art: Art) -> str
     people = []
     for p in known:
         n = p["name"]
-        good = f'<p style="margin-top:8px;color:{US}">{"At pro level" if p["gap"][p["good"]] >= 0 else "Closest to pro level"}. {compare(p["good"], p, pros)}.</p>' if p["good"] else ""
         work = "".join(f'<p style="margin-top:9px">Work on. {compare(k, p, pros)}.{aim(k, p)}</p><p style="margin-top:3px"><span class="try">Try</span>{tip}</p>' for k, tip in p["work"])
         people.append(f'<div class="pl"><div style="background:url({art.art("loading", champs[n])}) center 12%/cover;min-height:262px"></div><div><div style="display:flex;justify-content:space-between;align-items:baseline">'
-                      f'<p class="d" style="font-size:44px">{e(n)}</p><p>{p["role"]}, {p["games"]} games</p></div>{good}{work or "<p>Near pro level on everything we check.</p>"}</div></div>')
+                      f'<p class="d" style="font-size:44px">{e(n)}</p><p>{p["role"]}, {p["games"]} games</p></div>{work or "<p>Near pro level on everything we check.</p>"}</div></div>')
     people.append("""<div class="note"><h3>How to read this</h3><p>Each of us is next to the average pro in the role we play most, from 1,768 pro games of 2026. Nobody in Gold is expected to match a pro. It shows which gaps are biggest.
 The first target is a level that player already reaches in their better games. Our games have about 2.5 times the kills of pro games, so some of the gap in deaths comes from that.
-The focus and the lists of what we do well and where we slip compare us with our own opponents, because that is what decides our games. The Try lines are common coaching advice matched to the numbers, not something this data proves.
+The focus and the lists of what we do well and where we slip compare us with our own opponents, because that is what decides our games. There before dragon or Baron means nearby 15 to 75 seconds before either team took it. The Try lines are common coaching advice matched to the numbers, not something this data proves.
 Not endorsed by Riot Games.</p></div>""")
     title = f"Early {focus['name'].removesuffix(' at 15 minutes').lower()}" if focus["name"].endswith(" at 15 minutes") else focus["name"]
     tip = f'<p style="margin-top:20px"><span class="try" style="background:{PAPER};color:{INK}">Try</span>{FOCUS_TRY[focus["name"]]}</p>' if focus["name"] in FOCUS_TRY else ""
@@ -168,7 +166,7 @@ Not endorsed by Riot Games.</p></div>""")
         f"""<section><div style="display:flex;background:{INK}">{strip}</div><div style="padding:32px 40px 0;display:flex;gap:44px;align-items:flex-end"><p class="d" style="font-size:170px;line-height:.76;white-space:nowrap"><span style="color:{US}">{sum(wins)}</span><span style="font-size:66px"> wins </span><span style="color:{THEM}">{len(wins) - sum(wins)}</span><span style="font-size:66px"> losses</span></p>
 <p style="font-size:17px">{len(games)} flex games with at least four of us, {min(day):%B %Y} to {max(day):%B %Y}. We won {sum(last)} of the last {len(last)}. Under each name is how many games they played, with their most played champion.</p></div></section>""",
         f"""<section style="background:{INK};color:{PAPER}"><div class="in" style="font-size:22px;padding:48px 120px 48px 56px"><p>Our focus for the next 20 games</p><p class="d" style="font-size:92px;margin:18px 0 26px">{e(title)}</p>
-<p>{e(focus_text(focus["name"], focus["detail"], past))}</p>{tip}<p style="margin-top:20px">{"This passes our strictest test." if focus["clear"] else "This is our strongest lead, not proven yet. The next 20 games will tell."}</p></div></section>""",
+<p>{e(focus_text(focus["name"], focus["detail"], past))}</p>{tip}<p style="margin-top:20px">{"This passes our strictest test." if focus["clear"] else "This is our strongest lead, not proven yet."}</p></div></section>""",
         f"""<section><div class="in two"><div><h3>How often we win, by gold at 15 minutes</h3>{bars(bands(ms, wins), "won")}</div><div><h3>How often we get dragon, by who died just before</h3>{bars(dragons(ms), "taken")}
 <p style="margin-top:10px">Just before means in the last minute. Staying alive for that minute goes with taking it.</p></div>
 <div style="font-size:17px"><h3>What we do well</h3>{lines([h for h in reversed(hs) if h["likely_good"]], US)}</div><div style="font-size:17px"><h3>Where we slip</h3>{lines(likely, THEM)}</div></div></section>""",

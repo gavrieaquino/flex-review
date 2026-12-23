@@ -104,7 +104,7 @@ def went_well(k: str, a: dict, pro: dict) -> str:
     return {"cs15": f"{x:.0f} CS at 15, pro average {y:.0f}", "cs_late": f"{x:.1f} CS a minute after 15, pro average {y:.1f}",
             "deaths15": f"{n_of(x, 'early death')}, pro average {y:.1f}", "deaths": f"{n_of(x, 'death')}, pro average {y:.1f}",
             "alone": "never caught alone" if x == 0 else f"caught alone {n_of(x, 'time')}, pro average {y:.1f}", "share": f"in on {x:.0f}% of kills, pro average {y:.0f}%",
-            "setup": f"near {a.get('setup_got')} of {a.get('setup_n')} dragons and Barons beforehand, pro average {y:.0f}%",
+            "setup": f"there before {a.get('setup_got')} of {a.get('setup_n')} dragons and Barons, pro average {y:.0f}%",
             "vision": f"vision score {x:.1f} a minute, pro average {y:.1f}", "pinks": f"{x:.0f} control wards, pro average {y:.0f}"}[k]
 
 
@@ -151,7 +151,7 @@ def suggest(k: str, g: dict, i: int, a: dict, pro: dict, mean: dict, best: dict,
         return ("Join more of the fights", f"In on {a[k]:.0f}% of your team's kills, the average pro is in on {y:.0f}%.{usually('{:.0f}%')}",
                 "Look at the map after each wave or camp and move with your team when a fight is starting.")
     if k == "setup":
-        return ("Get to dragon and Baron earlier", f"Near the pit beforehand for {a['setup_got']} of {a['setup_n']} ({a[k]:.0f}%), the average pro for {y:.0f}%.{usually('{:.0f}%')}",
+        return ("Get to dragon and Baron earlier", f"There before {a['setup_got']} of {a['setup_n']} dragons and Barons ({a[k]:.0f}%), the average pro for {y:.0f}%.{usually('{:.0f}%')}",
                 "Finish your wave and start walking about a minute before it spawns.")
     if k == "vision":
         return ("Ward more", f"Vision score {a[k]:.1f} a minute, the average pro has {y:.1f}.{usually('{:.1f}')} You bought {n_of(a['pinks'], 'control ward') if a['pinks'] else 'no control wards'}, a pro buys {pro['mean']['pinks']:.0f}.",
@@ -188,7 +188,7 @@ def breakdown(d: dict, past: list, pros: dict) -> list[dict]:
     """The five players' sections."""
     g, info, us = d["g"], d["info"], d["us"]
     cells = [("CS at 15", "cs15", "{:.0f}"), ("CS a minute after 15", "cs_late", "{:.1f}"), ("Early deaths", "deaths15", "{:.0f}"), ("Deaths", "deaths", "{:.0f}"),
-             ("In on kills", "share", "{:.0f}%"), ("Near dragon, Baron", "setup", "{:.0f}%"), ("Vision a minute", "vision", "{:.1f}"),
+             ("In on kills", "share", "{:.0f}%"), ("There before dragon or Baron", "setup", "{:.0f}%"), ("Vision a minute", "vision", "{:.1f}"),
              ("Control wards", "pinks", "{:.0f}"), ("Gold at 15", "gold15", "{:,.0f}")]
     out = []
     for r, role in enumerate(ROLES):

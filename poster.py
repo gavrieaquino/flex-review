@@ -247,7 +247,7 @@ Below is your chance of winning, with a dotted line at 50%.</p></div><div style=
     habits.append(("alone", "Times caught alone", f"{m['our_alone']}", f"{m['their_alone']}", f"{abs(typical['alone']['winners']):.0f} fewer than them"))
     if "setup" in m:
         a, b = (sum(o[k] for o in obs) / len(obs) for k in ("near_us", "near_them"))
-        habits.append(("setup", "Players near dragon and Baron", f"{a:.1f}", f"{b:.1f}", f"{typical['setup']['winners']:.1f} more than them"))
+        habits.append(("setup", "Players there before dragon or Baron", f"{a:.1f}", f"{b:.1f}", f"{typical['setup']['winners']:.1f} more than them"))
     shade = {"right": US, "wrong": THEM, "between": INK}
     team = "".join(f'<tr><td>{t}</td><td class="d" style="font-size:31px;color:{shade[verdict(k, m[k], typical)]}">{a}</td><td class="d" style="font-size:31px">{b}</td><td>{w}</td></tr>' for k, t, a, b, w in habits)
     firsts = "".join(
@@ -259,7 +259,7 @@ Below is your chance of winning, with a dotted line at 50%.</p></div><div style=
 <h3 style="margin-top:20px">Who got there first</h3><table><tr><th></th><th>This game</th><th>Pro teams that get it win</th></tr>{firsts}</table>
 <p style="margin-top:9px">{swap} Most pro teams do it between minutes {q[0]:.0f} and {q[4]:.0f}.</p>
 <p class="note" style="margin-top:9px">Blue habit numbers match typical pro winners, red ones typical pro losers. Player numbers sit next to the average pro in that role and the player's own usual: blue is pro level or better, black is short of a pro but no worse than usual, red is short of both. {ARROWS} Gold isn't judged, because Gold games have about 2.5 times the kills.
-The Try lines are common coaching advice matched to the numbers, not something this data proves. Win chance comes from {bench["games"]:,} pro games in the same position, so read it as a guide. One game is a small sample. Not endorsed by Riot Games.</p></div>"""
+There before dragon or Baron means nearby 15 to 75 seconds before either team took it. The Try lines are common coaching advice matched to the numbers, not something this data proves. Win chance comes from {bench["games"]:,} pro games in the same position, so read it as a guide. One game is a small sample. Not endorsed by Riot Games.</p></div>"""
     halves = [player_block(info["names"][i], champs[us + i], p, d["players"][i], art) for i, p in enumerate(lines)] + [whole]
     pages += [f'<section><div class="in two">{halves[i]}{halves[i + 1]}</div></section>' for i in range(0, 6, 2)]
     return document(info["title"], pages, ".cells{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-top:16px;font-size:13.5px}")
