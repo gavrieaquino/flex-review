@@ -12,7 +12,7 @@ Results from pro games: [reports/pro_findings.md](reports/pro_findings.md). Plan
 
 ## Your games
 
-1. Sign in at https://developer.riotgames.com with your Riot account and copy the development key. It lasts 24 hours.
+1. Sign in at https://developer.riotgames.com with your Riot account and copy the development key. It lasts 24 hours. To avoid the daily swap, register the project there for a personal key.
 2. Save it as `riot_key.txt` in this folder. Don't paste it in a chat.
 3. Run `find_roster.py "Name#TAG"` with your own Riot ID. It finds your regular teammates in your flex history and writes
    `stack.json`. Fix the list by hand if it picked someone wrong. The regions are set for Southeast Asia. Elsewhere, change
