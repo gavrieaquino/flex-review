@@ -122,3 +122,9 @@
   a minute, so it used to miss this. It never leads the poster: every loss ends at 0, so it isn't a fair comparison with the other swings.
 - **Mastery is saved at every pull** from today, so later drafts can be judged on what we knew before the game.
 - **Draft tests written before any result** (`docs/PLAN_draft.md`): champion strength, six checks and champion experience.
+
+## 2026-12-24 · Entry 12: a page for the whole team
+
+- **`team_page` puts every game in one HTML file** the other players can open on a phone or PC (`docs/PLAN_team_page.md`). Details open in a side panel, so
+  nobody loses their place. The file holds names, so it stays in `reports/private/`. The look is plain until the owner gives direction.
+- **Reviews now use only games played before the one reviewed.** Remaking an old PDF used to count later games in a player's usual numbers.

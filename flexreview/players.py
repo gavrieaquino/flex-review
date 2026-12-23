@@ -48,17 +48,17 @@ def numbers(g: dict, stats: list[dict] | None, i: int) -> dict:
     return out
 
 
-def history(folder: Path, skip: str = "") -> list[tuple[str, int, dict, dict]]:
-    """(player, role, their numbers, their opponent's) for every saved stack game except `skip`."""
-    rows = []
-    for f in sorted(folder.glob("*.json.gz")):
-        if f.name.startswith(skip + ".") and skip:
-            continue
-        g = read(f)
-        info, us = g["info"], 0 if g["info"]["blue"] else 5
-        for r in range(5):
-            rows.append((info["names"][r], r, numbers(g, info.get("stats"), us + r), numbers(g, info.get("stats"), 5 - us + r)))
-    return rows
+def game_rows(g: dict) -> list[tuple[str, int, dict, dict]]:
+    """(player, role, their numbers, their opponent's) for one stack game."""
+    info, us = g["info"], 0 if g["info"]["blue"] else 5
+    return [(info["names"][r], r, numbers(g, info.get("stats"), us + r), numbers(g, info.get("stats"), 5 - us + r)) for r in range(5)]
+
+
+def history(folder: Path, gid: str = "") -> list[tuple[str, int, dict, dict]]:
+    """The rows of every saved stack game, or only of those played before `gid`, so a later game never changes an older review."""
+    games = {f.name.split(".")[0]: read(f) for f in sorted(folder.glob("*.json.gz"))}
+    end = games[gid]["info"]["date"] if gid else float("inf")
+    return [row for g in games.values() if g["info"]["date"] < end for row in game_rows(g)]
 
 
 def judged(role: str) -> tuple[str, ...]:

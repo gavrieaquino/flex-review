@@ -1,0 +1,168 @@
+"""One HTML page for the whole team: the practice goal, the players and every game, with the same numbers as the PDFs.
+
+This file works out the data (its shape is fixed in docs/PLAN_team_page.md) and puts it into team_page.html. Each game is judged
+with only the games played before it, so an old review doesn't change when new games come in. Subs are shown as "Sub", opponents
+by champion only, and games by a running number (1 is the oldest) instead of Riot's match ID.
+
+Run:  .venv/Scripts/python.exe -m flexreview.team_page      writes reports/private/flex_review.html
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+from collections import Counter
+from pathlib import Path
+
+from flexreview.game_report import prepare
+from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
+from flexreview.paths import ROOT
+from flexreview.players import FEWER, SHORT, arrow_count, game_rows
+from flexreview.poster import ROLE_NAMES, Art, headline, spread
+from flexreview.practice import current, sentence
+from flexreview.team_summary import COLUMNS, aim, compare, pattern
+from flexreview.timeline import read
+
+SLOT = "/*DATA*/null"  # where the data goes in the template
+MAP, TOKEN = 400, 34  # the map size and portrait size, in pixels, that overlapping portraits are nudged apart for
+FIRSTS = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron")
+
+
+def day(t: dt.datetime) -> str:
+    return f"{t.day} {t:%B %Y}"
+
+
+def map_data(g: dict, x: dict, us: int, champs: list[str]) -> dict:
+    """What poster.game_map draws, in percent from the top left: everyone just before it went off, and each death."""
+    def at(a: float, b: float) -> list[float]:
+        return [a / 14870 * MAP, MAP - b / 14980 * MAP]
+
+    def percent(p: list[float]) -> dict:
+        return {"x": round(100 * p[0] / MAP, 1), "y": round(100 * p[1] / MAP, 1)}
+
+    f = g["frames"][x["snap"]]
+    seen = [i for i in range(10) if f[i][0] is not None]
+    spots = spread([at(*f[i][:2]) for i in seen], TOKEN * 0.86, MAP)
+    return {"people": [{"champ": champs[i], "us": us <= i < us + 5, **percent(p)} for i, p in zip(seen, spots)],
+            "deaths": [{"us": us < k[2] <= us + 5, **percent(at(k[4], k[5]))} for k in g["kills"] if x["start"] <= k[0] <= x["to"] * 60 and k[4]]}
+
+
+def swing_data(d: dict, x: dict, lead: dict | None) -> dict:
+    kills = f" Kills went {x['fight']}." if x is lead and x["fight"] and "fighting" not in x["title"] else ""
+    return {"at": clock(x["start"]), "good": x["move"] > 0, "title": x["title"], "story": x["story"] + kills, "pro": x["pro"], "before": round(x["before"]),
+            "after": round(x["after"]), "from": x["from"], "to": x["to"], "map": map_data(d["g"], x, d["us"], d["champs"])}
+
+
+def habit_rows(m: dict, typical: dict) -> list[dict]:
+    """The team habits table, as in poster.review."""
+    rows = []
+    if "deaths15" in m:
+        rows.append(("deaths15", "Deaths before 15 minutes", f"{m['our_deaths15']}", f"{m['our_deaths15'] - m['deaths15']}", f"{abs(typical['deaths15']['winners']):.0f} fewer than them"))
+    rows.append(("alone", "Times caught alone", f"{m['our_alone']}", f"{m['their_alone']}", f"{abs(typical['alone']['winners']):.0f} fewer than them"))
+    if "setup" in m:
+        a, b = (sum(o[k] for o in m["objectives"]) / len(m["objectives"]) for k in ("near_us", "near_them"))
+        rows.append(("setup", "Players there before dragon or Baron", f"{a:.1f}", f"{b:.1f}", f"{typical['setup']['winners']:.1f} more than them"))
+    shade = {"right": 1, "between": 0, "wrong": -1}
+    return [{"label": t, "us": a, "them": b, "typical": w, "shade": shade[verdict(k, m[k], typical)]} for k, t, a, b, w in rows]
+
+
+def swap_text(m: dict, pro_map: dict) -> str:
+    """The lane swap sentence, as in poster.review."""
+    q = pro_map["swap"]["minute_quartiles"]
+    swap = f"Bot lane moved to mid at minute {m['swap']}." if m["swap"] else "Bot lane never moved to mid."
+    return f"{swap} Most pro teams do it between minutes {q[0]:.0f} and {q[4]:.0f}."
+
+
+def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict) -> dict:
+    """One game, from what game_report.prepare worked out."""
+    g, info, m, us, champs, lead = d["g"], d["info"], d["m"], d["us"], d["champs"], first_to_watch(d["swings"])
+    names = [n if ok else "Sub" for n, ok in zip(info["names"], info["roster"])]
+    people = []
+    for i, (line, p) in enumerate(zip(player_lines(g, us == 0), d["players"])):
+        stats = [{**{k: t[k] for k in ("label", "you", "pro", "usual", "shade", "far")}, "at": round(float(t["at"]), 1),
+                  "usual_at": None if t["usual_at"] is None else round(float(t["usual_at"]), 1)} for t in p["table"]]
+        people.append({"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "kda": [line["kills"], line["deaths"], line["assists"]], "gold15": line["gold15"],
+                       "good": p["good"], "work": [{"title": a, "text": b, "tip": c} for a, b, c in p["work"]], "stats": stats})
+    return {"id": number, "win": info["win"], "when": info["when"], "minutes": round(info["minutes"]), "headline": " ".join(headline(info["win"], d["wc"], info["minutes"])),
+            "score": [list(row) for row in score(g, us == 0)],
+            "team": [{"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "mine": bool(info["roster"][i])} for i in range(5)], "against": champs[5 - us:][:5],
+            "chance": [round(float(v), 1) for v in d["wc"]], "swings": [swing_data(d, x, lead) for x in d["swings"]],
+            "first": next((i for i, x in enumerate(d["swings"]) if x is lead), None), "players": people, "habits": habit_rows(m, bench["typical"]),
+            "firsts": [{"label": levers["levers"][k]["label"], "us": bool(m[k]), "pro": f"{levers['levers'][k]['check']['win']:.0f}%"} for k in FIRSTS if m.get(k) is not None],
+            "swap": swap_text(m, pro_map)}
+
+
+def player_data(games: list[dict], past: list, pros: dict, art: Art) -> list[dict]:
+    """The roster, most games first, against the average pro as in the team summary. Too few games in a role: no stats yet."""
+    seats = Counter(n for g in games for n, ok in zip(g["info"]["names"], g["info"]["roster"]) if ok)
+    out = []
+    for n, count in seats.most_common():
+        champ = Counter(g["info"]["champs"][(0 if g["info"]["blue"] else 5) + g["info"]["names"].index(n)] for g in games if n in g["info"]["names"]).most_common(1)[0][0]
+        role = ROLE_NAMES[Counter(r for name, r, *_ in past if name == n).most_common(1)[0][0]]
+        stats, work, p = [], [], pattern(past, n, pros)
+        if p:
+            role, pro = p["role"], pros[p["seat"]]
+            for label, k, f in COLUMNS:
+                if k not in p["mean"] or (p["seat"] == "sup" and k in ("cs15", "cs_late")):
+                    continue
+                z = (-1 if k in FEWER else 1) * (p["mean"][k] - pro["mean"][k]) / max(pro["sd"][k], 1e-6)
+                stats.append({"label": label, "you": f.format(p["mean"][k]), "pro": f.format(pro["mean"][k]), "shade": -1 if z <= -SHORT else 1 if z >= 0 else 0, "far": arrow_count(p["mean"][k], pro, k)})
+            work = [{"text": f"{compare(k, p, pros)}.{aim(k, p)}", "tip": tip} for k, tip in p["work"]]
+        out.append({"name": n, "role": role, "games": count, "champ": art.name(champ), "stats": stats, "work": work})
+    return out
+
+
+def practice_data(p: dict | None) -> dict | None:
+    """The practice loop. Its numbers are rounded as its sentence shows them."""
+    if not p:
+        return None
+
+    def shown(v: float | None) -> float | None:
+        return None if v is None else float(p["format"].format(v))
+
+    return {"name": p["name"], "sentence": sentence(p), "start": shown(p["now"]), "target": shown(p["target"]), "level": shown(p["level"]), "played": p["played"], "of": p["practice_games"],
+            "verdict": p["verdict"], "tip": p["tip"]}
+
+
+def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Art, practice: dict | None = None, now: dt.datetime | None = None) -> dict:
+    """Everything the page reads, from all saved games."""
+    now, order = now or dt.datetime.now(), sorted(games, key=lambda g: g["info"]["date"])
+    past: list = []
+    done, champs = [], set()
+    for number, g in enumerate(order, 1):
+        info = {**g["info"], "when": day(dt.datetime.fromtimestamp(g["info"]["date"] / 1000))}
+        d = prepare(g, info, bench, pro_map, art, past)
+        done.append(game_data(number, d, bench, pro_map, levers))
+        champs.update(d["champs"])
+        past += game_rows(g)  # only now, so a game is never compared with itself or a later one
+    wins = [bool(g["info"]["win"]) for g in order]
+    faces = {c: f for c in sorted(champs) if (f := art.face(c))}
+    return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
+            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": player_data(games, past, bench["players"], art), "games": done[::-1]}
+
+
+def page(data: dict, template: str) -> str:
+    """The template with the data in it. Every `<` in the data is escaped, so no name can close the script tag or open a comment."""
+    if SLOT not in template:
+        raise ValueError(f"the template has no {SLOT} for the data to go in")
+    text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    return template.replace(SLOT, text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
+def main() -> None:
+    template = Path(__file__).with_name("team_page.html")
+    if not template.exists():
+        raise SystemExit(f"The page template is missing: {template}. Nothing was written.")
+    games = [read(f) for f in sorted((ROOT / "data" / "stack").glob("*.json.gz"))]
+    if not games:
+        raise SystemExit("no games yet; run python -m flexreview.pull_stack first")
+    bench, pro_map, levers = (json.loads((ROOT / "reports" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
+    practice = current(sorted(games, key=lambda g: g["info"]["date"]))
+    out = ROOT / "reports" / "private" / "flex_review.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(collect(games, bench, pro_map, levers, Art(), practice), template.read_text(encoding="utf-8")), encoding="utf-8")
+    print(f"wrote {out} ({len(games)} games, {out.stat().st_size / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    main()

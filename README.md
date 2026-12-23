@@ -57,6 +57,7 @@ To run one part, use `.venv\Scripts\python.exe -m flexreview.NAME` from this fol
 | `pull_stack 20` | Downloads your newest games |
 | `game_report` | Review and poster for the newest game. Add a match ID for another one |
 | `team_summary` | PDF on the whole team (needs 20 games) |
+| `team_page` | One page with every game, to open in a browser on a phone or PC |
 | `stack_report` | Habits across all your games (needs 10 games) |
 | `practice` | How the current practice habit is going |
 | `practice start cs15` | Starts a practice loop (needs 40 games) |
