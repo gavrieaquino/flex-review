@@ -93,3 +93,13 @@ def test_stops_when_there_is_nothing_new_to_read(folder, monkeypatch):
     monkeypatch.setattr(c, "riot", FakeRiot())
     c.collect(50, "k", c.Store(folder))
     assert len(c.load_all(folder)) == 7
+
+
+def test_a_new_key_drops_the_old_player_list_but_keeps_the_games(folder):
+    old = c.Store(folder, "old")
+    old.players, old.new, old.seen = [["GOLD", "a"]], [{"x": 1}], {"SG2_1"}
+    old.flush()
+    assert c.Store(folder, "old").players == [["GOLD", "a"]]
+    new = c.Store(folder, "new")
+    assert (new.players, new.saved, new.seen) == ([], 1, {"SG2_1"})
+    assert "old" not in (folder / "state.json").read_text()

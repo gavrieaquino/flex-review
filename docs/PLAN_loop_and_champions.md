@@ -69,7 +69,7 @@ remains for players who know a champion well, which rank does not show.
 **If something passes.** After-game only, with its range and number of games. No champion-select or live help.
 
 **Running it.** About 18 hours at 100 calls per 2 minutes (the 100-game pilot ran slower than planned, because many listed players had no recent games). It resumes where it stopped, so a dead key or a closed laptop
-loses nothing. A development key lasts 24 hours.
+loses nothing. The owner has a personal key since 2026-12-23, so there is no daily reset. A new key needs a new player list, which the collector handles.
 
 ## Later, only if asked
 

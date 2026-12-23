@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ctypes
 import gzip
+import hashlib
 import json
 import random
 import sys
@@ -77,11 +78,15 @@ def put(path: Path, data: bytes) -> None:
 class Store:
     """Finished games in files of 50, and where the run is up to."""
 
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, key: str = "") -> None:
         self.dir, self.state, self.new = folder, folder / "state.json", []
         folder.mkdir(parents=True, exist_ok=True)
         s = json.loads(self.state.read_text(encoding="utf-8")) if self.state.exists() else {}
         self.players, self.seen, self.saved, self.parts = s.get("players", []), set(s.get("seen", [])), s.get("saved", 0), s.get("parts", 0)
+        # Riot's player ids only work with the key that fetched them, so a new key needs a new list. Games are kept.
+        self.key = hashlib.sha256(key.encode()).hexdigest()[:12]
+        if s.get("key") != self.key:
+            self.players = []
 
     @property
     def total(self) -> int:
@@ -93,7 +98,7 @@ class Store:
             put(self.dir / f"part_{self.parts:05d}.jsonl.gz", gzip.compress("\n".join(json.dumps(g, separators=(",", ":")) for g in self.new).encode()))
             self.saved += len(self.new)
             self.new = []
-        put(self.state, json.dumps({"players": self.players, "seen": sorted(self.seen), "saved": self.saved, "parts": self.parts}).encode())
+        put(self.state, json.dumps({"players": self.players, "seen": sorted(self.seen), "saved": self.saved, "parts": self.parts, "key": self.key}).encode())
 
 
 def ladder(key: str) -> list[list[str]]:
@@ -153,12 +158,12 @@ def collect(want: int, key: str, store: Store) -> None:
 
 
 def main() -> None:
-    store = Store(OUT)
+    key = (HERE / "riot_key.txt").read_text(encoding="utf-8-sig").strip()
+    store = Store(OUT, key)
     if sys.argv[1:] == ["status"]:
         newest = max((f.stat().st_mtime for f in OUT.glob("part_*.gz")), default=0)
         print(f"{store.saved} games saved" + (f", last at {time.strftime('%d %b %H:%M', time.localtime(newest))}" if newest else ""))
         return
-    key = (HERE / "riot_key.txt").read_text(encoding="utf-8-sig").strip()
     from poster import Art  # only for Riot's public version list
 
     put(OUT / "versions.json", Art._get(f"{Art.BASE}/api/versions.json"))
