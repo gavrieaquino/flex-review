@@ -78,3 +78,10 @@
   comes from the fixed habit list, which compares with opponents and is unchanged.
 - **The review is now a landscape PDF** with one topic a page. The tall picture was hard to read on a PC.
 - Saved games now hold vision, control wards, damage and final CS. Players are matched by account, so a rename keeps one history.
+
+## 2026-12-23 · Entry 7: collecting nearby-rank games
+
+- `collect_ranked.py` gathers Ranked Flex games from Gold, Platinum and Emerald for the champion and item tests in
+  `docs/PLAN_loop_and_champions.md`. The tests and their rules come after the data and are not built yet.
+- **Correction to entry 5:** 20 games cannot settle the jungle gold habit. It swings by about 1,060 gold a game, so a clear change would
+  need about 800. The team summary no longer says the next 20 games will tell.

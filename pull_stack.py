@@ -8,6 +8,8 @@ Run:  .venv/Scripts/python.exe pull_stack.py [games]      (default 50)
 
 from __future__ import annotations
 
+import gzip
+import http.client
 import json
 import sys
 import time
@@ -26,13 +28,19 @@ PAGES = 10  # hundreds of flex games to look back through for each player
 POSITIONS = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
 
-def riot(host: str, path: str, key: str, **query: object) -> object:
+_last = [0.0]  # when the previous call started
+
+
+def riot(host: str, path: str, key: str, tries: int = 5, **query: object) -> object:
+    """One call to Riot, paced to the key's limit. `tries` also covers a dropped connection."""
     url = f"https://{host}.api.riotgames.com{path}" + ("?" + urllib.parse.urlencode(query) if query else "")
-    for _ in range(5):
-        time.sleep(PAUSE_S)
+    for _ in range(tries):
+        time.sleep(max(0.0, _last[0] + PAUSE_S - time.monotonic()))
+        _last[0] = time.monotonic()
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Riot-Token": key, "User-Agent": AGENT}), timeout=30) as r:
-                return json.load(r)
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Riot-Token": key, "User-Agent": AGENT, "Accept-Encoding": "gzip"}), timeout=30) as r:
+                body = r.read()
+                return json.loads(gzip.decompress(body) if r.headers.get("Content-Encoding") == "gzip" else body)
         except urllib.error.HTTPError as e:
             if e.code == 403 and b"error code" in e.read():
                 raise SystemExit("Riot's firewall blocked the request before checking the key. The key may be fine.") from None
@@ -44,6 +52,8 @@ def riot(host: str, path: str, key: str, **query: object) -> object:
             if e.code != 429 and e.code < 500:
                 raise
             time.sleep(int(e.headers.get("Retry-After") or 10))
+        except (OSError, EOFError, http.client.HTTPException, json.JSONDecodeError):  # connection dropped or cut short
+            time.sleep(20)
     raise SystemExit("Riot's API kept refusing; try again in a few minutes")
 
 
