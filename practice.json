@@ -1,0 +1,13 @@
+{
+ "habit": "cs15",
+ "name": "CS at 15 minutes",
+ "better": "higher",
+ "started": 1798030254846.598,
+ "date": "2026-12-23",
+ "baseline_games": 40,
+ "practice_games": 20,
+ "now": 102.21,
+ "target": 107.92,
+ "verdict_rule": "Welch 95% interval of the change in how far each game is from the players' own usual: above zero improved, below zero worse, otherwise no clear change",
+ "fingerprint": "73100758e7a577893a6c1c963bc971c983a43ef01cb3c280de46164506a95fc9"
+}
