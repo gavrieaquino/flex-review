@@ -16,11 +16,12 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from timeline import compact, save
+from timeline import compact, read, save
 
 HERE = Path(__file__).resolve().parent
 OUT, FLEX, PAUSE_S = HERE / "data" / "stack", 440, 1.25  # personal keys allow 100 calls per 2 minutes
 AGENT = "Mozilla/5.0 (hobby script)"  # Riot's firewall blocks Python's default name with a 403
+SAVED = 2  # raise when keep() stores something new; older saves are then refreshed
 PAGES = 10  # hundreds of flex games to look back through for each player
 POSITIONS = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
@@ -57,7 +58,13 @@ def by_order(parts: list[dict], order: dict[int, int], value) -> list:
     return [value(p) for p in sorted(parts, key=lambda p: order[p["participantId"]])]
 
 
-def keep(match: dict, puuids: set[str], need: int) -> dict | None:
+def end_stats(p: dict) -> dict:
+    """What the timeline leaves out: vision, wards, damage and final CS."""
+    return {"cs": p["totalMinionsKilled"] + p["neutralMinionsKilled"], "vision": p["visionScore"], "pinks": p.get("visionWardsBoughtInGame", 0),
+            "damage": p["totalDamageDealtToChampions"]}
+
+
+def keep(match: dict, puuids: dict[str, str], need: int) -> dict | None:
     """The stack's side of a usable game, or None (remakes, too few of us, unclear roles)."""
     info = match["info"]
     for team in (100, 200):
@@ -67,9 +74,12 @@ def keep(match: dict, puuids: set[str], need: int) -> dict | None:
             order = player_order(info["participants"])
             if info["gameDuration"] < 600 or order is None:
                 return None
-            return {"together": together, "blue": team == 100, "win": bool(ours[0]["win"]), "date": info["gameCreation"], "order": order,
+            return {"v": SAVED, "together": together, "blue": team == 100, "win": bool(ours[0]["win"]), "date": info["gameCreation"], "order": order,
+                    "stats": by_order(info["participants"], order, end_stats),
                     "champs": by_order(info["participants"], order, lambda p: p["championName"]),
-                    "names": by_order(ours, order, lambda p: p.get("riotIdGameName") or "?"), "minutes": info["gameDuration"] / 60}
+                    "roster": by_order(ours, order, lambda p: p["puuid"] in puuids),
+                    # today's name for the roster, so a player who renamed keeps one history
+                    "names": by_order(ours, order, lambda p: puuids[p["puuid"]].split("#")[0] if p["puuid"] in puuids else p.get("riotIdGameName") or "?"), "minutes": info["gameDuration"] / 60}
     return None
 
 
@@ -103,9 +113,14 @@ def main() -> None:
         if got == want:
             break
         path = OUT / f"{m}.json.gz"
-        if not path.exists():
+        if not path.exists() or read(path)["info"].get("v") != SAVED:
             match = riot(cfg["match_region"], f"/lol/match/v5/matches/{m}", key)
-            info = keep(match, set(puuids), need) if match else None
+            info = keep(match, puuids, need) if match else None
+            if info and path.exists():  # saved by an older version: the timeline is already here
+                info.pop("order")
+                save(path, {**read(path), "info": info})
+                got += 1
+                continue
             tl = riot(cfg["match_region"], f"/lol/match/v5/matches/{m}/timeline", key) if info else None
             if not tl:
                 continue

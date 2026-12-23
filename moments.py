@@ -80,7 +80,7 @@ def describe(g: dict, mo: dict, blue: bool, champs: list[str], pro_map: dict, ob
             story.append(f"{'All five' if len(who) == 5 else join(who)} died{again} between {a} and {b}.")
     if o:
         what, stats = NAMES[o["kind"]], pro_map["objectives"][o["kind"]]
-        story.append(f"{'You' if good else 'They'} took {what} at {clock(t)}.")
+        story.insert(0 if dead and dead[0][0] > t else len(story), f"{'You' if good else 'They'} took {what} at {clock(t)}.")
         early = [k for k in g["kills"] if t - 60 <= k[0] < t - 5]
         if early:  # someone was already dead, so a head count would mislead: show the map before the first death
             took = stats["lost_a_player_just_before"]["took"]

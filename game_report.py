@@ -1,10 +1,10 @@
-"""One game, two pictures: the full review and a poster of the one moment to watch. Pro games are the yardstick.
+"""One game: a full review (PDF, landscape pages) and a poster of the one moment to watch. Pro games are the yardstick.
 
     game_report.py                      your newest flex game
     game_report.py SG2_123456           one of your games
     game_report.py --pro ID "Gen.G"     a pro game from that team's side (a demo)
 
-Writes to reports/private/ (your games) or reports/sample/ (pro games): NAME.png and NAME.pdf (review), NAME_poster.png.
+Writes to reports/private/ (your games) or reports/sample/ (pro games): NAME.pdf (review) and NAME_poster.png.
 moments.py decides what mattered and how it is judged; poster.py draws it.
 """
 
@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-import re
 import subprocess
 import sys
 import tempfile
@@ -21,7 +20,8 @@ from pathlib import Path
 
 from measure import measure, win_chance
 from moments import describe, moments, pick
-from poster import Art, poster, review
+from players import breakdown, history
+from poster import Art, H, W, poster, review
 from timeline import ROLES, read
 
 HERE = Path(__file__).resolve().parent
@@ -30,45 +30,43 @@ QUIET = ("--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensi
          "--disable-component-update")
 
 
-def prepare(g: dict, info: dict, bench: dict, pro_map: dict, art: Art) -> dict:
+def prepare(g: dict, info: dict, bench: dict, pro_map: dict, art: Art, past: list) -> dict:
     """Everything the pictures need, worked out once."""
     blue = info["blue"]
     champs, m, wc = [art.name(c) for c in info["champs"]], measure(g, blue), win_chance(g, blue, bench["model"])
     swings = pick([describe(g, x, blue, champs, pro_map, m["objectives"]) for x in moments(g, wc)])
-    return {"g": g, "info": info, "champs": champs, "m": m, "wc": wc, "swings": swings, "us": 0 if blue else 5}
+    d = {"g": g, "info": info, "champs": champs, "m": m, "wc": wc, "swings": swings, "us": 0 if blue else 5}
+    return {**d, "players": breakdown(d, past, bench["players"])}
 
 
-def render(text: str, out: Path, pdf: bool) -> None:
-    """A picture cut to the height of its content, and the same page as a PDF if asked."""
+def edge(text: str, out: Path, *flags: str) -> None:
+    """Draw a page with Edge. It sometimes stalls on start when memory is short, so it gets a few tries."""
     out.parent.mkdir(parents=True, exist_ok=True)
     began = time.time() - 1
-    width = int(re.search(r"body\{width:(\d+)px", text)[1])
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         src = Path(t) / "page.html"
-
-        def edge(*flags: str) -> str:
-            for attempt in range(4):  # Edge sometimes stalls on start when memory is short
-                p = subprocess.Popen([str(EDGE), *QUIET, f"--user-data-dir={t}/profile{attempt}", *flags, src.as_uri()],
-                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-                try:
-                    return p.communicate(timeout=20)[0].decode("utf-8", "replace")
-                except subprocess.TimeoutExpired:  # stop this Edge and the helpers it started, nothing else
-                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], check=False, capture_output=True)
-                    p.communicate()
+        src.write_text(text, encoding="utf-8")
+        for attempt in range(4):
+            p = subprocess.Popen([str(EDGE), *QUIET, f"--user-data-dir={t}/profile{attempt}", *flags, src.as_uri()], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                p.wait(timeout=20)
+                break
+            except subprocess.TimeoutExpired:  # stop this Edge and the helpers it started, nothing else
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], check=False, capture_output=True)
+                p.wait()
+        else:
             raise SystemExit("Edge did not respond; close some programs and run this again")
-
-        src.write_text(text.replace("</body>", "<script>document.title='H'+Math.ceil(document.body.getBoundingClientRect().height)</script></body>"), encoding="utf-8")
-        found = re.search(r"<title>H(\d+)</title>", edge("--dump-dom", f"--window-size={width},2000"))
-        if not found:
-            raise SystemExit("could not measure the page")
-        height = int(found[1])
-        src.write_text(text.replace("</style>", f"@page{{size:{width}px {height + 1}px;margin:0}}</style>", 1), encoding="utf-8")
-        edge(f"--screenshot={out}", f"--window-size={width},{height}", "--force-device-scale-factor=2", "--hide-scrollbars")
-        if pdf:
-            edge(f"--print-to-pdf={out.with_suffix('.pdf')}", "--no-pdf-header-footer")
     if not out.exists() or out.stat().st_mtime < began:
-        raise SystemExit(f"Edge did not write {out.name}; run this again")
-    print(f"wrote {out}{' and .pdf' if pdf else ''}")
+        raise SystemExit(f"Edge did not write {out.name}. Close it if it is open, then run this again.")
+    print(f"wrote {out}")
+
+
+def save_pdf(text: str, out: Path) -> None:
+    edge(text, out, f"--print-to-pdf={out}", "--no-pdf-header-footer")
+
+
+def save_png(text: str, out: Path, width: int, height: int) -> None:
+    edge(text, out, f"--screenshot={out}", f"--window-size={width},{height}", "--force-device-scale-factor=2", "--hide-scrollbars")
 
 
 def pro_game(gid: str, team: str) -> tuple[dict, dict]:
@@ -77,14 +75,16 @@ def pro_game(gid: str, team: str) -> tuple[dict, dict]:
     from pro_levers import RAW
 
     row = next(r for r in json.loads((HERE / "data" / "pro_index.json").read_text(encoding="utf-8")) if r["id"] == gid)
-    d = pl.read_csv(RAW / "2026_LoL_esports_match_data_from_OraclesElixir.csv", columns=["gameid", "side", "position", "playername", "champion"],
+    ends = ("total cs", "visionscore", "controlwardsbought", "damagetochampions")
+    d = pl.read_csv(RAW / "2026_LoL_esports_match_data_from_OraclesElixir.csv", columns=["gameid", "side", "position", "playername", "champion", *ends],
                     infer_schema_length=0).filter((pl.col("gameid") == gid) & (pl.col("position") != "team"))
     at = {(s, p): (n, c) for s, p, n, c in d.select("side", "position", "playername", "champion").iter_rows()}
+    num = {(x["side"], x["position"]): {k: float(x[c] or 0) for k, c in zip(("cs", "vision", "pinks", "damage"), ends)} for x in d.iter_rows(named=True)}
     ten = [at[s, p] for s in ("Blue", "Red") for p in ROLES]
     blue = row["blue"] == team
     other = row["red"] if blue else row["blue"]
     return read(HERE / "data" / "pro" / f"{gid}.json.gz"), {
-        "blue": blue, "win": (row["winner"] == "1") == blue, "champs": [c for _, c in ten], "names": [n for n, _ in ten[0 if blue else 5:][:5]],
+        "stats": [num[s, p] for s in ("Blue", "Red") for p in ROLES], "blue": blue, "win": (row["winner"] == "1") == blue, "champs": [c for _, c in ten], "names": [n for n, _ in ten[0 if blue else 5:][:5]],
         "minutes": float(row["minutes"]), "against": f" against {other}", "when": f"{team}, {int(row['date'][8:10])} {dt.date.fromisoformat(row['date'][:10]):%B %Y}", "title": f"{team} against {other}"}
 
 
@@ -103,16 +103,16 @@ def main() -> None:
     if sys.argv[1:2] == ["--pro"]:
         gid = sys.argv[2]
         g, info = pro_game(gid, sys.argv[3])
-        folder = HERE / "reports" / "sample"
+        folder, past = HERE / "reports" / "sample", []
     else:
         g, info, gid = stack_game(sys.argv[1] if len(sys.argv) > 1 else None)
-        folder = HERE / "reports" / "private"
+        folder, past = HERE / "reports" / "private", history(HERE / "data" / "stack", gid)
     art = Art()
-    d = prepare(g, info, bench, pro_map, art)
-    render(review(d, bench, pro_map, levers, art), folder / f"{gid}.png", pdf=True)
+    d = prepare(g, info, bench, pro_map, art, past)
+    save_pdf(review(d, bench, pro_map, levers, art), folder / f"{gid}.pdf")
     small = poster(d, art)
     if small:
-        render(small, folder / f"{gid}_poster.png", pdf=False)
+        save_png(small, folder / f"{gid}_poster.png", W, H)
 
 
 if __name__ == "__main__":

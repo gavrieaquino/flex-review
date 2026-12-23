@@ -11,10 +11,12 @@ from find_roster import regulars
 from game_report import prepare
 from measure import MEASURES, alone, measure, state, swap_minute, win_chance
 from moments import first_to_watch, moments, pick, player_lines, score, verdict
+from players import advice, breakdown, numbers
 from poster import poster, review, spread
 from pull_stack import POSITIONS, keep, player_order
 from stack_report import habits, report
-from timeline import compact, zone
+from team_summary import build, pattern
+from timeline import ROLES, compact, zone
 
 SPOT = {"top": (1200, 12000), "jng": (5000, 8500), "mid": (7400, 7400), "bot": (12800, 1500), "dragon": (9800, 4400)}
 
@@ -33,6 +35,15 @@ def game(win: bool = True, blue_gold: int = 100) -> dict:
             "towers": [[800, 100, "BOT_LANE", "OUTER_TURRET"], [900, 200, "MID_LANE", "OUTER_TURRET"]],
             "monsters": [[1250, 100, "DRAGON"], [1500, 200, "BARON_NASHOR"]],
             "info": {"blue": True, "win": win, "date": 1766400000000}}
+
+
+PRO_LEVEL = {"cs15": 140, "cs_late": 8, "gold15": 5500, "deaths15": 1, "deaths": 3, "alone": 0.5, "share": 60, "setup": 40, "vision": 1.3, "pinks": 5}
+PRO_SD = {"cs15": 14, "cs_late": 1.5, "gold15": 500, "deaths15": 1, "deaths": 2, "alone": 1, "share": 18, "setup": 20, "vision": 0.3, "pinks": 3}
+PROS = {r: {"mean": PRO_LEVEL, "sd": PRO_SD, "cs_pace": [9.3 * m for m in range(16)]} for r in ROLES}
+
+
+def titles(own: tuple = ({}, {}, {}), **changed: float) -> list[str]:
+    return [t for t, *_ in advice(game(), 0, {**PRO_LEVEL, "setup_got": 2, "setup_n": 5, **changed}, PROS["top"], own, "top")["work"]]
 
 
 def test_zones():
@@ -62,6 +73,7 @@ def test_objective_setup_uses_the_snapshot_before_the_fight():
 
 def riot_match(duration: int = 1800, broken_role: bool = False) -> dict:
     parts = [{"participantId": i + 1, "teamId": 100 if i < 5 else 200, "puuid": f"p{i}", "win": i >= 5, "championName": "X",
+              "totalMinionsKilled": 100, "neutralMinionsKilled": 5, "visionScore": 20, "totalDamageDealtToChampions": 9000,
               "teamPosition": POSITIONS[4 - i % 5]} for i in range(10)]  # listed support first
     if broken_role:
         parts[0]["teamPosition"] = ""
@@ -75,12 +87,13 @@ def test_players_are_reordered_by_role():
 
 @pytest.mark.parametrize(("match", "need"), [(riot_match(duration=300), 5), (riot_match(broken_role=True), 5), (riot_match(), 6)])
 def test_unusable_games_are_dropped(match, need):
-    assert keep(match, {f"p{i}" for i in range(5, 10)}, need) is None
+    assert keep(match, {f"p{i}": f"now{i}#x" for i in range(5, 10)}, need) is None
 
 
 def test_keeps_the_stack_side():
-    k = keep(riot_match(), {f"p{i}" for i in range(5, 10)}, 5)
-    assert (k["blue"], k["win"]) == (False, True)
+    k = keep(riot_match(), {f"p{i}": f"now{i}#x" for i in range(5, 10)}, 5)
+    assert (k["blue"], k["win"], k["together"]) == (False, True, 5)
+    assert k["names"] == ["now9", "now8", "now7", "now6", "now5"]
 
 
 def test_compact_reads_riot_format():
@@ -191,8 +204,8 @@ def test_player_lines_and_score():
 def test_page_holds_together(blue):
     info = {"blue": blue, "win": blue, "champs": [f"C{i}" for i in range(1, 11)], "names": ["<b>x</b>"] * 5, "minutes": 30.0, "against": "",
             "when": "today", "title": "t"}
-    bench = {"model": MODEL, "typical": TYPICAL, "games": 1}
-    d = prepare(game(), info, bench, FULL_MAP, NoArt())
+    bench = {"model": MODEL, "typical": TYPICAL, "games": 1, "players": PROS}
+    d = prepare(game(), info, bench, FULL_MAP, NoArt(), [])
     text = review(d, bench, FULL_MAP, PRO, NoArt()) + poster(d, NoArt())
     assert "<b>x</b>" not in text and "nan" not in text and "Watch this first" in text
 
@@ -206,3 +219,37 @@ def test_roster_is_repeat_teammates_only():
     games = [match(["a", "b", "c", f"random{i}"], "new" if i == 0 else "old") for i in range(4)] + [match(["a", "d"], "old")] * 3
     assert regulars(games, "me", 7) == [("a#new", 7), ("b#new", 4), ("c#new", 4), ("d#old", 3)]
     assert len(regulars(games, "me", 3)) == 2
+
+
+def test_advice_measures_against_the_average_pro():
+    assert titles(cs15=100) == ["Farm more in lane"]
+    assert titles(deaths15=4) == ["Die less early"]
+    assert titles() == []
+
+
+def test_advice_picks_what_slipped_from_the_players_usual():
+    own = ({"cs15": 100, "vision": 0.9}, {"cs15": 10, "vision": 0.1}, {})
+    assert titles(own, cs15=100, vision=0.6)[0] == "Ward more"  # usual farm, worse than usual vision
+    assert titles(own, cs15=120, vision=1.3) == ["Next step: farm more in lane"]  # better than usual, still short of a pro
+
+
+def test_supports_are_not_told_to_farm():
+    a = {**PROS["sup"]["mean"], "cs15": 5, "cs_late": 0}
+    assert advice(game(), 4, a, PROS["sup"], ({}, {}, {}), "sup")["work"] == []
+
+
+def test_numbers_count_one_player():
+    n = numbers(game(), None, 0)
+    assert (n["deaths"], n["deaths15"], n["share"], n["gold15"] - numbers(game(), None, 5)["gold15"]) == (1, 1, 100, 100)
+    assert len(breakdown({"g": game(), "info": {"names": ["a"] * 5}, "us": 0}, [], PROS)) == 5
+
+
+def test_team_summary_reads_end_to_end():
+    games = [game(win=i % 2 == 0) for i in range(12)]
+    for g in games:
+        g["info"].update(names=list("abcde"), roster=[True] * 5, champs=["X"] * 10)
+    past = [("a", 0, {"cs15": 110 + i % 2, "gold15": 5000}, {"cs15": 100, "gold15": 5000}) for i in range(12)]
+    p = pattern(past, "a", PROS)
+    assert [k for k, _ in p["work"]] == ["cs15"] and pattern(past, "b", PROS) is None
+    text = build(games, past, PRO, PROS, NoArt())
+    assert "nan" not in text and "6 of 12 won" in text

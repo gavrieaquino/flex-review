@@ -3,6 +3,7 @@
 1. A win-chance model: from gold, XP, towers, dragons and Baron at a given minute, how often do pro teams win from here?
    Fit on the earlier two thirds of the season, checked on the last third, then refit on all of it.
 2. For each measure, what the typical winning and the typical losing pro team did.
+3. The average pro in each role: the same numbers the report counts for the stack's players.
 
 Run:  .venv/Scripts/python.exe pro_benchmarks.py      writes reports/pro_benchmarks.json
 """
@@ -13,9 +14,13 @@ import json
 from pathlib import Path
 
 import numpy as np
+import polars as pl
 
 from measure import MEASURES, measure, state
+from players import numbers
+from pro_levers import RAW
 from pro_map import load
+from timeline import ROLES
 
 HERE = Path(__file__).resolve().parent
 
@@ -45,6 +50,26 @@ def fit(x: np.ndarray, y: np.ndarray, ridge: float = 1.0) -> np.ndarray:
     return b / scale
 
 
+def pro_players(by_id: dict) -> dict:
+    """Average and spread of every player number by role, and CS minute by minute. Vision, wards and damage come from
+    Oracle's Elixir for the same games, everything else from the timelines."""
+    ends = {"cs": "total cs", "vision": "visionscore", "pinks": "controlwardsbought", "damage": "damagetochampions"}
+    d = pl.read_csv(RAW / "2026_LoL_esports_match_data_from_OraclesElixir.csv", infer_schema_length=0, columns=["gameid", "side", "position", *ends.values()])
+    d = d.filter(pl.col("gameid").is_in(list(by_id)) & pl.col("position").is_in(list(ROLES)))
+    end = {(x["gameid"], x["side"], x["position"]): {k: float(x[c]) for k, c in ends.items()} for x in d.iter_rows(named=True) if all(x[c] for c in ends.values())}
+    seen: dict = {r: {} for r in ROLES}
+    pace: dict = {r: [] for r in ROLES}
+    for gid, g in by_id.items():
+        stats = [end.get((gid, side, r)) for side in ("Blue", "Red") for r in ROLES]
+        for i in range(10):
+            for k, v in numbers(g, stats if all(stats) else None, i).items():
+                seen[ROLES[i % 5]].setdefault(k, []).append(v)
+            if len(g["frames"]) > 15:
+                pace[ROLES[i % 5]].append([f[i][4] for f in g["frames"][:16]])
+    return {r: {"mean": {k: round(float(np.mean(v)), 3) for k, v in seen[r].items()}, "sd": {k: round(float(np.std(v)), 3) for k, v in seen[r].items()},
+                "games": {k: len(v) for k, v in seen[r].items()}, "cs_pace": np.round(np.mean(pace[r], axis=0), 1).tolist()} for r in ROLES}
+
+
 def main() -> None:
     g, _, by_id = load()
     games, wins = [by_id[i] for i in g["id"]], g["result"].to_numpy()
@@ -66,7 +91,7 @@ def main() -> None:
         typical[key] = {"winners": round(float(np.median(won)), 2), "losers": round(float(np.median(lost)), 2),
                         "all": [round(float(np.percentile(won + lost, q)), 2) for q in range(0, 101, 5)]}
     weights = fit(*rows(games, wins)[:2])
-    out = {"games": len(games), "model": weights[:-1].tolist(), "blue_side": round(100 / (1 + float(np.exp(-weights[-1]))), 1), "check": check, "typical": typical}
+    out = {"games": len(games), "model": weights[:-1].tolist(), "blue_side": round(100 / (1 + float(np.exp(-weights[-1]))), 1), "check": check, "typical": typical, "players": pro_players(by_id)}
     (HERE / "reports" / "pro_benchmarks.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(check), "blue side when level:", out["blue_side"], "blue won", round(100 * float(wins.mean()), 1))
     print({k: (v["winners"], v["losers"]) for k, v in typical.items()})

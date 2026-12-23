@@ -1,4 +1,4 @@
-"""Draws the two pictures of a game: `review` (everything, one tall page) and `poster` (the one moment to watch).
+"""Draws a game: `review` (a landscape PDF, one topic a page) and `poster` (one picture of the moment to watch).
 
 Look: matchday poster. Two inks on paper, cobalt for us and red for them; champion art; Haettenschweiler for display.
 Champion art and the map come from Riot's Data Dragon and are kept in data/ddragon/ (ignored by git).
@@ -16,7 +16,8 @@ from moments import clock, first_to_watch, player_lines, score, verdict
 
 HERE = Path(__file__).resolve().parent
 PAPER, INK, US, THEM = "#F1F0EC", "#111111", "#1D3FD1", "#E2341D"
-W, H = 560, 720  # review width; poster is 560 x 720
+W, H = 560, 720  # the poster; also half a page of the PDF
+PW, PH = 1120, 630  # one landscape PDF page, the shape of a PC screen
 e = html.escape
 
 
@@ -125,6 +126,19 @@ body{{background:{PAPER};color:{INK};font:15.5px/1.32 "Franklin Gothic Medium","
 .map i{{position:absolute;border-radius:50%;background-size:116%;background-position:center}} .map svg{{position:absolute;left:0;top:0}}"""
 
 
+PAGES = f"""@page{{size:{PW}px {PH}px;margin:0}} body{{width:{PW}px;overflow:visible}}
+section{{width:{PW}px;height:{PH}px;position:relative;overflow:hidden;break-after:page;background:{PAPER}}} section:last-of-type{{break-after:auto}} .in{{padding:34px 40px}}
+.two{{display:grid;grid-template-columns:1fr 1fr;gap:26px 44px}} h2{{font:400 46px/.9 Haettenschweiler,Impact,sans-serif;margin-bottom:18px}} h3{{font:400 32px/.9 Haettenschweiler,Impact,sans-serif;margin-bottom:8px}}
+.try{{background:{INK};color:{PAPER};padding:0 6px;margin-right:7px}} .note{{font-size:12.5px}}
+table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}} th{{font-weight:400;font-size:13.5px;text-align:right;padding:4px 0;vertical-align:bottom}} td{{text-align:right;border-top:2px solid {INK};padding:5px 0}} th:first-child,td:first-child{{text-align:left}}"""
+# Shrinks a page's content if a long game makes it taller than the page, so nothing is cut off.
+FIT = f"<script>for(const x of document.querySelectorAll('.in')){{const h=x.getBoundingClientRect().height;if(h>{PH})x.style.zoom={PH}/h}}</script>"
+
+
+def document(title: str, sections: list[str], css: str = "") -> str:
+    return f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{e(title)}</title><style>{BASE} {PAGES} {css}</style><body>{"".join(sections)}{FIT}</body></html>'
+
+
 def headline(win: bool, wc: list[float], minutes: float) -> tuple[str, str]:
     if win and min(wc) < 30:
         return "Won from", f"{min(wc):.0f}%"
@@ -133,9 +147,9 @@ def headline(win: bool, wc: list[float], minutes: float) -> tuple[str, str]:
     return ("Won in" if win else "Lost in"), f"{minutes:.0f} min"
 
 
-def curve(wc: list[float], swings: list[dict]) -> str:
+def curve(wc: list[float], swings: list[dict], ph: int = 210) -> str:
     """Win chance as a solid shape. The swings are drawn on it; the three biggest are named."""
-    ph, pad, n = 150, 40, len(wc) - 1
+    pad, n = 40, len(wc) - 1
 
     def px(m: float) -> float:
         return W * m / n
@@ -167,39 +181,51 @@ def curve(wc: list[float], swings: list[dict]) -> str:
     return "".join(s) + f'<text x="24" y="{pad + ph + 18}" font-size="14">Minute</text></svg>'
 
 
+def player_block(name: str, champ: str, line: dict, p: dict, art: Art) -> str:
+    """Half a page for one player: art and score, what went well, what to work on with something to try, and the numbers."""
+    cells = "".join(f'<div><p>{t}</p><p class="d" style="font-size:29px;margin:3px 0 2px;color:{US if s > 0 else THEM if s < 0 else INK}">{you}</p><p>pro {them}{f", usual {was}" if was else ""}</p></div>'
+                    for t, you, them, was, s in p["table"])
+    good = f'<p style="color:{US}">Went well: {e(". ".join(x[0].upper() + x[1:] if n else x for n, x in enumerate(p["good"])))}.</p>' if p["good"] else ""
+    work = "".join(f'<p class="d" style="font-size:27px;margin-top:12px">{e(t)}</p><p style="margin-top:4px">{e(text)}</p><p style="margin-top:4px"><span class="try">Try</span>{e(tip)}</p>' for t, text, tip in p["work"])
+    work = work or '<p style="margin-top:9px">At or near pro level on everything we check. Keep doing this.</p>'
+    return (f'<div><div style="display:grid;grid-template-columns:128px 1fr;gap:18px;min-height:300px"><div style="background:url({art.art("loading", champ)}) center 12%/cover"></div>'
+            f'<div><p class="d" style="font-size:46px">{e(name)}</p><p style="margin:6px 0 9px">{e(champ)}, {line["kills"]} / {line["deaths"]} / {line["assists"]}</p>{good}{work}</div></div><div class="cells">{cells}</div></div>')
+
+
 def review(d: dict, bench: dict, pro_map: dict, levers: dict, art: Art) -> str:
-    """The full page."""
+    """The full review as landscape pages: the game, the moment to watch, the other swings, the players, the team."""
     g, info, m, us = d["g"], d["info"], d["m"], d["us"]
     lines, champs = player_lines(g, us == 0), d["champs"]
     gold = [p["gold15"] or 0 for p in lines]
     top, col = max(1500, *map(abs, gold)), W / 5
     cards = ""
     for i, v in enumerate(gold):
-        y = 36 - 32 * v / top
-        cards += (f'<div style="position:absolute;left:{i * col}px;width:{col}px;top:{y:.0f}px;height:196px;background:url({art.art("loading", champs[us + i])}) center 9%/{col * 1.35:.0f}px"></div>'
-                  f'<div style="position:absolute;left:{i * col}px;width:{col}px;top:{y + 196:.0f}px;height:52px;padding:5px 8px;background:{US if v > 0 else THEM};color:{PAPER}">'
-                  f'<p style="font-size:14px;white-space:nowrap;overflow:hidden">{e(info["names"][i])}</p><p class="d" style="font-size:26px;margin-top:3px">{signed(v)}</p></div>')
+        y = 62 - 56 * v / top
+        cards += (f'<div style="position:absolute;left:{i * col}px;width:{col}px;top:{y:.0f}px;height:440px;background:url({art.art("loading", champs[us + i])}) center 0/{440 * 0.62:.0f}px"></div>'
+                  f'<div style="position:absolute;left:{i * col}px;width:{col}px;top:{y + 440:.0f}px;height:62px;padding:7px 9px;background:{US if v > 0 else THEM};color:{PAPER}">'
+                  f'<p style="font-size:14.5px;white-space:nowrap;overflow:hidden">{e(info["names"][i])}</p><p class="d" style="font-size:31px;margin-top:4px">{signed(v)}</p></div>')
     h1, h2 = headline(info["win"], d["wc"], info["minutes"])
-    tally = "".join(f'<div><p>{k}</p><p class="d" style="font-size:46px;margin-top:5px;white-space:nowrap"><span style="color:{US}">{a}</span> <span style="color:{THEM}">{b}</span></p></div>' for k, a, b in score(g, us == 0))
+    tally = "".join(f'<div><p>{k}</p><p class="d" style="font-size:42px;margin-top:5px;white-space:nowrap"><span style="color:{US}">{a}</span> <span style="color:{THEM}">{b}</span></p></div>' for k, a, b in score(g, us == 0))
+    pages = [f"""<section><div style="position:absolute;left:0;top:0;width:{W}px;height:{PH}px;background:{INK}">{cards}</div><div style="position:absolute;left:{W}px;width:{W}px;top:0;height:{PH}px">
+<div style="padding:28px 30px 0"><p class="d" style="font-size:66px;white-space:nowrap">{h1} <span style="font-size:138px;line-height:.74;color:{US if info["win"] else THEM}">{h2}</span></p>
+<div style="display:flex;justify-content:space-between;border-top:2px solid {INK};margin-top:18px;padding-top:9px">{tally}</div>
+<p style="margin-top:10px">{e(info["when"])}, {info["minutes"]:.0f} minutes{e(info["against"])}. You are blue. The cards sit higher the more gold that player led by at 15 minutes.
+Below is your chance of winning, with a dotted line at 50%.</p></div><div style="position:absolute;left:0;bottom:6px">{curve(d["wc"], d["swings"])}</div></div></section>"""]
 
     lead = first_to_watch(d["swings"])
-    main = ""
     if lead:
-        main = f"""<div style="background:{INK};color:{PAPER};display:flex;gap:18px;padding:22px 24px;margin-top:18px">{game_map(g, lead, us, champs, art, 262, 27, True)}
-<div><p>Watch this first</p><p class="d" style="font-size:66px;margin:6px 0 8px">{clock(lead["start"])}</p><p class="d" style="font-size:33px;color:#FF5A41">{e(lead["title"])}</p>
-<p style="margin-top:9px">{e(lead["story"])} {f"Kills went {lead['fight']}." if lead["fight"] and "fighting" not in lead["title"] else ""}</p><p style="margin-top:7px">{e(lead["pro"])}</p>
-<p style="margin-top:7px">Win chance {lead["before"]:.0f}% to {lead["after"]:.0f}%</p></div></div>"""
+        kills = f" Kills went {lead['fight']}." if lead["fight"] and "fighting" not in lead["title"] else ""
+        pages.append(f"""<section style="background:{INK};color:{PAPER}">{game_map(g, lead, us, champs, art, PH, 50, True)}<div style="position:absolute;left:{PH + 38}px;right:40px;top:34px;font-size:19px">
+<p>Watch this first</p><p class="d" style="font-size:150px;margin:12px 0 16px">{clock(lead["start"])}</p><p class="d" style="font-size:50px;color:#FF5A41">{e(lead["title"])}</p>
+<p style="margin-top:14px">{e(lead["story"])}{kills}</p><p style="margin-top:12px">{e(lead["pro"])}</p><p style="margin-top:12px">Win chance {lead["before"]:.0f}% to {lead["after"]:.0f}%</p></div>
+<p style="position:absolute;left:{PH + 38}px;right:40px;bottom:24px;font-size:14px">The map shows everyone just before it went off. You are the blue rings. Crosses mark deaths, red for yours.</p></section>""")
     rest = "".join(
-        f'<div class="sw"><p class="d" style="font-size:36px">{clock(x["start"])}</p><div><p class="d" style="font-size:25px;color:{US if x["move"] > 0 else THEM}">{e(x["title"])}</p>'
-        f'<p style="margin-top:5px">{e(x["story"])} {e(x["pro"])}</p><p style="margin-top:3px">Win chance {x["before"]:.0f}% to {x["after"]:.0f}%</p></div>{game_map(g, x, us, champs, art, 128, 17)}</div>'
+        f'<div style="display:grid;grid-template-columns:204px 1fr;gap:18px">{game_map(g, x, us, champs, art, 204, 22)}<div><p class="d" style="font-size:42px">{clock(x["start"])}</p>'
+        f'<p class="d" style="font-size:28px;margin-top:8px;color:{US if x["move"] > 0 else THEM}">{e(x["title"])}</p><p style="margin-top:7px">{e(x["story"])} {e(x["pro"])}</p><p style="margin-top:5px">Win chance {x["before"]:.0f}% to {x["after"]:.0f}%</p></div></div>'
         for x in d["swings"] if x is not lead)
+    if rest:
+        pages.append(f'<section><div class="in"><h2>The other big swings</h2><div class="two">{rest}</div></div></section>')
 
-    def tint(v: float | None) -> str:
-        return f'<td style="color:{US if v > 0 else THEM if v < 0 else INK}">{signed(v)}</td>' if v is not None else "<td></td>"
-
-    players = "".join(
-        f'<tr><td><img src="{art.face(champs[us + i]) or ""}" width="30" height="30"><span>{e(info["names"][i])}</span></td><td>{p["kills"]} / {p["deaths"]} / {p["assists"]}</td>'
-        f'<td>{p["share"]:.0f}%</td>{tint(p["cs15"])}{tint(p["gold15"])}<td>{p["alone"]}</td></tr>' for i, p in enumerate(lines))
     obs, typical = m["objectives"], bench["typical"]
     habits = []
     if "deaths15" in m:
@@ -215,23 +241,14 @@ def review(d: dict, bench: dict, pro_map: dict, levers: dict, art: Art) -> str:
         for k in ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron") if m.get(k) is not None)
     q = pro_map["swap"]["minute_quartiles"]
     swap = f"Bot lane moved to mid at minute {m['swap']}." if m["swap"] else "Bot lane never moved to mid."
-    return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>{e(info["title"])}</title><style>{BASE}
-body{{width:{W}px;padding-bottom:18px}} .p{{padding:0 24px}} h2{{font:400 32px/.9 Haettenschweiler,Impact,sans-serif;margin:26px 0 6px}}
-.sw{{display:grid;grid-template-columns:78px 1fr 128px;gap:14px;padding:12px 0;border-top:2px solid {INK}}} .tally{{display:flex;justify-content:space-between;font-size:15px;border-top:2px solid {INK};margin-top:18px;padding-top:9px}}
-table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}} th{{font-weight:400;font-size:13.5px;text-align:right;padding:4px 0;vertical-align:bottom}} td{{text-align:right;border-top:2px solid {INK};padding:5px 0}}
-th:first-child,td:first-child{{text-align:left}} td img{{vertical-align:middle;margin-right:8px}}</style><body>
-<div style="position:relative;height:316px;background:{INK}">{cards}</div>
-<div class="p" style="margin-top:20px"><p class="d" style="font-size:66px;white-space:nowrap">{h1} <span style="font-size:138px;line-height:.74;color:{US if info["win"] else THEM}">{h2}</span></p>
-<div class="tally">{tally}</div></div>
-<p class="p" style="margin-top:12px">{e(info["when"])}, {info["minutes"]:.0f} minutes{e(info["against"])}. You are blue. Cards above sit higher the more gold that player led by at 15 minutes. The shape below is your chance of winning, with a dotted line at 50%.</p>
-{curve(d["wc"], d["swings"])}{main}
-<div class="p">{f"<h2>The other big swings</h2>{rest}" if rest else ""}
-<h2>Players</h2><table><tr><th></th><th>K / D / A</th><th>In on kills</th><th>CS at 15</th><th>Gold at 15</th><th>Caught alone</th></tr>{players}</table>
-<h2>Team habits</h2><table><tr><th></th><th>You</th><th>Them</th><th>Typical pro winner</th></tr>{team}</table>
-<h2>Who got there first</h2><table><tr><th></th><th>This game</th><th>Pro teams that get it win</th></tr>{firsts}</table>
-<p style="margin-top:12px">{swap} Most pro teams do it between minutes {q[0]:.0f} and {q[4]:.0f}.</p>
-<p style="margin-top:12px;font-size:12.5px">Your habit numbers are blue when they match typical pro winners and red when they match typical pro losers. CS and gold are against the lane opponent. Win chance comes from {bench["games"]:,} pro games in the same position, so read it as a guide.
-Maps show the last one-minute snapshot before it went off, and crosses mark deaths. One game is a small sample. Not endorsed by Riot Games.</p></div></body></html>"""
+    whole = f"""<div><h3>Team habits</h3><table><tr><th></th><th>You</th><th>Them</th><th>Typical pro winner</th></tr>{team}</table>
+<h3 style="margin-top:20px">Who got there first</h3><table><tr><th></th><th>This game</th><th>Pro teams that get it win</th></tr>{firsts}</table>
+<p style="margin-top:9px">{swap} Most pro teams do it between minutes {q[0]:.0f} and {q[4]:.0f}.</p>
+<p class="note" style="margin-top:9px">Blue habit numbers match typical pro winners, red ones typical pro losers. Player numbers sit next to the average pro in that role and the player's own usual: blue is pro level or better, black is short of a pro but no worse than usual, red is short of both. Gold isn't judged, because Gold games have about 2.5 times the kills.
+The Try lines are common coaching advice matched to the numbers, not something this data proves. Win chance comes from {bench["games"]:,} pro games in the same position, so read it as a guide. One game is a small sample. Not endorsed by Riot Games.</p></div>"""
+    halves = [player_block(info["names"][i], champs[us + i], p, d["players"][i], art) for i, p in enumerate(lines)] + [whole]
+    pages += [f'<section><div class="in two">{halves[i]}{halves[i + 1]}</div></section>' for i in range(0, 6, 2)]
+    return document(info["title"], pages, ".cells{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-top:16px;font-size:13.5px}")
 
 
 def poster(d: dict, art: Art) -> str | None:

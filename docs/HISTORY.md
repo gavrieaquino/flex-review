@@ -63,3 +63,17 @@
   behind on average, so it may be how the team plays around the jungle, not one player. In these games the team won 56% with the jungle ahead
   and 49% with it behind, which is weak support. Next check: the coming 20 games.
 - `after_games.bat` pulls new games and makes the latest report in one click.
+
+## 2026-12-23 · Entry 6: player advice, team summary, PDF pages
+
+- **Player by player** (`players.py`): each player gets what went well, up to two things to work on, and their numbers. Fixed rules pick
+  them. The first version compared with the lane opponent. The owner asked for the pro average instead, and it shows more: opponents in
+  Gold share the same habits, so that comparison hid them.
+- **The average pro in each role** comes from the same 1,768 games and code (`players` in `reports/pro_benchmarks.json`). Vision, control
+  wards and damage come from Oracle's Elixir. Advice goes to what is well short of pro level and slipped most from the player's usual.
+- **What it shows:** the group is close to pros at getting to dragon and Baron, and furthest on early farm, vision and early deaths. These
+  are gaps, not proof of what loses games. The try lines are common coaching advice, not findings.
+- **Team summary** (`team_summary.py`): record, one focus, everyone next to the average pro, and a part for each player. The focus still
+  comes from the fixed habit list, which compares with opponents and is unchanged.
+- **The review is now a landscape PDF** with one topic a page. The tall picture was hard to read on a PC.
+- Saved games now hold vision, control wards, damage and final CS. Players are matched by account, so a rename keeps one history.
