@@ -1,0 +1,6 @@
+{
+  "match_region": "sea",
+  "account_region": "asia",
+  "min_together": 5,
+  "players": ["Player One#TAG", "Player Two#TAG", "Player Three#TAG", "Player Four#TAG", "Player Five#TAG"]
+}

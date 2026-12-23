@@ -1,0 +1,29 @@
+# flex-review
+
+Finds the team habits that cost a Ranked Flex five-stack the most games, using pro games as the yardstick.
+
+```
+pro results (Oracle's Elixir) ---> what goes with winning ---+
+pro timelines (Leaguepedia) -----> how pros use the map -----+--> ranked list of your habits
+your flex games (Riot API) ------> the same measurements ----+
+```
+
+Results from pro games: [reports/pro_findings.md](reports/pro_findings.md). Plan and decisions: [docs/HISTORY.md](docs/HISTORY.md).
+
+## Your games
+
+1. Sign in at https://developer.riotgames.com with your Riot account and copy the development key. It lasts 24 hours.
+2. Save it as `riot_key.txt` in this folder. Don't paste it in a chat.
+3. Copy `stack.example.json` to `stack.json` and fill in the five Riot IDs (`Name#TAG`). The regions are set for Southeast
+   Asia. Elsewhere, use `americas` or `europe` for both.
+4. Run `pull_stack.py`, then `stack_report.py`. The report lands in `reports/private/`.
+
+Git ignores the key, the names, the match data and the report.
+
+## Limits
+
+- Pro habits go with winning. That doesn't prove copying them wins Gold games.
+- Player positions come once a minute, so map timings are good to about a minute.
+- The LPL publishes no timelines, so the map study leaves it out.
+
+Data: Oracle's Elixir, Leaguepedia and the Riot Games API. Not endorsed by Riot Games.

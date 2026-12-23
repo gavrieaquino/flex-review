@@ -1,0 +1,105 @@
+"""Download the stack's recent Ranked Flex games, with timelines, from Riot's API into data/stack/.
+
+Needs two files that git ignores: riot_key.txt (your key from developer.riotgames.com) and stack.json (copy
+stack.example.json). Only games where at least `min_together` of the listed players were on the same team are kept.
+
+Run:  .venv/Scripts/python.exe pull_stack.py [games]      (default 50)
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from timeline import compact, save
+
+HERE = Path(__file__).resolve().parent
+OUT, FLEX, PAUSE_S = HERE / "data" / "stack", 440, 1.25  # personal keys allow 100 calls per 2 minutes
+POSITIONS = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
+
+
+def riot(host: str, path: str, key: str, **query: object) -> object:
+    url = f"https://{host}.api.riotgames.com{path}" + ("?" + urllib.parse.urlencode(query) if query else "")
+    for _ in range(5):
+        time.sleep(PAUSE_S)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Riot-Token": key}), timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                raise SystemExit("Riot refused the key. Development keys stop working after 24 hours: get a new one, "
+                                 "put it in riot_key.txt and run this again.") from None
+            if e.code == 404:
+                return None
+            if e.code != 429 and e.code < 500:
+                raise
+            time.sleep(int(e.headers.get("Retry-After") or 10))
+    raise SystemExit("Riot's API kept refusing; try again in a few minutes")
+
+
+def player_order(parts: list[dict]) -> dict[int, int] | None:
+    """Riot's participant id -> 1-10 (blue top, jungle, mid, bot, support, then red). None if roles are unclear."""
+    order = {p["participantId"]: POSITIONS.index(p["teamPosition"]) + (1 if p["teamId"] == 100 else 6)
+             for p in parts if p.get("teamPosition") in POSITIONS}
+    return order if sorted(order.values()) == list(range(1, 11)) else None
+
+
+def keep(match: dict, puuids: set[str], need: int) -> dict | None:
+    """The stack's side of a usable game, or None (remakes, too few of us, unclear roles)."""
+    info = match["info"]
+    for team in (100, 200):
+        ours = [p for p in info["participants"] if p["teamId"] == team]
+        if sum(p["puuid"] in puuids for p in ours) >= need:
+            order = player_order(info["participants"])
+            if info["gameDuration"] < 600 or order is None:
+                return None
+            return {"blue": team == 100, "win": bool(ours[0]["win"]), "date": info["gameCreation"], "order": order,
+                    "ours": {p["teamPosition"]: [p.get("riotIdGameName") or "?", p["championName"]] for p in ours}}
+    return None
+
+
+def main() -> None:
+    want = int(sys.argv[1]) if len(sys.argv) > 1 else 50
+    for f in ("riot_key.txt", "stack.json"):
+        if not (HERE / f).exists():
+            raise SystemExit(f"{f} is missing. See README.md, 'Your games'.")
+    key = (HERE / "riot_key.txt").read_text(encoding="utf-8").strip()
+    cfg = json.loads((HERE / "stack.json").read_text(encoding="utf-8"))
+    puuids = {}
+    for name in cfg["players"]:
+        user, _, tag = name.partition("#")
+        a = riot(cfg["account_region"], f"/riot/account/v1/accounts/by-riot-id/{urllib.parse.quote(user)}/{urllib.parse.quote(tag)}", key)
+        if not a:
+            raise SystemExit(f"no Riot account called {name}")
+        puuids[a["puuid"]] = name
+    seen: dict[str, int] = {}
+    for p in puuids:
+        for start in (0, 100):
+            for m in riot(cfg["match_region"], f"/lol/match/v5/matches/by-puuid/{p}/ids", key, queue=FLEX, count=100, start=start) or []:
+                seen[m] = seen.get(m, 0) + 1
+    need = cfg.get("min_together", 5)
+    ids = sorted((m for m, n in seen.items() if n >= need), key=lambda m: int(m.split("_")[1]), reverse=True)
+    print(f"{len(ids)} flex games with {need}+ of you in them")
+    got = 0
+    for m in ids:
+        if got == want:
+            break
+        path = OUT / f"{m}.json.gz"
+        if not path.exists():
+            match = riot(cfg["match_region"], f"/lol/match/v5/matches/{m}", key)
+            info = keep(match, set(puuids), need) if match else None
+            tl = riot(cfg["match_region"], f"/lol/match/v5/matches/{m}/timeline", key) if info else None
+            if not tl:
+                continue
+            save(path, {**compact(tl, info.pop("order")), "info": info})
+        got += 1
+    print(f"{got} games ready. Next: stack_report.py")
+
+
+if __name__ == "__main__":
+    main()

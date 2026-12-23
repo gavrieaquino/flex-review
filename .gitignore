@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Your key, your friends' names and all match data stay on this laptop.
+riot_key.txt
+stack.json
+data/
+reports/private/
