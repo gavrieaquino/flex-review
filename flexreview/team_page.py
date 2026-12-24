@@ -199,8 +199,10 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
         earlier.update((n, key_of(c)) for n, ok, c in zip(info["names"], info["roster"], info["champs"][d["us"]:]) if ok)
     wins = [bool(g["info"]["win"]) for g in order]
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
+    people = player_data(games, past, bench["players"], art, tests)
+    star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": player_data(games, past, bench["players"], art, tests), "mastery": tests.get("mastery_day"), "games": done[::-1], "draft_note": (tests or {}).get("note", "Draft win chance and matchup numbers are still being tested.")}
+            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "draft_note": (tests or {}).get("note", "Draft win chance and matchup numbers are still being tested.")}
 
 
 def load(path: Path) -> dict:

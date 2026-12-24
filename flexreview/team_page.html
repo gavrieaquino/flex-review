@@ -5,180 +5,241 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Flex review</title>
 <style>
-/* Restyle the page from here. Everything below uses these. */
+/* Worlds broadcast look. The page is black and white: a win is white, a loss is black. Colour is for champion art, and for blue and red where they mean
+   something: blue is a gain, good or us, red is a drop, needs work or them. Restyle the page from here. */
 :root {
-  --bg: #f6f6f5;
-  --surface: #ffffff;
-  --text: #1c1c1a;
-  --muted: #5c5c58;
-  --line: #d4d4cf;
-  --accent: #1f56c5;        /* links, the open card, the selected tab */
-  --good: var(--accent);    /* pro level or better, our side */
-  --bad: #b3261e;           /* needs work, their side */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #000000;
+  --surface: #000000;
+  --text: #ffffff;
+  --muted: #a8a8a8;
+  --line: #3a3a3a;
+  --good: #4c7dff;          /* the same blue and red as the posters */
+  --bad: #ff4a3d;
+  --dim: #6e6e6e;           /* losses in the season strip */
+  --big: Impact, "HelveticaNeue-CondensedBlack", "AvenirNextCondensed-Heavy", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", sans-serif;
+  --font: Bahnschrift, "Avenir Next", Roboto, system-ui, "Segoe UI", sans-serif;
   --text-size: 16px;
   --small-size: 14px;
-  --radius: 6px;
   --space: 16px;
-  --panel-width: clamp(420px, 38vw, 560px);
-  --card-width: 240px;
-  --slide-time: 160ms;
+  --gutter: clamp(16px, 3vw, 40px);
+  --panel-width: clamp(420px, 40vw, 600px);
+  --card-width: 250px;
+  --curve: cubic-bezier(.23, 1, .32, 1);
+  --slide-time: 220ms;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161615;
-    --surface: #20201f;
-    --text: #ededea;
-    --muted: #a9a9a3;
-    --line: #42423f;
-    --accent: #8fb4ff;
-    --bad: #ff9a90;
-  }
-}
+/* White ground: a win. Everything inside reads these, so it flips by itself. */
+.card.win, .panel-top.win { --bg: #ffffff; --surface: #ffffff; --text: #000000; --muted: #4f4f4f; --line: #c9c9c9; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--text); font: var(--text-size)/1.5 var(--font); overflow-wrap: break-word; }
 h1, h2, h3, h4, p, dl, dd, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-h1 { font-size: 1.75rem; line-height: 1.2; }
-h2 { font-size: 1.25rem; line-height: 1.3; }
-h3 { font-size: 1.0625rem; line-height: 1.35; }
-h4 { font-size: 1rem; }
-a { color: var(--accent); }
+h1 { font-size: 1rem; font-weight: 600; }
+h2, h3, .big { font-family: var(--big); font-weight: 400; text-transform: uppercase; text-wrap: balance; }
+h2 { font-size: clamp(2.25rem, 5cqw, 3.5rem); line-height: .95; }
+h3 { font-size: 1.625rem; line-height: 1; }
+h4 { font-size: 1.0625rem; font-weight: 600; }
+a { color: inherit; }
 img { display: block; }
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .small { font-size: var(--small-size); }
 .muted { color: var(--muted); }
-.good { color: var(--good); }
-.bad { color: var(--bad); }
 .num { font-variant-numeric: tabular-nums; }
 .stack > * + * { margin-top: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Good is a filled square, needs work a hollow one, next to the word. */
+.good { color: var(--good); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }
+.big.good, .big.bad { font-weight: 400; }  /* the display font has one weight, and a thicker one is faked */
+.word.good::before, .word.bad::before, .tag::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 2px solid currentColor; vertical-align: 0; }
+.word.good::before, .tag.good::before { background: currentColor; }
 
 /* Page */
-.page { padding: 24px max(var(--space), env(safe-area-inset-right)) 48px max(var(--space), env(safe-area-inset-left)); }
-.page > * { max-width: 1280px; margin-inline: auto; }
-.page > * + * { margin-top: 32px; }
-section > h2 { margin-bottom: 12px; }
-.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space); }
-.box p { max-width: 70ch; }
+.page { container-type: inline-size; padding-bottom: 48px; }
+.page > section, .page > footer { max-width: 1520px; margin: 64px auto 0; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+.page > footer { max-width: none; border-top: 1px solid var(--line); padding-top: 20px; }
+.page > footer p { max-width: 90ch; }
+section > h2 { margin-bottom: 20px; }
 
-.practice progress { display: block; width: 100%; height: 12px; margin-top: 6px; accent-color: var(--accent); }
-.facts { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+/* The newest game */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding: 14px var(--gutter); }
+.hero { display: block; position: relative; text-decoration: none; }
+.hero-art { height: clamp(250px, 36cqw, 540px); overflow: hidden; background: #1a1a1a; }
+.hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 22%; filter: brightness(.78); }
+.hero-title { display: block; position: relative; margin-top: -.92em; padding-inline: calc(var(--gutter) - .03em); font-size: clamp(72px, 15cqw, 230px); line-height: .88; letter-spacing: -.01em; }
+.hero-title span { display: block; }
+.hero-title span + span { margin-left: 16.666cqw; }
+@container (max-width: 700px) { .hero-title { font-size: 20.5cqw; } .hero-title span + span { margin-left: 25cqw; } }
+.hero:focus-visible { outline-offset: -6px; }
+.hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px var(--gutter) 0; }
+
+@container (min-width: 900px) { .hero-foot { position: relative; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 110px; margin-top: -110px; padding-top: 0; margin-left: 50%; } }
+
+.record { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
+.record .big { font-size: clamp(5rem, 15cqw, 11rem); line-height: .86; }
+.strip { display: block; width: 100%; height: 88px; margin-top: 20px; cursor: pointer; touch-action: pan-y; }
+.strip rect { transition: opacity 150ms var(--curve); }
+.strip .off { opacity: .22; }
+.strip-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; margin-top: 8px; }
+
+/* Practice goal */
+.practice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px 48px; align-items: start; }
+.practice p { max-width: 60ch; }
+.facts { display: flex; gap: 0 28px; align-items: flex-end; }
 .facts dt { color: var(--muted); font-size: var(--small-size); }
-.facts dd { font-size: 1.25rem; font-weight: 600; }
+.facts dd { font-size: 2.5rem; line-height: 1; }
+.facts .now dd { font-size: clamp(5rem, 14cqw, 8rem); line-height: .86; }
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin-top: 16px; }
+.steps i { height: 18px; border: 1px solid var(--dim); }
+.steps i.on { background: var(--text); border-color: var(--text); }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr)); gap: 12px; }
-.card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px; background: var(--surface); color: inherit; text-decoration: none; border: 1px solid var(--line); border-radius: var(--radius); scroll-margin: 16px; }
-.card:hover { border-color: var(--muted); }
-.card[aria-current] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.card .title { font-weight: 600; font-size: 1.0625rem; line-height: 1.35; }
-.card .foot { margin-top: auto; padding-top: 4px; }
-.card.person { flex-direction: row; align-items: center; gap: 12px; }
-.person > div { min-width: 0; }
+/* A wall of tiles that share their lines */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr)); gap: 1px; padding: 1px; }
+.cards > li { background: var(--bg); box-shadow: 0 0 0 1px var(--line); }  /* neighbours share one line */
+.card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px; background: var(--bg); color: var(--text); text-decoration: none; scroll-margin: 16px; transition: transform 160ms var(--curve); }
+.card:active, .button:active, .choices button:active, .picker button:active, .panel-bar button:active { transform: scale(.96); }
+.card .title { font-size: 1.875rem; line-height: .95; }
+.card .foot { margin-top: auto; padding-top: 8px; }
+.card:focus-visible { outline-offset: -8px; }
+.card[aria-current] { box-shadow: inset 0 0 0 5px var(--text); }
+.card.win[aria-current] { box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 9px var(--text); }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
-.face { flex: none; width: 32px; height: 32px; border-radius: 4px; background: var(--line); color: var(--text); object-fit: cover; }
+.people { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.card.person { container-type: inline-size; position: relative; padding: 0; gap: 0; overflow: hidden; }
+.person .art { aspect-ratio: 4 / 5; overflow: hidden; background: #1a1a1a; }
+.person .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; filter: brightness(.85); transition: filter 160ms var(--curve); }
+.person .art .face { width: 100%; height: 100%; }
+.person .who { position: relative; margin-top: -.6em; padding: 0 12px 14px; font-size: min(1.875rem, calc((100cqi - 24px) / var(--letters) / .58)); line-height: .95; }  /* long names shrink to one line */
+.person .who .small { display: block; margin-top: 6px; font: var(--small-size)/1.3 var(--font); text-transform: none; }
+@media (hover: hover) {
+  .card.game:hover .title, .jump:hover span:nth-child(2), .games-list a:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .person:hover .art img { filter: brightness(1.08); }
+}
+
+.face { flex: none; width: 34px; height: 34px; background: var(--line); color: var(--text); object-fit: cover; }
 span.face { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; overflow: hidden; }
-.faces { display: flex; gap: 4px; }
+.faces { display: flex; gap: 3px; }
 .kills { white-space: nowrap; }
 
-.filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; }
-.choices { display: flex; gap: 4px; }
-.button, .choices button, select { min-height: 44px; min-width: 44px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.choices button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
+/* A white block that slides to whatever is picked */
+.glide { position: relative; }
+.glide > .pill { position: absolute; z-index: 0; left: 0; top: 0; width: 100px; height: 100px; background: var(--text); transform-origin: 0 0; pointer-events: none; }
+.glide > button { position: relative; z-index: 1; transition: color 160ms var(--curve), transform 160ms var(--curve); }
+.glide > button[aria-pressed="true"], .glide > button[aria-selected="true"] { color: var(--bg); font-weight: 600; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 20px; }
+.choices { display: flex; border: 1px solid var(--dim); }
+.choices button { min-height: 44px; min-width: 64px; padding: 8px 16px; background: none; border: 0; }
+.button, select { min-height: 44px; padding: 8px 16px; background: var(--bg); border: 1px solid var(--dim); border-radius: 0; }
+.button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: transform 160ms var(--curve); }
+.button.main { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
 select { max-width: 100%; }
 
 /* Panel */
-.panel { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; width: var(--panel-width); display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); animation: slide var(--slide-time) ease-out; }
-@keyframes slide { from { transform: translateX(32px); } }
-.panel-top { flex: none; border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.panel { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: var(--panel-width); display: flex; flex-direction: column; background: var(--bg); border-left: 1px solid var(--dim); animation: slide var(--slide-time) var(--curve); }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+.panel-top { flex: none; background: var(--bg); color: var(--text); padding-top: env(safe-area-inset-top); border-bottom: 1px solid var(--line); }
 .panel-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px 0 var(--space); }
 .panel-bar p { flex: 1; min-width: 0; }
-.panel-bar button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 1px solid transparent; border-radius: var(--radius); }
-.panel-bar button:hover { border-color: var(--line); }
-.panel-bar button[aria-disabled="true"] { color: var(--muted); opacity: .45; cursor: default; }
-.panel-title { padding: 0 var(--space) 12px; }
+.panel-bar button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 0; transition: transform 160ms var(--curve); }
+.panel-bar button[aria-disabled="true"] { opacity: .3; cursor: default; }
+.panel-title { padding: 0 var(--space) 14px; }
+.panel-title h2 { font-size: clamp(2.75rem, 5vw, 4rem); line-height: .9; margin-bottom: 8px; }
 .panel-title h2:focus { outline: none; }
-.tabs { display: flex; padding: 0 8px; overflow-x: auto; }
-.tabs button { flex: 1; min-height: 44px; padding: 8px 4px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }
-.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-.tabs button:focus-visible { outline-offset: -3px; }
-.panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space) var(--space) calc(32px + env(safe-area-inset-bottom)); }
+.tabs { display: flex; overflow-x: auto; border-top: 1px solid var(--line); scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 46px; padding: 8px 10px; background: none; border: 0; color: var(--muted); }
+.tabs button:focus-visible, .picker button:focus-visible, .choices button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
+.panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px var(--space) calc(32px + env(safe-area-inset-bottom)); }
 .panel-body:focus-visible { outline-offset: -3px; }
-.panel-body > * + * { margin-top: 28px; }
-.panel-body section > h3 { margin-bottom: 8px; }
+.panel-body > * + * { margin-top: 36px; }
+.panel-body section > h3 { margin-bottom: 12px; }
 
 @media (min-width: 760px) {
   .panel-open .page { margin-right: var(--panel-width); }
+  .panel-bar, .panel-body { padding-left: 24px; }
+  .panel-body { padding-right: 24px; }
+  .panel-title { padding-inline: 24px; }
 }
 @media (max-width: 759.98px) {
+  .page > section, .page > footer { margin-top: 48px; }
   .panel { left: 0; width: auto; border-left: 0; }
   html.panel-open, .panel-open body { overflow: hidden; }
   .champions.full .face { display: none; }  /* five columns need the room */
+  .people { grid-template-columns: 1fr 1fr; }
+  .people > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .people > li:last-child:nth-child(odd) .art { aspect-ratio: 16 / 9; }
 }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 8px 0 8px 12px; text-align: right; vertical-align: top; border-top: 1px solid var(--line); }
+th, td { padding: 9px 0 9px 12px; text-align: right; vertical-align: top; border-top: 1px solid var(--line); }
 thead th { border-top: 0; padding-top: 0; color: var(--muted); font-size: var(--small-size); font-weight: 400; vertical-align: bottom; }
 th:first-child, td:first-child { padding-left: 0; text-align: left; }
 tbody th { font-weight: 400; }
+.score td { font: 1.75rem/1 var(--big); }
+.score tbody th { vertical-align: middle; }
 .mark { display: inline-block; width: 14px; height: 16px; margin-left: 6px; vertical-align: -2px; }
-.word { display: block; white-space: nowrap; font-size: var(--small-size); }
+.word { display: block; white-space: nowrap; font-size: var(--small-size); font-weight: 400; }
 
-.chart { display: block; width: 100%; height: auto; }
+.chart { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: pan-y; }
 .chart text { font: 11px var(--font); fill: var(--muted); }
 .chart .number { font-weight: 600; }
-.jump { display: flex; gap: 10px; align-items: baseline; width: 100%; min-height: 44px; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
+.readout { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.readout .big { font-size: 2.5rem; line-height: 1; }
+.jump { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
 .jump span:nth-child(2) { flex: 1; }
-.jump:hover span:nth-child(2) { text-decoration: underline; }
+.badge { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; font-size: 13px; line-height: 1; }
+.badge.good { background: var(--good); color: var(--bg); border-color: var(--good); }
 
 .moment { scroll-margin-top: 12px; }
-.moment + .moment { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
-.moment-parts { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; }
+.moment + .moment { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
+.moment-parts { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: flex-start; }
 .moment-parts > div { flex: 1 1 200px; }
-.moment-parts > figure { flex: 0 0 180px; }
-.map { position: relative; width: 180px; aspect-ratio: 1; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
-.map > .ground { width: 100%; height: 100%; object-fit: cover; }
+.moment-parts > figure { flex: 0 1 220px; }
+.moment h4 .big { display: block; font-size: 4rem; line-height: .88; }
+.moment h4 .name { display: block; margin-top: 8px; font-size: 1.5rem; line-height: 1; }
+.map { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; overflow: hidden; background: #111; }
+.map > .ground { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(.5); }
 .map .pin { position: absolute; transform: translate(-50%, -50%); }
-.map .pin .face { width: 22px; height: 22px; border: 2px solid var(--pin); font-size: 8px; }
-.map .us { --pin: #2f6fed; }
-.map .them { --pin: #d93a2f; }
+.map .pin .face { width: 24px; height: 24px; font-size: 8px; }
+.map .us { --pin: var(--good); }
+.map .them { --pin: var(--bad); }
+.map .pin .face { border: 3px solid var(--pin); outline: 1px solid #fff; }
 .map .us .face { border-radius: 50%; }
-.map .them .face { border-radius: 0; }
 .map svg { display: block; width: 18px; height: 18px; }
+figcaption { margin-top: 6px; }
 
-.picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.picker button { min-width: 0; min-height: 64px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 1px solid var(--line); border-radius: var(--radius); }
-.picker button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--dim); }
+.picker button { min-width: 0; min-height: 68px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; }
 .picker span:last-child { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.points li { padding: 10px 0; border-top: 1px solid var(--line); }
+.points li { padding: 14px 0; border-top: 1px solid var(--line); }
 .points li:first-child { border-top: 0; padding-top: 0; }
-.bullets { list-style: disc; padding-left: 20px; }
+.bullets { list-style: square; padding-left: 20px; }
 .bullets li + li { margin-top: 6px; }
 
-.stat { padding: 10px 0; border-top: 1px solid var(--line); }
-.stat b { font-size: 1.125rem; }
-.track { position: relative; height: 22px; margin: 2px 8px; }
+.stat { padding: 12px 0; border-top: 1px solid var(--line); }
+.stat b, td strong { font: 1.625rem/1 var(--big); }
+.track { position: relative; height: 24px; margin: 2px 8px; }
 .track i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
 .track .rule { left: 0; right: 0; height: 2px; background: var(--line); transform: translateY(-50%); }
-.pro-mark { width: 2px; height: 20px; background: var(--text); }
+.pro-mark { width: 2px; height: 22px; background: var(--muted); }
 .usual-mark { width: 12px; height: 12px; border: 2px solid var(--muted); }
-.you-mark { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.you-mark { width: 14px; height: 14px; background: currentColor; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; }
 .key span { display: inline-flex; align-items: center; gap: 6px; }
 .key i { display: inline-block; }
 
 .champ { display: flex; gap: 8px; align-items: flex-start; }
-.champ .face { width: 28px; height: 28px; }
+.champ .face { width: 34px; height: 34px; }
 .champ > span:last-child { min-width: 0; }
 .champions th, .champions td { padding-left: 8px; }
 .champions th:first-child { padding-left: 0; }
@@ -191,10 +252,8 @@ tbody th { font-weight: 400; }
 .nowrap { white-space: nowrap; }
 .note { margin-top: 8px; }
 
-.games-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
-.games-list a:hover .name { text-decoration: underline; }
+.games-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .games-list .word { white-space: normal; }
-.games-list .name { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -205,7 +264,7 @@ tbody th { font-weight: 400; }
 <main class="page" id="page"><noscript><p>This page needs JavaScript. On a phone, open the file in a browser such as Chrome or Safari, not in a file preview.</p></noscript></main>
 
 <aside class="panel" id="panel" role="dialog" aria-labelledby="panel-name" hidden>
-  <div class="panel-top">
+  <div class="panel-top" id="panel-top">
     <div class="panel-bar">
       <p class="small muted num" id="panel-place"></p>
       <button type="button" id="go-prev"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
@@ -216,7 +275,7 @@ tbody th { font-weight: 400; }
       <h2 id="panel-name" tabindex="-1"></h2>
       <p class="small muted" id="panel-sub"></p>
     </div>
-    <div class="tabs" id="tabs" role="tablist" aria-label="Game details"></div>
+    <div class="tabs glide" id="tabs" role="tablist" aria-label="Game details"></div>
   </div>
   <div class="panel-body" id="panel-body"></div>
 </aside>
@@ -246,8 +305,24 @@ const DATA = /*DATA*/null;
 
   if (!DATA) { page.replaceChildren(h("h1", null, "Flex review"), h("p", null, "There are no games in this file yet.")); return; }
 
+  // The highlight slides from the last choice to the new one. It is only decoration: the state is on the buttons.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), spots = new Map();
+  function glide(box, key) {
+    const on = box.querySelector('[aria-pressed="true"], [aria-selected="true"]');
+    if (!on || !on.offsetWidth) return;
+    let pill = box.querySelector(".pill");
+    if (!pill) { pill = h("i", { class: "pill", "aria-hidden": "true" }); box.prepend(pill); }
+    const to = `translate(${on.offsetLeft}px, ${on.offsetTop}px) scale(${on.offsetWidth / 100}, ${on.offsetHeight / 100})`, from = spots.get(key);
+    spots.set(key, to);
+    pill.style.transform = to;
+    if (from && from !== to && !calm.matches && pill.animate) pill.animate([{ transform: from }, { transform: to }], { duration: 220, easing: "cubic-bezier(.23, 1, .32, 1)" });
+  }
+  // After a change of size the highlight jumps to its place, without sliding.
+  const resized = new ResizeObserver(all => { for (const { target } of all) { spots.delete(target.dataset.glide); glide(target, target.dataset.glide); } });
+  function gliding(box, key) { box.dataset.glide = key; resized.observe(box); glide(box, key); }
+
   const list = x => Array.isArray(x) ? x : [];
-  const games = list(DATA.games), players = list(DATA.players), faces = DATA.faces || {};
+  const games = list(DATA.games), players = list(DATA.players), faces = DATA.faces || {}, art = DATA.art || {};
   const isNum = x => typeof x === "number" && isFinite(x);
   const show = x => x == null || x === "" ? "n/a" : isNum(x) ? String(Math.round(x * 10) / 10) : String(x);
   const cap = x => show(x).charAt(0).toUpperCase() + show(x).slice(1);
@@ -315,9 +390,11 @@ const DATA = /*DATA*/null;
     if (open) history_("replaceState", h_); else history_("pushState", h_);
     render(v, keepFocus);
   }
+  let closing = false;
   function close() {
-    if (!open) return;
-    if (history.state && history.state.panel) history.back();
+    if (!open || closing) return;
+    // Going back is not instant, so a second press must not go back twice. If the viewer ignores it, close anyway.
+    if (history.state && history.state.panel) { closing = true; history.back(); setTimeout(() => { if (closing) render(null); }, 400); }
     else { history_("replaceState", ""); render(null); }
   }
   const same = (a, b) => a === b || Boolean(a && b && toHash(a) === toHash(b));
@@ -334,9 +411,9 @@ const DATA = /*DATA*/null;
   function gameCard(g) {
     const kills = list(g.score).find(r => /kill/i.test(r[0]));
     const tab = () => open && open.type === "game" ? open.tab : "overview";
-    const a = h("a", { class: "card", href: toHash({ type: "game", id: g.id, tab: "overview" }), on: opens(() => ({ type: "game", id: g.id, tab: tab(), who: null })) },
-      h("div", { class: "row" }, h("strong", { class: g.win ? "good" : "bad" }, result(g)), h("span", { class: "small muted" }, length(g))),
-      h("span", { class: "title" }, show(g.headline)),
+    const a = h("a", { class: "card game" + (g.win ? " win" : ""), href: toHash({ type: "game", id: g.id, tab: "overview" }), on: opens(() => ({ type: "game", id: g.id, tab: tab(), who: null })) },
+      h("div", { class: "row" }, h("strong", null, result(g)), h("span", { class: "small muted" }, length(g))),
+      h("span", { class: "title big" }, show(g.headline)),
       h("div", { class: "row small" }, h("span", { class: "muted" }, show(g.when)), kills ? h("span", { class: "num kills" }, `${show(kills[1])} to ${show(kills[2])} kills`) : null),
       h("div", { class: "faces foot" }, list(g.team).map(p => face(p.champ))));
     gameCards.set(g.id, a);
@@ -344,8 +421,9 @@ const DATA = /*DATA*/null;
   }
   function playerCard(p) {
     const v = { type: "player", name: p.name };
-    const a = h("a", { class: "card person", href: toHash(v), on: opens(() => v) }, face(p.champ, true),
-      h("div", null, h("div", { class: "title" }, show(p.name)), h("div", { class: "small muted" }, `${cap(p.role)}, ${plural(p.games, "game")}`)));
+    const a = h("a", { class: "card person", href: toHash(v), on: opens(() => v) },
+      h("div", { class: "art" }, isImage(art[p.champ]) ? h("img", { src: art[p.champ], alt: "" }) : face(p.champ, true)),
+      h("div", { class: "who big", style: { "--letters": Math.max(4, show(p.name).length) } }, show(p.name), h("span", { class: "small muted" }, `${cap(p.role)}, ${plural(p.games, "game")}`)));
     playerCards.set(p.name, a);
     return h("li", null, a);
   }
@@ -355,21 +433,55 @@ const DATA = /*DATA*/null;
 
   function applyFilter() {
     let n = 0;
-    for (const g of games) { const ok = passes(g); n += ok; gameCards.get(g.id).parentNode.hidden = !ok; }
+    for (const g of games) { const ok = passes(g); n += ok; gameCards.get(g.id).parentNode.hidden = !ok; const bar = bars[games.length - 1 - games.indexOf(g)]; if (bar) bar.classList.toggle("off", !ok); }
     $("shown").textContent = !games.length ? "No games yet." : n === 0 ? "No games match this filter." : n === games.length ? plural(n, "game") : `${n} of ${games.length} games`;
     if (open) place();
   }
 
   function practiceBox(p) {
     if (!p) return h("div", { class: "box" }, h("p", null, "No practice goal is set right now."));
-    return h("div", { class: "box practice stack" },
-      h("h3", null, show(p.name)),
-      p.sentence ? h("p", null, p.sentence) : null,
-      h("div", null, h("label", { for: "practice-bar", class: "small" }, `${show(p.played)} of ${show(p.of)} games played`),
-        h("progress", { id: "practice-bar", max: Math.max(1, Number(p.of) || 1), value: within(p.played, 0, Math.max(1, Number(p.of) || 1)) })),
-      h("dl", { class: "facts num" }, [["Start", p.start], ["Now", p.level], ["Target", p.target]].map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v == null ? "Not yet" : show(v))))),
-      p.verdict ? h("p", null, h("strong", null, "Verdict: "), p.verdict) : null,
-      tryLine(p.tip));
+    const of = Math.max(1, Math.min(60, Number(p.of) || 1)), played = within(p.played, 0, of), number = v => v == null ? "Not yet" : show(v);
+    const fact = (label, v, cls) => h("div", { class: cls }, h("dt", null, label), h("dd", { class: "big" }, number(v)));
+    return h("div", { class: "practice" },
+      h("div", null, h("dl", { class: "facts num" }, fact("Now", p.level == null ? p.start : p.level, "now"), fact("Start", p.start), fact("Target", p.target)),
+        h("div", { class: "steps", role: "img", "aria-label": `${show(p.played)} of ${show(p.of)} games played` }, Array.from({ length: of }, (_, i) => h("i", { class: i < played ? "on" : null }))),
+        h("p", { class: "small muted note" }, `${show(p.played)} of ${show(p.of)} games played`)),
+      h("div", { class: "stack" }, h("h3", null, show(p.name)), p.sentence ? h("p", null, p.sentence) : null, p.verdict ? h("p", null, h("strong", null, "Verdict: "), p.verdict) : null, tryLine(p.tip)));
+  }
+
+  /* The newest game, large, over the art of our player with the most kills */
+  function hero() {
+    const g = games[0];
+    if (!g) return null;
+    const words = show(g.headline).match(/^(\S+ \S+) (.+)$/), v = () => ({ type: "game", id: g.id, tab: "overview", who: null });
+    const kills = list(g.score).find(r => /kill/i.test(r[0]));
+    return [h("a", { class: "hero", href: toHash(v()), on: opens(v) },
+      h("div", { class: "hero-art" }, isImage(DATA.hero) ? h("img", { src: DATA.hero, alt: "" }) : null),
+      h("span", { class: "hero-title big" }, words ? [h("span", null, words[1] + " "), h("span", null, words[2])] : h("span", null, show(g.headline)))),
+    h("div", { class: "hero-foot" }, h("p", { class: "num" }, `Newest game, ${show(g.when)}. ${length(g)}`, kills ? `, ${show(kills[1])} to ${show(kills[2])} kills.` : "."),
+      h("a", { class: "button main", href: toHash({ ...v(), tab: "moments" }), on: opens(() => ({ ...v(), tab: "moments" })) }, "See what decided it"))];
+  }
+
+  /* Every game as a bar: wins stand up in white, losses hang down in grey. Move along it to read one, press to open it. */
+  let bars = [];
+  function strip() {
+    const old = games.slice().reverse(), n = old.length;
+    if (n < 2) return null;
+    const line = h("p", { class: "num" }), rest = "Move along the bars to read a game. Press to open it.";
+    bars = old.map((g, i) => s("rect", { x: i * 10 + 1.5, y: g.win ? 0 : 46, width: 7, height: 42, fill: g.win ? "var(--text)" : "var(--dim)" }));
+    const svg = s("svg", { class: "strip", viewBox: `0 0 ${n * 10} 88`, preserveAspectRatio: "none", role: "img", "aria-label": `Every game from oldest to newest: ${old.filter(g => g.win).length} wins and ${old.filter(g => !g.win).length} losses. Each game is also a card below.` }, bars);
+    const at = e => { const r = svg.getBoundingClientRect(); return within(Math.floor((e.clientX - r.left) / r.width * n), 0, n - 1); };
+    let now = -1;
+    const mark_ = i => {
+      if (i === now) return;
+      if (bars[now]) bars[now].removeAttribute("stroke");
+      now = i;
+      if (bars[i]) { bars[i].setAttribute("stroke", "var(--text)"); bars[i].setAttribute("stroke-width", 4); }
+      line.textContent = bars[i] ? `${show(old[i].when)}: ${show(old[i].headline)}` : rest;
+    };
+    line.textContent = rest;
+    fill(svg, { on: { pointermove: e => mark_(at(e)), pointerdown: e => mark_(at(e)), pointerleave: () => mark_(-1), click: e => { const g = old[at(e)]; go({ type: "game", id: g.id, tab: "overview", who: null }); } } }, []);
+    return h("div", null, svg, h("div", { class: "strip-key small muted" }, line, h("p", null, "Oldest to newest. Up is a win, down is a loss.")));
   }
 
   function buildPage() {
@@ -377,23 +489,24 @@ const DATA = /*DATA*/null;
     const last = list(r.last);
     const choice = (key, label) => h("button", { type: "button", "aria-pressed": String(result_ === key), on: { click(e) {
       result_ = key;
-      for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", String(b === e.currentTarget));
+      for (const b of e.currentTarget.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === e.currentTarget));
+      glide(e.currentTarget.parentNode, "choices");
       applyFilter();
     } } }, label);
-    page.replaceChildren(
-      h("header", null, h("h1", { id: "top", tabindex: "-1" }, "Flex review"),
-        h("p", { class: "num" }, `${plural(r.games, "game")}: ${plural(r.wins, "win")}, ${plural(r.losses, "loss", "losses")}.`, last.length === 2 && last[1] ? ` Won ${last[0]} of the last ${last[1]}.` : ""),
-        DATA.made ? h("p", { class: "small muted" }, `Updated ${DATA.made}`) : null),
+    page.replaceChildren(...[
+      h("header", null, h("div", { class: "top" }, h("h1", { id: "top", tabindex: "-1" }, "Flex review"), DATA.made ? h("p", { class: "small muted" }, `Updated ${DATA.made}`) : null), hero()),
+      h("section", null, h("h2", null, "Record"), h("p", { class: "record num" }, h("span", { class: "big" }, `${count(r.wins)}\u2013${count(r.losses)}`), h("span", null, `${plural(r.wins, "win")} and ${plural(r.losses, "loss", "losses")}.`, last.length === 2 && last[1] ? ` ${last[0]} wins in the last ${last[1]} games.` : "")), strip()),
       h("section", null, h("h2", null, "Practice goal"), practiceBox(DATA.practice)),
-      h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet.")),
+      h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet.")),
       h("section", null, h("h2", null, "Games"),
         h("div", { class: "filters" },
-          h("div", { class: "choices", role: "group", "aria-label": "Show games by result" }, choice("all", "All"), choice("wins", "Wins"), choice("losses", "Losses")),
+          h("div", { class: "choices glide", role: "group", "aria-label": "Show games by result" }, choice("all", "All"), choice("wins", "Wins"), choice("losses", "Losses")),
           players.length ? h("select", { "aria-label": "Show games by player", on: { change(e) { person = e.target.value; applyFilter(); } } },
             h("option", { value: "" }, "All players"), players.map(p => h("option", { value: p.name }, show(p.name)))) : null,
           h("p", { class: "small muted", id: "shown", role: "status" })),
         h("ul", { class: "cards" }, games.map(gameCard))),
-      h("footer", { class: "small muted" }, "Flex review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."));
+      h("footer", { class: "small muted" }, h("p", null, "Flex review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."))].flat());
+    gliding(page.querySelector(".choices"), "choices");
     applyFilter();
   }
 
@@ -416,25 +529,45 @@ const DATA = /*DATA*/null;
     svg.append(s("path", { d: path(c.map((v, m) => [m, v])), fill: "none", stroke: "var(--muted)", "stroke-width": 1.5, "stroke-linejoin": "round" }));
     const rows = [-99, -99];
     for (const { x, number } of inOrder(g)) {
-      const a = within(x.from, 0, end), b = Math.max(a, within(x.to, 0, end)), col = x.good ? "var(--good)" : "var(--bad)";
+      const a = within(x.from, 0, end), b = Math.max(a, within(x.to, 0, end)), good = Boolean(x.good), col = good ? "var(--good)" : "var(--bad)";
       const pts = [[a, at(a)]];
       for (let m = Math.floor(a) + 1; m < b; m++) pts.push([m, c[m]]);
       pts.push([b, at(b)]);
       const mid = (X(a) + X(b)) / 2, row = mid - rows[0] >= 20 ? 0 : 1;
       rows[row] = mid;
       const y = row ? 26 : 12;
-      svg.append(s("line", { x1: mid, x2: mid, y1: y + 3, y2: Math.min(Y(at((a + b) / 2)), B), stroke: col, "stroke-width": 1, opacity: .5 }),
-        s("path", { d: path(pts), fill: "none", stroke: col, "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" }),
-        s("text", { class: "number", x: mid, y, "text-anchor": "middle", style: { fill: col } }, number));
+      svg.append(s("line", { x1: mid, x2: mid, y1: y + 3, y2: Math.min(Y(at((a + b) / 2)), B), stroke: "var(--dim)", "stroke-width": 1 }),
+        s("path", { d: path(pts), fill: "none", stroke: col, "stroke-width": 5, "stroke-linejoin": "round" }),
+        s("rect", { x: mid - 7, y: y - 10, width: 14, height: 14, fill: good ? col : "var(--bg)", stroke: col, "stroke-width": 1.5 }),
+        s("text", { class: "number", x: mid, y: y + 1, "text-anchor": "middle", style: { fill: good ? "var(--bg)" : col } }, number));
     }
-    return svg;
+    // Move along the chart, or use the arrow keys on it, to read any minute.
+    const big = h("span", { class: "big num" }), word = h("span", { class: "small muted" }), needle = s("line", { y1: T, y2: B, stroke: "var(--text)", "stroke-width": 1.5, visibility: "hidden" }), dot = s("rect", { width: 8, height: 8, fill: "var(--text)", stroke: "var(--bg)", "stroke-width": 1.5, visibility: "hidden" });
+    svg.append(needle, dot);
+    let minute = null;
+    function read(m) {
+      minute = m;
+      const k = m == null ? end : m, seen = m == null ? "hidden" : "visible";
+      fill(needle, { x1: X(k), x2: X(k), visibility: seen }, []); fill(dot, { x: X(k) - 4, y: Y(c[k]) - 4, visibility: seen }, []);
+      const peak = g.win ? Math.min(...c) : Math.max(...c);
+      big.textContent = percent(m == null ? peak : c[k]); word.textContent = m == null ? `was our ${g.win ? "lowest" : "highest"}, at minute ${c.indexOf(peak)}. Move along the chart to read any minute.` : `at minute ${k}`;
+      fill(svg, { "aria-valuenow": k, "aria-valuetext": `Minute ${k}, ${percent(c[k])}` }, []);
+    }
+    const point = e => { const r = svg.getBoundingClientRect(); read(Math.round(within(((e.clientX - r.left) / r.width * 360 - L) / (R - L) * end, 0, end))); };
+    fill(svg, { role: "slider", tabindex: "0", "aria-valuemin": 0, "aria-valuemax": end, on: { pointermove: point, pointerdown: point, pointerleave: () => read(null), blur: () => read(null), keydown(e) {
+      const to = { ArrowLeft: (minute ?? end) - 1, ArrowRight: (minute ?? end) + 1, Home: 0, End: end }[e.key];
+      if (to == null || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault(); read(within(to, 0, end));
+    } } }, []);
+    read(null);
+    return [h("div", { class: "readout" }, big, word), svg];
   }
 
   /* Game panel */
   function overview(g) {
     const swings = inOrder(g), firsts = list(g.firsts);
     return [
-      section("Score", !list(g.score).length ? h("p", { class: "muted" }, "There is no score for this game.") : h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Count")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
+      section("Score", !list(g.score).length ? h("p", { class: "muted" }, "There is no score for this game.") : h("table", { class: "score" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Count")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
         h("tbody", null, list(g.score).map(r => h("tr", null, h("th", { scope: "row" }, show(r[0])), h("td", null, show(r[1])), h("td", null, show(r[2])))))),
         list(g.against).length ? h("div", { class: "row", style: { "margin-top": "12px" } }, h("span", { class: "small muted" }, "Against"), h("div", { class: "faces" }, g.against.map(c => face(c)))) : null),
       section("Our win chance", chart(g),
@@ -443,14 +576,14 @@ const DATA = /*DATA*/null;
           const m = $("moment-" + i);
           m.scrollIntoView({ block: "start" });
           m.querySelector("h4").focus({ preventScroll: true });
-        } } }, h("strong", { class: x.good ? "good" : "bad" }, number), h("span", null, show(x.title)), h("span", { class: "num small muted" }, `${percent(x.before)} to ${percent(x.after)}`))))
+        } } }, h("strong", { class: "badge " + (x.good ? "good" : "bad") }, number), h("span", null, show(x.title)), h("span", { class: "num small muted" }, `${percent(x.before)} to ${percent(x.after)}`))))
           : h("p", { class: "muted" }, "There were no big swings.")),
       section("Who got there first", firsts.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Objective")), h("th", { scope: "col" }, "This game"), h("th", { scope: "col" }, "Pro teams that get it win"))),
-        h("tbody", null, firsts.map(f => h("tr", null, h("th", { scope: "row" }, show(f.label)), h("td", { class: f.us == null ? null : f.us ? "good" : "bad" }, f.us == null ? "Nobody" : f.us ? "Us" : "Them"), h("td", null, percent(f.pro)))))) : h("p", { class: "muted" }, "Nothing to show for this game."))
+        h("tbody", null, firsts.map(f => h("tr", null, h("th", { scope: "row" }, show(f.label)), h("td", null, f.us == null ? "Nobody" : h("span", { class: "tag " + (f.us ? "good" : "bad") }, f.us ? "Us" : "Them")), h("td", null, percent(f.pro)))))) : h("p", { class: "muted" }, "Nothing to show for this game."))
     ];
   }
 
-  function smallMap(map) {
+  function smallMap(map, legend) {
     const people = list(map && map.people), deaths = list(map && map.deaths);
     if (!people.length && !deaths.length) return null;
     const pin = (o, ...kids) => h("div", { class: "pin " + (o.us ? "us" : "them"), style: { left: within(o.x, 4, 96) + "%", top: within(o.y, 4, 96) + "%" } }, ...kids);
@@ -463,25 +596,25 @@ const DATA = /*DATA*/null;
       h("div", { class: "map", role: "img", "aria-label": `Map. Us: ${names(true)}. Them: ${names(false)}. Deaths: ${died(true)} of ours, ${died(false)} of theirs.` },
         isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null,
         people.map(p => pin(p, face(p.champ, true))), deaths.map(d => pin(d, cross(d.us)))),
-      h("figcaption", { class: "small muted" }, "Round is us, square is them. A cross is a death."));
+      !legend ? null : h("figcaption", { class: "small muted" }, "Blue and round is us, red and square is them. A cross is a death."));
   }
 
-  function moment({ x, i, number }) {
+  function moment({ x, i, number }, place) {
     return h("article", { class: "moment", id: "moment-" + i },
       h("div", { class: "moment-parts" },
         h("div", { class: "stack" },
-          h("h4", { tabindex: "-1" }, h("span", { class: "num" }, show(x.at)), " ", h("span", { class: x.good ? "good" : "bad" }, show(x.title))),
-          h("p", { class: "num" }, `Swing ${number}: win chance `, h("strong", null, percent(x.before)), " to ", h("strong", null, percent(x.after))),
+          h("h4", { tabindex: "-1" }, h("span", { class: "num big" }, show(x.at)), " ", h("span", { class: "name big " + (x.good ? "good" : "bad") }, show(x.title))),
+          h("p", { class: "num" }, `Number ${number} on the chart. Win chance `, h("strong", null, percent(x.before)), " to ", h("strong", null, percent(x.after))),
           x.story ? h("p", null, x.story) : null,
           x.pro ? h("p", { class: "muted" }, x.pro) : null),
-        smallMap(x.map)));
+        smallMap(x.map, place === 0)));
   }
   function moments(g) {
     const all = inOrder(g);
     if (!all.length) return [h("p", null, "There were no big swings in this game.")];
     const lead = isNum(g.first) ? all.find(o => o.i === g.first) : null, rest = all.filter(o => o !== lead);
-    return [lead ? section("Watch this first", moment(lead)) : null,
-      rest.length ? section(lead ? "The other swings, in game order" : "Swings, in game order", rest.map(moment)) : null];
+    return [lead ? section("Watch this first", moment(lead, 0)) : null,
+      rest.length ? section(lead ? "The other swings, in game order" : "Swings, in game order", rest.map((o, n) => moment(o, lead ? n + 1 : n))) : null];
   }
 
   const workList = work => h("ul", { class: "points" }, work.map(w => h("li", { class: "stack" }, w.title ? h("h4", null, w.title) : null, w.text ? h("p", null, w.text) : null, tryLine(w.tip))));
@@ -489,7 +622,7 @@ const DATA = /*DATA*/null;
   function statLine(t) {
     const spot = (cls, x) => h("i", { class: cls, style: { left: within(x, 0, 100) + "%" } });
     return h("li", { class: "stat" },
-      h("div", { class: "row" }, h("span", null, show(t.label)), h("span", { class: tone(t.shade) }, shadeWord(t.shade) ? h("span", { class: "small" }, shadeWord(t.shade) + " ") : null, h("b", { class: "num" }, show(t.you)), mark(t.far))),
+      h("div", { class: "row" }, h("span", null, show(t.label)), h("span", { class: tone(t.shade) }, shadeWord(t.shade) ? h("span", { class: "small tag " + tone(t.shade) }, shadeWord(t.shade) + " ") : null, h("b", { class: "num" }, show(t.you)), mark(t.far))),
       h("div", { class: "track " + (tone(t.shade) || ""), "aria-hidden": "true" }, h("i", { class: "rule" }), spot("pro-mark", 50), isNum(t.usual_at) ? spot("usual-mark", t.usual_at) : null, isNum(t.at) ? spot("you-mark", t.at) : null),
       h("div", { class: "row small muted num" }, h("span", null, `Average pro ${show(t.pro)}`), h("span", null, t.usual == null ? "No usual yet" : `Their usual ${show(t.usual)}`)));
   }
@@ -512,8 +645,8 @@ const DATA = /*DATA*/null;
       body.querySelectorAll(".picker button")[i].focus({ preventScroll: true });
     };
     return [
-      h("div", { class: "picker", role: "group", "aria-label": "Pick a player" }, ps.map((q, i) => h("button", { type: "button", "aria-pressed": String(i === n), title: show(q.name), on: { click: () => pick(i) } }, face(q.champ, true), h("span", null, show(q.name))))),
-      h("section", { class: "stack" }, h("h3", null, show(p.name)),
+      h("div", { class: "picker glide", role: "group", "aria-label": "Pick a player" }, ps.map((q, i) => h("button", { type: "button", "aria-pressed": String(i === n), title: show(q.name), on: { click: () => pick(i) } }, face(q.champ, true), h("span", null, show(q.name))))),
+      h("section", { class: "stack" }, h("h3", { style: { "font-size": "2.5rem" } }, show(p.name)),
         h("p", null, `${cap(p.role)}, ${show(p.champ)}`),
         h("p", { class: "num" }, list(p.kda).length === 3 ? `${p.kda[0]} kills, ${p.kda[1]} deaths, ${p.kda[2]} assists. ` : "",
           p.gold15 == null ? "" : isNum(p.gold15) ? `Gold against their opponent at 15 minutes: ${p.gold15 > 0 ? "+" : ""}${Math.round(p.gold15).toLocaleString("en")}.` : `Gold against their opponent at 15 minutes: ${p.gold15}.`)),
@@ -525,7 +658,8 @@ const DATA = /*DATA*/null;
 
   const howToRead = () => section("How to read this", h("ul", { class: "bullets" }, [
     "Everyone is compared with the average pro in the same role. Nobody is expected to match one.",
-    "Blue means pro level or better and is marked Good. Red is marked Needs work. Anything unmarked is in between.",
+    "Blue with a filled square is Good: pro level or better. Red with a hollow square is Needs work. Anything in white is in between.",
+    "A white game is a win, a black one a loss. On the chart, blue is a gain and red is a drop.",
     "One chevron is a slight gap, two stacked is an urgent one, and a dash is about equal. Up means a higher number, so up is bad for deaths.",
     "Win chance comes from pro games, so read it as a guide.",
     "The Try lines are common coaching advice. This data does not prove them.",
@@ -536,7 +670,7 @@ const DATA = /*DATA*/null;
     const habits = list(g.habits);
     return [
       section("Team habits", habits.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Habit")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"), h("th", { scope: "col" }, "Typical pro winners"))),
-        h("tbody", null, habits.map(x => h("tr", null, h("th", { scope: "row" }, show(x.label)), h("td", { class: tone(x.shade) }, h("strong", null, show(x.us)), shadeWord(x.shade) ? h("span", { class: "word" }, shadeWord(x.shade)) : null), h("td", null, show(x.them)), h("td", null, show(x.typical)))))) : h("p", { class: "muted" }, "No team habits for this game.")),
+        h("tbody", null, habits.map(x => h("tr", null, h("th", { scope: "row" }, show(x.label)), h("td", { class: tone(x.shade) }, h("strong", null, show(x.us)), shadeWord(x.shade) ? h("span", { class: "word " + tone(x.shade) }, shadeWord(x.shade)) : null), h("td", null, show(x.them)), h("td", null, show(x.typical)))))) : h("p", { class: "muted" }, "No team habits for this game.")),
       g.swap ? section("Lane swap", h("p", null, g.swap)) : null,
       howToRead()
     ];
@@ -564,7 +698,7 @@ const DATA = /*DATA*/null;
         }))),
         note("Earlier games are the saved games that player had on that champion with the team before this one."),
         note(saved ? "Mastery is in points. They were saved within a day after the game, so they include it." : "Mastery points: not saved for this game.")),
-      checks.length ? section("Right and wrong", h("ul", { class: "points" }, checks.map(c => h("li", null, h("h4", null, `${show(c.label)}: `, h("span", { class: c.good ? "good" : "bad" }, c.good ? "right" : "wrong")), h("p", null, show(c.text))))),
+      checks.length ? section("Right and wrong", h("ul", { class: "points" }, checks.map(c => h("li", null, h("h4", null, `${show(c.label)}: `, h("span", { class: "tag " + (c.good ? "good" : "bad") }, c.good ? "right" : "wrong")), h("p", null, show(c.text))))),
         note("In ranked games near our rank, a wrong mark here goes with losing more often. It does not say the draft decided this game.")) : null,
       pairs ? section("Matchups", h("table", null,
         h("thead", null, h("tr", null, h("th", { scope: "col" }, "Lane"), h("th", { scope: "col" }, "Points of win chance"))),
@@ -607,12 +741,12 @@ const DATA = /*DATA*/null;
     const stats = list(p.stats), work = list(p.work), theirs = games.filter(g => plays(g, p.name));
     return [
       section("Next to the average pro", stats.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Stat")), h("th", { scope: "col" }, "This player"), h("th", { scope: "col" }, "Average pro"))),
-        h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label)), h("td", { class: tone(t.shade) }, h("strong", null, show(t.you)), mark(t.far), shadeWord(t.shade) ? h("span", { class: "word" }, shadeWord(t.shade)) : null), h("td", null, show(t.pro)))))) : h("p", { class: "muted" }, "No stats yet.")),
+        h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label)), h("td", { class: tone(t.shade) }, h("strong", null, show(t.you)), mark(t.far), shadeWord(t.shade) ? h("span", { class: "word " + tone(t.shade) }, shadeWord(t.shade)) : null), h("td", null, show(t.pro)))))) : h("p", { class: "muted" }, "No stats yet.")),
       section("What to work on", work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
       champions(p),
       section("Recent games", theirs.length ? h("ul", { class: "games-list" }, theirs.slice(0, 10).map(g => {
         const v = { type: "game", id: g.id, tab: "players", who: Math.max(0, list(g.players).findIndex(q => q.name === p.name)) };
-        return h("li", null, h("a", { href: toHash(v), on: opens(() => { wanted = p.name; return v; }) }, face(plays(g, p.name).champ), h("span", null, h("strong", { class: g.win ? "good" : "bad" }, result(g)), " ", h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, `${show(g.when)}, ${length(g)}`))));
+        return h("li", null, h("a", { href: toHash(v), on: opens(() => { wanted = p.name; return v; }) }, face(plays(g, p.name).champ), h("span", null, h("strong", { class: "tag " + (g.win ? "good" : "bad") }, result(g)), " ", h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, `${show(g.when)}, ${length(g)}`))));
       })) : h("p", { class: "muted" }, "No games yet."),
         theirs.length > 10 ? h("p", { class: "small muted", style: { "margin-top": "8px" } }, `To see all ${theirs.length}, pick their name above the list of games.`) : null),
       howToRead()
@@ -667,7 +801,7 @@ const DATA = /*DATA*/null;
   function render(v, keepFocus) {
     const before = open, card = cardOf(v), hadFocus = panel.contains(document.activeElement);
     const top = card && card.getBoundingClientRect().top;
-    open = v;
+    open = v; closing = false;
     const old = cardOf(before);
     if (old) old.removeAttribute("aria-current");
     root.classList.toggle("panel-open", Boolean(v));
@@ -686,8 +820,8 @@ const DATA = /*DATA*/null;
     const game = v.type === "game";
     if (game) {
       const g = games.find(x => x.id === v.id);
-      $("panel-name").replaceChildren(h("span", { class: g.win ? "good" : "bad" }, result(g)), ": " + show(g.headline));
-      $("panel-sub").textContent = `${show(g.when)}, ${length(g)}`;
+      $("panel-name").textContent = show(g.headline);
+      $("panel-sub").textContent = `${result(g)}, ${show(g.when)}, ${length(g)}`;
       document.title = `${show(g.headline)}, flex review`;
       for (const [key] of TABS) { const t = $("tab-" + key); t.setAttribute("aria-selected", String(key === v.tab)); t.tabIndex = key === v.tab ? 0 : -1; }
       body.replaceChildren(...{ overview, moments, players: gamePlayers, team, draft }[v.tab](g).filter(Boolean));
@@ -701,6 +835,10 @@ const DATA = /*DATA*/null;
       body.removeAttribute("role"); body.removeAttribute("aria-labelledby"); body.tabIndex = 0;
     }
     tabsBox.hidden = !game;
+    $("panel-top").classList.toggle("win", game && Boolean(games.find(x => x.id === v.id).win));
+    if (game) glide(tabsBox, "tabs");
+    const picker = body.querySelector(".picker");
+    if (picker) gliding(picker, "picker");
     if (game) { const t = $("tab-" + v.tab); tabsBox.scrollLeft = t.offsetLeft + t.offsetWidth / 2 - tabsBox.clientWidth / 2; }  // only moves when the tabs are wider than the screen
     place();
     const samePlace = before && toHash({ ...before, who: null }) === toHash({ ...v, who: null });
@@ -728,6 +866,7 @@ const DATA = /*DATA*/null;
 
   try { history.scrollRestoration = "manual"; } catch { /* not allowed in some file viewers */ }
   buildTabs();
+  gliding(tabsBox, "tabs");
   buildPage();
   const start = fromHash(location.hash);
   if (start) {

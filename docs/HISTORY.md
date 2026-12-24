@@ -126,7 +126,7 @@
 ## 2026-12-24 · Entry 12: a page for the whole team
 
 - **`team_page` puts every game in one HTML file** the other players can open on a phone or PC (`docs/PLAN_team_page.md`). Details open in a side panel, so
-  nobody loses their place. The file holds names, so it stays in `reports/private/`. The look is plain until the owner gives direction.
+  nobody loses their place. The file holds names, so it stays in `reports/private/`. The look follows the posters: black and white, with champions in colour.
 - **Reviews now use only games played before the one reviewed.** Remaking an old PDF used to count later games in a player's usual numbers.
 
 ## 2026-12-24 · Entry 13: picking second in lane, no clear effect

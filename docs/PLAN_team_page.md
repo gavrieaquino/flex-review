@@ -1,7 +1,7 @@
 # Plan: a page for the whole team
 
-Written 2026-12-24. Asked for by the owner: a version the other players can use, later perhaps a shared website. The design stays very basic until the owner
-gives direction.
+Written 2026-12-24. Asked for by the owner: a version the other players can use, later perhaps a shared website. The design was plain at first and got its look on
+2026-12-24.
 
 **What it is.** One HTML file with every game in it. It opens in any browser on a phone or PC, with nothing to install. The owner's laptop makes it after each
 session. The same file can later sit on a private website without changes. It stays for this team only; it is not a general app.
@@ -11,6 +11,14 @@ session. The same file can later sit on a private website without changes. It st
 - Details open in a panel at the side. The page behind is not dimmed or blocked, and the open card is outlined.
 - The panel's top bar stays put, with previous, next and close. The rest scrolls on its own, and tabs split it by category.
 - On a phone the panel fills the screen.
+
+**The look** (owner's direction: the Worlds theme in black and white, champions in colour, blue and red where they matter)
+- Reference: the game posters, after the Worlds 2025 broadcast. Kept: black, tall condensed capitals over champion art, a strict grid.
+- The one thing to remember: a win is white and a loss is black, in the game wall and at the top of each panel.
+- Colour only means something: blue is a gain, good or us, red is a drop, needs work or them. A word or a shape always says it too.
+- What moves: the highlight slides between tabs, filters and players, and you can drag along the season strip and the win chance chart.
+  Nothing moves for people who turn animations off.
+- Fonts come with the device (Impact on Windows, heavy condensed ones on phones), so nothing is downloaded. Colours and sizes are at the top of `team_page.html`.
 
 **Private.** It holds the players' names, so it lives in `reports/private/` and never goes on GitHub. Subs are shown as "Sub" and opponents by champion only.
 
@@ -38,6 +46,8 @@ Added 2026-12-24. For review after a game, never during champion select.
   practice: null | {name, sentence, start, target, level, played, of, verdict, tip},
   map: "data:image...",                       // the map picture
   faces: {ChampionName: "data:image..."},     // each portrait once
+  art: {ChampionName: "data:image..."},       // tall art for each player's most played champion
+  hero: null | "data:image...",               // wide art: our player with the most kills in the newest game
   players: [{name, role, games, champ, stats: [{label, you, pro, shade, far}], work: [{text, tip}],
              champions: [{champ, role, games, wins, losses, mastery | null,               // most games first
                           overall: null | {points, low, high, games}, cost | null}]}],    // null unless the test passed
