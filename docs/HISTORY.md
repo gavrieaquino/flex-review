@@ -144,3 +144,24 @@
 - **Three rules changed with the owner's approval, before any result:** the check without new players, taking a win's extra mastery off, and the mark for rare plays.
 - **Item rules approved and locked:** eight rules in `docs/PLAN_items.md`.
 - **Known beforehand:** the X into Y test is weak. A fail there means too few games.
+
+## 2026-12-24 · Entry 15: draft, matchup and item results, and the coach's settings
+
+Learned on the oldest games, checked once on the newest 4,000. Points are points of win chance, with the range widened for the number of questions.
+
+- **Champion strength: pass.** Error 0.6831 against 0.6890 without it (difference -0.0059, -0.0093 to -0.0026). A real but small edge.
+- **Draft checks: three pass, two fail.** Older games, then newest:
+
+| Check | Older | Newest | Result |
+|---|---|---|---|
+| Champion outside its usual role | -4.8 (-6.9 to -2.8) | -3.9 | Pass |
+| Nearly all one damage type | -3.9 (-6.4 to -1.3) | -4.6 | Pass |
+| No front line | -2.2 (-4.2 to -0.3) | -2.8 | Pass |
+| Little crowd control | -1.9 (-3.8 to -0.1) | -0.4 | Fail, it shrank too much |
+| Bad lane matchup | not used | +3.7 (-10.0 to 16.9), 98 teams | Fail, too few games |
+
+- **X into Y: fail.** Adding matchups didn't lower the error (difference +0.0003, -0.0009 to 0.0014). The test was known to be weak, so this means too few games to tell.
+  The cost of a blind pick depends on it, so it isn't shown either.
+- **Items: one of eight passes.** A support who buys a control ward gains 0.3 points more over five minutes (0.1 to 0.5; newest games 0.2). That is tiny.
+  Armour, magic resistance, resistance boots, anti-heal, armour penetration, defence when ahead and boots first showed nothing clear.
+- **Coach settings, fixed before its final check:** five networks 96 wide with dropout 0.4, averaged. Tuning error 0.4819, against 0.4886 for the simple model.

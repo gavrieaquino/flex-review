@@ -1,0 +1,29 @@
+{
+ "games": [
+  16600,
+  4000
+ ],
+ "strength": {
+  "old": 0.6889589177989547,
+  "new": 0.6830529558028221,
+  "difference": -0.005905961996132492,
+  "low": -0.009255759928519368,
+  "high": -0.002556164063745617,
+  "pass": true,
+  "penalty": 100,
+  "games": 4000
+ },
+ "matchups": {
+  "old": 0.6830524251458835,
+  "new": 0.6833024591405644,
+  "difference": 0.00025003399468098253,
+  "low": -0.00087525161985041,
+  "high": 0.001375319609212375,
+  "pass": false,
+  "pull": 400,
+  "true effects vary by, in points": 1.65
+ },
+ "pairs seen": 11958,
+ "pairs with enough games": 210,
+ "champions with enough games in a role": 245
+}

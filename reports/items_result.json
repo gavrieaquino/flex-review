@@ -1,0 +1,262 @@
+{
+ "games": [
+  16000,
+  4000
+ ],
+ "model off by": 0.47949810969291534,
+ "cut-offs": {
+  "physical": 0.6315007249318245,
+  "magic": 0.4495475530921603,
+  "healing": 1493.7594670744709
+ },
+ "rules": {
+  "armour": {
+   "older": {
+    "first": 12667,
+    "second": 15922,
+    "unmatched": 0.013253718979739704,
+    "points": -0.19982101792412615,
+    "error": 0.3161433317786705,
+    "low": -1.0642734764103245,
+    "high": 0.6646314405620724
+   },
+   "newest": {
+    "first": 3043,
+    "second": 3807,
+    "unmatched": 0.06548431105047747,
+    "points": 0.6241337809726345,
+    "error": 0.6629441847512388,
+    "low": -1.188600105024836,
+    "high": 2.436867666970105
+   },
+   "pass": false,
+   "better": "second",
+   "same choice elsewhere": {
+    "first": 31393,
+    "second": 54416,
+    "unmatched": 0.006092546475936711,
+    "points": 0.11838188402881095,
+    "error": 0.18718128805529222,
+    "low": -0.39344078745265526,
+    "high": 0.6302045555102771
+   }
+  },
+  "magic resistance": {
+   "older": {
+    "first": 5550,
+    "second": 22606,
+    "unmatched": 0.026888781364484693,
+    "points": 0.6659449153870081,
+    "error": 0.353940674021409,
+    "low": -0.30185941594164645,
+    "high": 1.6337492467156625
+   },
+   "newest": {
+    "first": 1429,
+    "second": 5077,
+    "unmatched": 0.12377104377104375,
+    "points": 0.4830025649170112,
+    "error": 0.7167391994424898,
+    "low": -1.4768267301233093,
+    "high": 2.442831859957332
+   },
+   "pass": false,
+   "better": "first",
+   "same choice elsewhere": {
+    "first": 8539,
+    "second": 74997,
+    "unmatched": 0.0328571097784055,
+    "points": -0.013656934352167388,
+    "error": 0.28784240639235203,
+    "low": -0.8007242258320123,
+    "high": 0.7734103571276775
+   }
+  },
+  "boots": {
+   "older": {
+    "first": 18753,
+    "second": 57038,
+    "unmatched": 0.009073674576714374,
+    "points": 0.48242796124129683,
+    "error": 0.1922617669947904,
+    "low": -0.04328661327297234,
+    "high": 1.008142535755566
+   },
+   "newest": {
+    "first": 4662,
+    "second": 13865,
+    "unmatched": 0.049702503077554416,
+    "points": 0.4793084579788767,
+    "error": 0.381733643419225,
+    "low": -0.5644921013562376,
+    "high": 1.523109017313991
+   },
+   "pass": false,
+   "better": "first",
+   "same choice elsewhere": {
+    "first": 0,
+    "second": 0,
+    "unmatched": 1.0,
+    "points": 0.0,
+    "error": Infinity,
+    "low": -Infinity,
+    "high": Infinity
+   }
+  },
+  "anti-heal": {
+   "older": {
+    "first": 4525,
+    "second": 108887,
+    "unmatched": 0.058751276028915056,
+    "points": 0.20431687059018797,
+    "error": 0.3005541244640894,
+    "low": -0.6175089460082253,
+    "high": 1.0261426871886012
+   },
+   "newest": {
+    "first": 1290,
+    "second": 24314,
+    "unmatched": 0.2049928584735764,
+    "points": 1.2944296081141644,
+    "error": 0.5554646018673866,
+    "low": -0.2244154612560949,
+    "high": 2.813274677484424
+   },
+   "pass": false,
+   "better": "first",
+   "same choice elsewhere": {
+    "first": 9061,
+    "second": 406313,
+    "unmatched": 0.039746443903487805,
+    "points": -0.4240403538934572,
+    "error": 0.22019828124509838,
+    "low": -1.026143660978308,
+    "high": 0.17806295319139342
+   }
+  },
+  "armour penetration": {
+   "older": {
+    "first": 8955,
+    "second": 31694,
+    "unmatched": 0.01809266148123101,
+    "points": -0.5917982522447511,
+    "error": 0.31961513484098864,
+    "low": -1.4657439006575426,
+    "high": 0.2821473961680403
+   },
+   "newest": {
+    "first": 2274,
+    "second": 7654,
+    "unmatched": 0.06507204068179673,
+    "points": -0.3639019077615846,
+    "error": 0.6467753695726248,
+    "low": -2.1324242902194293,
+    "high": 1.4046204746962598
+   },
+   "pass": false,
+   "better": "second",
+   "same choice elsewhere": {
+    "first": 13311,
+    "second": 66334,
+    "unmatched": 0.02947699356599731,
+    "points": -0.2242174501704402,
+    "error": 0.20694039047508547,
+    "low": -0.7900687945585012,
+    "high": 0.34163389421762086
+   }
+  },
+  "ahead": {
+   "older": {
+    "first": 10600,
+    "second": 59690,
+    "unmatched": 0.033415841584158446,
+    "points": 0.5590673587767627,
+    "error": 0.2904222170221734,
+    "low": -0.23505408636443226,
+    "high": 1.3531888039179578
+   },
+   "newest": {
+    "first": 2559,
+    "second": 14054,
+    "unmatched": 0.08417861080485112,
+    "points": 1.421854339076679,
+    "error": 0.5649609243036625,
+    "low": -0.12295717795018812,
+    "high": 2.966665856103546
+   },
+   "pass": false,
+   "better": "first",
+   "same choice elsewhere": {
+    "first": 0,
+    "second": 0,
+    "unmatched": 1.0,
+    "points": 0.0,
+    "error": Infinity,
+    "low": -Infinity,
+    "high": Infinity
+   }
+  },
+  "boots first": {
+   "older": {
+    "first": 22756,
+    "second": 54209,
+    "unmatched": 0.0005843396961433545,
+    "points": -0.20589793981089946,
+    "error": 0.14781462573055296,
+    "low": -0.6100776386016071,
+    "high": 0.19828175897980818
+   },
+   "newest": {
+    "first": 5608,
+    "second": 13639,
+    "unmatched": 0.004139287007812853,
+    "points": 0.2306653017003153,
+    "error": 0.28716304360270334,
+    "low": -0.5545443613727821,
+    "high": 1.0158749647734127
+   },
+   "pass": false,
+   "better": "second",
+   "same choice elsewhere": {
+    "first": 0,
+    "second": 0,
+    "unmatched": 1.0,
+    "points": 0.0,
+    "error": Infinity,
+    "low": -Infinity,
+    "high": Infinity
+   }
+  },
+  "control ward": {
+   "older": {
+    "first": 78770,
+    "second": 185815,
+    "unmatched": 1.5117786453688886e-05,
+    "points": 0.30100593753146054,
+    "error": 0.08879219776564143,
+    "low": 0.058215323473409825,
+    "high": 0.5437965515895112
+   },
+   "newest": {
+    "first": 19069,
+    "second": 47312,
+    "unmatched": 4.519161243676795e-05,
+    "points": 0.24375062543681728,
+    "error": 0.17906005561208033,
+    "low": -0.24586560154374978,
+    "high": 0.7333668524173843
+   },
+   "pass": true,
+   "better": "first",
+   "same choice elsewhere": {
+    "first": 0,
+    "second": 0,
+    "unmatched": 1.0,
+    "points": 0.0,
+    "error": Infinity,
+    "low": -Infinity,
+    "high": Infinity
+   }
+  }
+ }
+}
