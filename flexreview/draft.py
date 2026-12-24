@@ -19,13 +19,15 @@ import numpy as np
 
 from flexreview.paths import ROOT
 
-LEARN, CHECK, SEED = 16000, 4000, 20261224
+LEARN, CHECK, DRAFTS, SEED = 16000, 4000, 4000, 20261224
 WIDE = 2.773  # standard errors for a 95% range shared by nine questions (the six checks and the three in matchups.py and pick_order.py)
 OFF_ROLE, KNOWN = 0.05, 50  # a role that holds under 5% of a champion's games, for champions with 50 or more
 MIX, SOFT = 0.90, 0.15  # the most one-sided tenth of teams by damage, the lowest 15% by crowd control
 PAIR, PULL, WORSE = 50, 200, -0.03  # matchup: games needed, games' worth of doubt, points of win rate below expected
 NEW, GAME = 10000, 700  # points under which a champion is barely known, points one game typically adds
 CONTROL = re.compile(r"\b(stun|root(?:s|ed|ing)?\b|snar|knock(?!\w* down)|into the air|airborne|charm|fear(?:s|ed|ing)?\b|flee|terrif|taunt|suppress|asleep|sleep|polymorph|immobiliz|drag|pull)", re.IGNORECASE)
+# Passives whose plain text only mentions control (immunity, a name, a knock-up by someone else), and one pull Riot does not tag. Read by hand from the texts.
+NOT_CONTROL, ALSO_CONTROL = {"smolder", "drmundo", "graves", "kaisa", "lucian", "neeko", "zyra"}, {"mordekaiser"}
 CHECKS = ("comfort", "role", "damage mix", "front line", "crowd control", "lane matchup")
 
 
@@ -44,7 +46,7 @@ def champions() -> dict[str, dict]:
     if not f.exists():
         f.write_bytes(a._get(f"{a.BASE}/cdn/{a.version}/data/en_US/championFull.json"))
     data = json.loads(f.read_text(encoding="utf-8"))["data"]
-    return {a._key(c["id"]): {"tank": "Tank" in c["tags"], "control": sum(stops(s) for s in [*c["spells"], c["passive"]])} for c in data.values()}
+    return {a._key(c["id"]): {"tank": "Tank" in c["tags"], "control": sum(map(stops, c["spells"])) + (stops(c["passive"]) and key_of(c["id"]) not in NOT_CONTROL) + (key_of(c["id"]) in ALSO_CONTROL)} for c in data.values()}
 
 
 def key_of(name: str) -> str:
@@ -73,7 +75,8 @@ def learn_facts(games: list[dict], info: dict[str, dict]) -> dict:
     f: dict = {"info": info, "seat": {c: {str(k): v for k, v in s.items()} for c, s in seat.items()}, "dealt": {c: (v / len_of(seat[c])).tolist() for c, v in dealt.items()}}
     teams = [t for g in games for t in (g["champs"][:5], g["champs"][5:])]
     f["mix"] = float(np.quantile([one_sided(t, f) for t in teams], MIX))
-    f["soft"] = float(np.quantile([control(t, f) for t in teams], SOFT))
+    counts = np.array([control(t, f) for t in teams])
+    f["soft"] = int(min(np.unique(counts), key=lambda n: abs((counts <= n).mean() - SOFT)))  # whole numbers, so take the one closest to 15% of teams
     return f
 
 
@@ -230,8 +233,8 @@ def five_blocks(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return p
 
 
-def run_experience(drafts: list[dict]) -> dict:
-    """Does champion experience beat side and account level? Repeated without anyone new, where taking one game's points off matters most."""
+def run_experience(drafts: list[dict], power: dict[str, float] | None = None) -> dict:
+    """Does champion experience beat side and account level, and does champion strength (`power`, if it passed) add to that? Repeated without anyone new, where taking one game's points off matters most."""
     drafts = sorted(drafts, key=lambda d: d["date"])
 
     def test(ds: list[dict]) -> tuple[dict, np.ndarray, np.ndarray]:
@@ -249,14 +252,20 @@ def run_experience(drafts: list[dict]) -> dict:
     def gap(won: np.ndarray) -> float:
         return float(100 * np.mean([abs(p[g].mean() - won[g].mean()) for g in groups]))
 
+    stronger = None
+    if power:
+        s = np.array([[sum(power.get(key_of(c), 0) * (1 if i < 5 else -1) for i, c in enumerate(d["champs"]))] for d in drafts])
+        stronger = better(error(five_blocks(np.hstack([rows(drafts), s]), y), y), error(p, y))
     miss, (typical, most) = gap(y), np.quantile([gap(luck.random(len(p)) < p) for _ in range(1000)], [0.5, 0.95]).tolist()
-    return {"experience": all_, "without new players": known, "comfort": {**comfort, "pass": comfort["high"] < 0}, "gap": miss, "gap a perfect model would show": [typical, most],
+    return {"experience": all_, "strength added": stronger, "without new players": known, "comfort": {**comfort, "pass": comfort["high"] < 0}, "gap": miss, "gap a perfect model would show": [typical, most],
             "honest": miss <= most, "pass": all_["pass"] and known["pass"] and miss <= most, "weights": fit(rows(drafts), y, 1.0)[0].tolist()}
 
 
 def main() -> None:
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     out: Path = ROOT / "reports" / f"draft_{what}.json"
+    if out.exists():
+        raise SystemExit(f"This test has already been run: {out}. It runs once, so the answer can't be picked from several tries.")
     if what == "checks":
         games = ranked()
         if len(games) < LEARN + CHECK:
@@ -268,7 +277,10 @@ def main() -> None:
         print(json.dumps(r["result"], indent=1))
     elif what == "experience":
         drafts = [json.loads(t) for f in sorted((ROOT / "data" / "draft").glob("part_*.jsonl.gz")) for t in gzip.decompress(f.read_bytes()).decode().split("\n")]
-        r = run_experience(drafts)
+        if len(drafts) < DRAFTS:
+            raise SystemExit(f"{len(drafts):,} drafts are saved; the plan needs {DRAFTS:,}.")
+        facts = ROOT / "data" / "draft" / "facts.json"
+        r = run_experience(drafts, json.loads(facts.read_text(encoding="utf-8"))["power"] if facts.exists() else None)
         out.write_text(json.dumps(r, indent=1), encoding="utf-8")
         print(json.dumps(r, indent=1))
     else:

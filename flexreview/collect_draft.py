@@ -30,7 +30,9 @@ def draft_of(match: dict, tier: str, key: str) -> dict | None:
     if d is None:
         return None
     parts, order = info["participants"], d["order"]
-    d["players"] = by_order(parts, order, lambda p: [champion_points(PLATFORM, key, p["puuid"], p["championId"]), p["summonerLevel"]])
+    d["players"] = by_order(parts, order, lambda p: [champion_points(PLATFORM, key, p["puuid"], p["championId"], TRIES), p["summonerLevel"]])
+    if any(points is None for points, _ in d["players"]):
+        return None
     d["asked"] = time.time()
     return {k: d[k] for k in ("patch", "tier", "date", "minutes", "win", "champs", "players", "asked")}
 
@@ -58,8 +60,8 @@ def collect(want: int, key: str, store: Store) -> None:
             if game:
                 empty = 0
                 store.new.append(game)
-                if tier != "NEAR":  # the others in this game are active today, so ask about them next (one step only)
-                    store.players += [["NEAR", p["puuid"]] for p in match["info"]["participants"] if p["puuid"] != who]
+                if not tier.endswith("~"):  # the others in this game are active today, so ask about them next (one step only, marked ~)
+                    store.players += [[tier + "~", p["puuid"]] for p in match["info"]["participants"] if p["puuid"] != who]
                 if len(store.new) >= PART:
                     store.flush()
                     rate = (store.total - had) / (time.time() - began) * 3600

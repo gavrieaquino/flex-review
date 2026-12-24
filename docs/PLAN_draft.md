@@ -60,7 +60,7 @@ These six checks are the whole list. Each is tested on the ranked games for whet
 
 - **Cut-offs** (in `flexreview/draft.py`): comfort, a player under 10,000 mastery points. Role, a seat that holds under 5% of that champion's games.
   Damage mix, the most one-sided tenth of teams (about 72% physical or magic). Front line, nobody Riot tags as a tank. Crowd control, the lowest
-  15% of teams by abilities that stop someone, counted from Riot's ability texts. Lane matchup, 3 points or more below what both champions' strength says, for
+  15% of teams (21% with the closest whole number) by abilities that stop someone, counted from Riot's ability texts, with eight misread ones corrected by hand. Lane matchup, 3 points or more below what both champions' strength says, for
   pairs with 50 or more games.
 - **Passing:** clearly goes with losing in the oldest 16,000 games, and the newest 4,000 agree at half the size or more. The lane matchup is built from the
   older results, so it must pass on the newest games alone. Comfort is tested on the games with mastery.
@@ -76,6 +76,9 @@ Asked for by the owner on 2026-12-24 and written down before any results. For re
 **1. X into Y** (`matchups.py`, ranked games). Win chance from champion strength, plus a lane matchup effect pulled towards zero. How hard it is pulled is chosen
 inside the oldest 16,000 games. It passes if it predicts the newest 4,000 better than champion strength alone, with the whole range below zero. Only pairs with 50 or
 more games are shown, each with its range and number of games, and the rest say "not enough games".
+
+**This test is weak, known before running it.** In simulations it passes 1.5% of the time when matchups truly differ by about 2 points, 12% at 3 points and 30% at 4.
+So a fail means "too few games to tell", not "matchups don't matter".
 
 **2. Blind pick safety** (`matchups.py`). For a champion in a role: how it does overall, and what its bad matchups cost, which is the average effect of the worst
 fifth of the opponents it meets, weighted by how often it meets them. The overall number is shown only if champion strength passes, and the cost only if X into Y passes.

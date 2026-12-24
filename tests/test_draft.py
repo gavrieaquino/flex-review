@@ -75,8 +75,41 @@ def test_old_games_are_refused_and_no_ids_are_kept(monkeypatch):
     m["info"]["gameCreation"] = 1000 * (time.time() - 3 * 86400)
     for i, p in enumerate(m["info"]["participants"]):
         p.update(championId=i, summonerLevel=50 + i)
-    monkeypatch.setattr(cd, "champion_points", lambda server, key, who, champ: 100 * champ)
+    monkeypatch.setattr(cd, "champion_points", lambda server, key, who, champ, tries: 100 * champ)
     assert cd.draft_of(m, "GOLD", "k") is None
     m["info"]["gameCreation"] = 1000 * (time.time() - 3600)
     g = cd.draft_of(m, "GOLD", "k")
     assert g["champs"][0] == "C4" and g["players"][0] == [400, 54] and "secret" not in str(g)
+
+
+def test_a_missing_mastery_drops_the_game(monkeypatch):
+    from tests.test_collect import match
+
+    m = match()
+    m["info"]["gameCreation"] = 1000 * (time.time() - 3600)
+    for i, p in enumerate(m["info"]["participants"]):
+        p.update(championId=i, summonerLevel=50)
+    monkeypatch.setattr(cd, "champion_points", lambda server, key, who, champ, tries: None if champ == 3 else 100)
+    assert cd.draft_of(m, "GOLD", "k") is None
+
+
+def test_strength_is_tested_on_top_of_experience():
+    power, ds = {"a": 0.8, "b": -0.8}, mastery(4000, 1.0)
+    rng = np.random.default_rng(9)
+    for g in ds:
+        g["champs"] = [str(rng.choice(["a", "b", "c"])) for _ in range(10)]
+        gap = d.experience([p[0] for p in g["players"][:5]])[0] - d.experience([p[0] for p in g["players"][5:]])[0]
+        s = sum(power.get(c, 0) * (1 if i < 5 else -1) for i, c in enumerate(g["champs"]))
+        g["win"] = bool(rng.random() < d.sigmoid(np.array(gap + s)))
+    assert d.run_experience(ds, power)["strength added"]["pass"] and d.run_experience(ds)["strength added"] is None
+
+
+def test_a_test_runs_once(tmp_path, monkeypatch):
+    import pytest
+
+    (tmp_path / "reports").mkdir()
+    (tmp_path / "reports" / "draft_checks.json").write_text("{}")
+    monkeypatch.setattr(d, "ROOT", tmp_path)
+    monkeypatch.setattr("sys.argv", ["draft", "checks"])
+    with pytest.raises(SystemExit, match="already been run"):
+        d.main()

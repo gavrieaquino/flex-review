@@ -281,7 +281,7 @@ def test_mastery_is_saved_as_points_without_ids(monkeypatch, tmp_path):
     m = {**riot_match(), "metadata": {"matchId": "SG2_1"}}
     for i, p in enumerate(m["info"]["participants"]):
         p.update(championId=i, summonerLevel=30, puuid=f"secret{i}")
-    monkeypatch.setattr(pull_stack, "riot", lambda server, path, key: {"championPoints": 5000} if server == "sg2" and not path.endswith("/3") else None)
+    monkeypatch.setattr(pull_stack, "riot", lambda server, path, key, **_: {"championPoints": 5000} if server == "sg2" and not path.endswith("/3") else None)
     f = tmp_path / "g.json.gz"
     save(f, game())
     pull_stack.add_draft(f, m, "k")

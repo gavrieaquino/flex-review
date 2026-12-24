@@ -96,10 +96,10 @@ def keep(match: dict, puuids: dict[str, str], need: int) -> dict | None:
     return None
 
 
-def champion_points(server: str, key: str, puuid: str, champion: int) -> int:
-    """Lifetime mastery points on a champion, as they stand now. 0 if never played."""
-    m = riot(server, f"/lol/champion-mastery/v4/champion-masteries/by-puuid/{puuid}/by-champion/{champion}", key)
-    return m["championPoints"] if m else 0
+def champion_points(server: str, key: str, puuid: str, champion: int, tries: int = 5) -> int | None:
+    """Lifetime mastery points on a champion, as they stand now. None if Riot has none: only asked right after a game on it, so that means missing, not 0."""
+    m = riot(server, f"/lol/champion-mastery/v4/champion-masteries/by-puuid/{puuid}/by-champion/{champion}", key, tries=tries)
+    return m["championPoints"] if m else None
 
 
 def save_mastery(server: str, key: str, puuids: dict[str, str]) -> None:
