@@ -165,3 +165,16 @@ Learned on the oldest games, checked once on the newest 4,000. Points are points
 - **Items: one of eight passes.** A support who buys a control ward gains 0.3 points more over five minutes (0.1 to 0.5; newest games 0.2). That is tiny.
   Armour, magic resistance, resistance boots, anti-heal, armour penetration, defence when ahead and boots first showed nothing clear.
 - **Coach settings, fixed before its final check:** five networks 96 wide with dropout 0.4, averaged. Tuning error 0.4819, against 0.4886 for the simple model.
+
+## 2026-12-24 · Entry 16: the decision coach passes with the neural network
+
+The one final check, on the newest 4,000 games.
+
+- **A, better predictions: pass.** Network error 0.4833, simple model 0.4882 (difference -0.0048, -0.0079 to -0.0018). A small gain.
+- **B, honest percentages: pass.** 0.6 points off at whole minutes, 0.7 at random moments.
+- **C, honest prices: pass for seven kinds of play.** Deaths before and after 15, first and other towers, inhibitors, dragons and Void Grubs.
+  - Herald and Baron fail: teams still behind after taking one won 5 to 6 points more often than the model says. They get no price.
+  - Elder Dragon passed for teams it left ahead. Fewer than 100 teams were still behind after one, too few to judge, so it gets no price either.
+  - Inhibitors pass only under the mark for rare plays set earlier that day (4.3 points off, mark 5.0). The first flat mark of 3 would have failed them.
+- **D, our own games: no misfit.** Over 109 games the fit is 0.94 (0.72 to 1.28), where 1 is perfect.
+- **E, a person's view: waiting** for the owner's answers on 20 pairs of plays (`coach_quiz.py`). Prices go into the reports after that, so seeing them can't sway the answers.
