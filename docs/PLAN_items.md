@@ -1,6 +1,6 @@
 # Plan: general item rules
 
-Written 2026-12-24, before any results. The rule list is waiting for the owner's approval. Code: `flexreview/items.py`.
+Written 2026-12-24, before any results. The owner approved the rule list the same day, so it no longer changes. Code: `flexreview/items.py`.
 
 **Goal.** Find out which general item choices go with a better next five minutes, for review after a game. Results are associations, not causes. They are always
 shown as options with their range, never as one answer. No live help and no builds for single champions.

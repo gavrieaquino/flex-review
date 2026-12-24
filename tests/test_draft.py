@@ -47,25 +47,37 @@ def test_off_role_needs_enough_games():
     assert d.off_role("a", 4, f) and not d.off_role("a", 0, f) and not d.off_role("b", 4, f)
 
 
-def mastery(n: int, weight: float) -> list[dict]:
-    rng, out = np.random.default_rng(3), []
+GAIN = {"win": 900, "loss": 600, "gap_high": 400, "wins": 30, "losses": 30}
+
+
+def mastery(n: int, weight: float, seed: int = 3, spread: tuple[float, float] = (3, 5.7)) -> list[dict]:
+    """Drafts with points as Riot shows them after the game: 900 more for a win, 600 for a loss."""
+    rng, out = np.random.default_rng(seed), []
     for k in range(n):
-        pts = (10 ** rng.uniform(3, 5.7, 10)).tolist()
-        gap = d.experience(pts[:5])[0] - d.experience(pts[5:])[0]
-        out.append({"date": k, "win": bool(rng.random() < d.sigmoid(np.array(weight * gap))), "players": [[p, 100] for p in pts]})
+        pts = 10 ** rng.uniform(*spread, 10)
+        gap = d.experience(pts[:5], 0)[0] - d.experience(pts[5:], 0)[0]
+        win = bool(rng.random() < d.sigmoid(np.array(weight * gap)))
+        out.append({"date": k, "win": win, "gap": gap, "players": [[float(p + (900 if (i < 5) == win else 600)), 100] for i, p in enumerate(pts)]})
     return out
 
 
 def test_experience_passes_only_when_it_matters():
-    good = d.run_experience(mastery(4000, 1.5))
-    assert good["experience"]["pass"] and good["honest"]
-    r = d.run_experience(mastery(4000, 0.0))
-    assert not r["experience"]["pass"] and not r["comfort"]["pass"]
+    good = d.run_experience(mastery(4000, 1.5), GAIN)
+    assert good["pass"] and good["with the largest win bonus"]["holds"]
+    r = d.run_experience(mastery(4000, 0.0), GAIN)
+    assert not r["pass"] and not r["comfort passes"]
+
+
+def test_points_from_the_win_itself_do_not_count():
+    new = mastery(4000, 0.0, 5, (2.5, 4.5))  # no real effect, and players new enough for one game's points to show
+    assert d.judge_experience(new, (700, 700))[0]["pass"]  # a flat amount leaves the result in
+    r = d.run_experience(new, GAIN)
+    assert not r["pass"] and not r["comfort passes"]
 
 
 def test_a_perfect_model_can_miss_by_two_points_from_luck_alone():
-    low, high = d.run_experience(mastery(4000, 0.5))["gap a perfect model would show"]
-    assert 1.5 < low < 2.5 < high  # so the plan's flat 2-point mark would fail good models
+    low, high = d.run_experience(mastery(4000, 0.5), GAIN)["gap a perfect model would show"]
+    assert 1.5 < low < 2.5 < high  # so the plan's first, flat 2-point mark would fail good models
 
 
 def test_old_games_are_refused_and_no_ids_are_kept(monkeypatch):
@@ -98,10 +110,11 @@ def test_strength_is_tested_on_top_of_experience():
     rng = np.random.default_rng(9)
     for g in ds:
         g["champs"] = [str(rng.choice(["a", "b", "c"])) for _ in range(10)]
-        gap = d.experience([p[0] for p in g["players"][:5]])[0] - d.experience([p[0] for p in g["players"][5:]])[0]
         s = sum(power.get(c, 0) * (1 if i < 5 else -1) for i, c in enumerate(g["champs"]))
-        g["win"] = bool(rng.random() < d.sigmoid(np.array(gap + s)))
-    assert d.run_experience(ds, power)["strength added"]["pass"] and d.run_experience(ds)["strength added"] is None
+        won, g["win"] = g["win"], bool(rng.random() < d.sigmoid(np.array(g["gap"] + s)))
+        for i, p in enumerate(g["players"]):  # the points follow the new result
+            p[0] += (300 if (i < 5) == g["win"] else 0) - (300 if (i < 5) == won else 0)
+    assert d.run_experience(ds, GAIN, power)["strength added"]["pass"] and d.run_experience(ds, GAIN)["strength added"] is None
 
 
 def test_a_test_runs_once(tmp_path, monkeypatch):

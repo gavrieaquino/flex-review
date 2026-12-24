@@ -53,6 +53,8 @@ whole minutes and at random moments. Prices are read at random moments, when the
 **C. Honest prices.** This matters most for a coach. For each kind of play (deaths before 15, deaths after 15, first towers, other towers,
 inhibitors, dragon, Elder Dragon, Void Grubs, Herald, Baron), the win chance just after it must match the real win rate within 3 points,
 separately for teams it leaves ahead and teams it leaves behind (each needs 100 plays). A kind that fails gets no price.
+For rare plays the mark is what a perfect model stays within 95% of the time, if that is more than 3 points. (Changed on 2026-12-24 with the owner's approval, before any
+result. With about 460 Elder Dragons, a perfect model misses 3 points a quarter of the time.)
 
 *Changed the same evening, before any ranked result was seen, and approved by the owner.* C first also asked for a match just before the play. That was a mistake: picking
 moments because a play follows uses the future. In a simulated game with known odds, a perfect model was 5 points off before and 0 after. Teams

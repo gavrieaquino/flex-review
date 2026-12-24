@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from flexreview.mastery_gain import measure, saved
 from flexreview.paths import ROOT
 
 LEARN, CHECK, DRAFTS, SEED = 16000, 4000, 4000, 20261224
@@ -24,7 +25,7 @@ WIDE = 2.773  # standard errors for a 95% range shared by nine questions (the si
 OFF_ROLE, KNOWN = 0.05, 50  # a role that holds under 5% of a champion's games, for champions with 50 or more
 MIX, SOFT = 0.90, 0.15  # the most one-sided tenth of teams by damage, the lowest 15% by crowd control
 PAIR, PULL, WORSE = 50, 200, -0.03  # matchup: games needed, games' worth of doubt, points of win rate below expected
-NEW, GAME = 10000, 700  # points under which a champion is barely known, points one game typically adds
+NEW, KNOWN_POINTS, GAME = 10000, 5000, 700  # points under which a champion is barely known, or new, and points one game typically adds
 CONTROL = re.compile(r"\b(stun|root(?:s|ed|ing)?\b|snar|knock(?!\w* down)|into the air|airborne|charm|fear(?:s|ed|ing)?\b|flee|terrif|taunt|suppress|asleep|sleep|polymorph|immobiliz|drag|pull)", re.IGNORECASE)
 # Passives whose plain text only mentions control (immunity, a name, a knock-up by someone else), and one pull Riot does not tag. Read by hand from the texts.
 NOT_CONTROL, ALSO_CONTROL = {"smolder", "drmundo", "graves", "kaisa", "lucian", "neeko", "zyra"}, {"mordekaiser"}
@@ -205,22 +206,27 @@ def run_checks(games: list[dict], info: dict[str, dict]) -> dict:
 
 # ---------- champion experience
 
-def before_game(points: float) -> float:
-    return max(0.0, points - GAME)
+def before_game(points: float, off: float = GAME) -> float:
+    return max(0.0, points - off)
 
 
-def experience(points: list[float]) -> tuple[float, float]:
+def experience(points: list[float], off: float = GAME) -> tuple[float, float]:
     """A team's average and its least experienced player, on a log scale."""
-    v = np.log10(1000 + np.array([before_game(p) for p in points]))
+    v = np.log10(1000 + np.array([before_game(p, off) for p in points]))
     return float(v.mean()), float(v.min())
 
 
-def rows(drafts: list[dict]) -> np.ndarray:
+def taken_off(d: dict, off: tuple[float, float]) -> tuple[float, float]:
+    """The points this game added for a blue and a red player. `off` is what a win and a loss give."""
+    return off if d["win"] else (off[1], off[0])
+
+
+def rows(drafts: list[dict], off: tuple[float, float] = (GAME, GAME)) -> np.ndarray:
     """Side, account level, average experience, lowest experience: blue minus red."""
     out = []
     for d in drafts:
-        pts, lvl = [p[0] for p in d["players"]], np.log([max(1, p[1]) for p in d["players"]])
-        a, b = experience(pts[:5]), experience(pts[5:])
+        pts, lvl, (blue, red) = [p[0] for p in d["players"]], np.log([max(1, p[1]) for p in d["players"]]), taken_off(d, off)
+        a, b = experience(pts[:5], blue), experience(pts[5:], red)
         out.append([1.0, lvl[:5].mean() - lvl[5:].mean(), a[0] - b[0], a[1] - b[1]])
     return np.array(out)
 
@@ -233,21 +239,31 @@ def five_blocks(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return p
 
 
-def run_experience(drafts: list[dict], power: dict[str, float] | None = None) -> dict:
-    """Does champion experience beat side and account level, and does champion strength (`power`, if it passed) add to that? Repeated without anyone new, where taking one game's points off matters most."""
+def judge_experience(drafts: list[dict], off: tuple[float, float]) -> tuple[dict, np.ndarray, np.ndarray]:
+    """Experience against side and account level, whether it holds without new players, and the comfort check, with `off` taken off for a win and a loss."""
+    x, y = rows(drafts, off), np.array([d["win"] for d in drafts], dtype=float)
+    p, b = five_blocks(x, y), fit(x, y, 1.0)[0]
+    out = {**better(error(p, y), error(five_blocks(x[:, :2], y), y)), "games": len(drafts), "right": float(((p > 0.5) == y).mean())}
+    before = np.array([[before_game(q[0], taken_off(d, off)[i // 5]) for i, q in enumerate(d["players"])] for d in drafts])
+    # Without anyone new, the same experience gap must go with at least half as much: 1 is the same effect, 0 is none.
+    known, score = before.min(axis=1) >= KNOWN_POINTS, x[:, 2:] @ b[2:]
+    kept = float(fit(np.column_stack([x[known, :2], score[known]]), y[known])[0][-1]) if known.sum() >= 200 else 0.0
+    new = (before < NEW).astype(float)
+    comfort = effect(new[:, :5].max(axis=1) - new[:, 5:].max(axis=1), y)
+    return {**out, "games without new players": int(known.sum()), "effect kept without new players": kept, "comfort": {**comfort, "pass": comfort["high"] < 0}, "holds": out["pass"] and kept >= 0.5}, p, y
+
+
+def run_experience(drafts: list[dict], gain: dict, power: dict[str, float] | None = None) -> dict:
+    """Does champion experience beat side and account level, and does champion strength (`power`, if it passed) add to that?
+
+    Points are read after the game, and a win may give more of them. So what a win and a loss gave our own players (`gain`) is taken off first. Everything must
+    also pass with the largest difference those numbers allow, which leans against finding an effect."""
     drafts = sorted(drafts, key=lambda d: d["date"])
-
-    def test(ds: list[dict]) -> tuple[dict, np.ndarray, np.ndarray]:
-        x, y = rows(ds), np.array([d["win"] for d in ds], dtype=float)
-        p = five_blocks(x, y)
-        return {**better(error(p, y), error(five_blocks(x[:, :2], y), y)), "games": len(ds), "right": float(((p > 0.5) == y).mean())}, p, y
-
-    all_, p, y = test(drafts)
-    known, *_ = test([d for d in drafts if min(before_game(q[0]) for q in d["players"]) >= 5000])
-    new = np.array([float(any(before_game(q[0]) < NEW for q in d["players"][:5])) - float(any(before_game(q[0]) < NEW for q in d["players"][5:])) for d in drafts])
-    comfort = effect(new, y)
-    groups = np.array_split(np.argsort(p), 10)
-    luck = np.random.default_rng(SEED)
+    off, middle = (gain["win"], gain["loss"]), (gain["win"] + gain["loss"]) / 2
+    wide = max(gain["gap_high"], 0.0)
+    main_, p, y = judge_experience(drafts, off)
+    strict, *_ = judge_experience(drafts, (middle + wide / 2, max(0.0, middle - wide / 2)))
+    groups, luck = np.array_split(np.argsort(p), 10), np.random.default_rng(SEED)
 
     def gap(won: np.ndarray) -> float:
         return float(100 * np.mean([abs(p[g].mean() - won[g].mean()) for g in groups]))
@@ -255,10 +271,10 @@ def run_experience(drafts: list[dict], power: dict[str, float] | None = None) ->
     stronger = None
     if power:
         s = np.array([[sum(power.get(key_of(c), 0) * (1 if i < 5 else -1) for i, c in enumerate(d["champs"]))] for d in drafts])
-        stronger = better(error(five_blocks(np.hstack([rows(drafts), s]), y), y), error(p, y))
+        stronger = better(error(five_blocks(np.hstack([rows(drafts, off), s]), y), y), error(p, y))
     miss, (typical, most) = gap(y), np.quantile([gap(luck.random(len(p)) < p) for _ in range(1000)], [0.5, 0.95]).tolist()
-    return {"experience": all_, "strength added": stronger, "without new players": known, "comfort": {**comfort, "pass": comfort["high"] < 0}, "gap": miss, "gap a perfect model would show": [typical, most],
-            "honest": miss <= most, "pass": all_["pass"] and known["pass"] and miss <= most, "weights": fit(rows(drafts), y, 1.0)[0].tolist()}
+    return {"gain": gain, "experience": main_, "with the largest win bonus": strict, "strength added": stronger, "gap": miss, "gap a perfect model would show": [typical, most], "honest": miss <= most,
+            "comfort passes": main_["comfort"]["pass"] and strict["comfort"]["pass"], "pass": main_["holds"] and strict["holds"] and miss <= most, "weights": fit(rows(drafts, off), y, 1.0)[0].tolist()}
 
 
 def main() -> None:
@@ -279,8 +295,11 @@ def main() -> None:
         drafts = [json.loads(t) for f in sorted((ROOT / "data" / "draft").glob("part_*.jsonl.gz")) for t in gzip.decompress(f.read_bytes()).decode().split("\n")]
         if len(drafts) < DRAFTS:
             raise SystemExit(f"{len(drafts):,} drafts are saved; the plan needs {DRAFTS:,}.")
+        gain = measure(saved())
+        if not gain:
+            raise SystemExit("Not enough of our own games yet to know what a win and a loss add. See python -m flexreview.mastery_gain show")
         facts = ROOT / "data" / "draft" / "facts.json"
-        r = run_experience(drafts, json.loads(facts.read_text(encoding="utf-8"))["power"] if facts.exists() else None)
+        r = run_experience(drafts, gain, json.loads(facts.read_text(encoding="utf-8"))["power"] if facts.exists() else None)
         out.write_text(json.dumps(r, indent=1), encoding="utf-8")
         print(json.dumps(r, indent=1))
     else:

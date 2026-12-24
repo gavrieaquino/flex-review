@@ -388,7 +388,11 @@ def price_check(model: dict, which: str, rows: list) -> dict:
     before, after, won = (np.where(side == 0, v, 1 - v) for v in (before, after, won))
     groups = [g for g in (after >= 0.5, after < 0.5) if g.sum() >= 100]
     gaps = [100 * float(after[g].mean() - won[g].mean()) for g in groups]
-    return {"plays": len(rows), "off": gaps, "price": 100 * float((after - before).mean()), "pass": bool(gaps) and max(map(abs, gaps)) <= 3}
+    # Rare plays miss by more through luck alone. So the mark is 3 points, or what a perfect model stays within 95% of the time if that is more.
+    luck = np.random.default_rng(20261224)
+    lucky = [max(abs(100 * float(after[g].mean() - (luck.random(g.sum()) < after[g]).mean())) for g in groups) for _ in range(1000)] if groups else [0.0]
+    mark = max(3.0, float(np.quantile(lucky, 0.95)))
+    return {"plays": len(rows), "off": gaps, "mark": mark, "price": 100 * float((after - before).mean()), "pass": bool(gaps) and max(map(abs, gaps)) <= mark}
 
 
 def gather(games: Iterator[dict]) -> dict[str, list]:

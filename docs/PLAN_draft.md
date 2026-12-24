@@ -17,8 +17,12 @@ right and wrong. After the game only: no help in champion select and no looking 
 ## Measuring how well someone knows a champion
 
 Riot gives lifetime mastery points for each player and champion, but only as they stand today. Asking weeks after a game counts later games too.
-- **Ranked sample:** only games that ended in the last 24 hours, asked right away, with one typical game's points taken off. New champions are
-  the most affected, so the test is repeated without anyone under 5,000 points. If the result depends on them, it fails.
+- **Ranked sample:** only games that ended in the last 24 hours, asked right away, with that game's points taken off.
+- **Points can give the result away.** A win may add more than a loss. So `mastery_gain.py` measures both on our own players' games (at least 15 wins and 15
+  losses), and those amounts are taken off. The test must also pass with the largest difference those games allow.
+- **New champions are the most affected.** Without anyone under 5,000 points, the same gap in experience must go with at least half as much, or the test fails.
+- *These last two rules were set on 2026-12-24 with the owner's approval, before any draft results.* The first version asked the smaller set to pass by itself, which real effects
+  rarely did. In simulations with mastery levels like ours, the new version passed 83 to 92% of the time at a true accuracy of 55%, and never in 48 tries with no effect.
 - **Our games:** save everyone's mastery each time games are pulled, and use the last save from before the game. Older games get no experience number.
 - **Never used:** a player's win rate on the champion. It is mostly luck at these counts, and it is where the answer can leak in.
 

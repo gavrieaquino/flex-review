@@ -55,9 +55,9 @@ def test_buffs_and_nexus_towers_run_out_and_the_fifth_dragon_is_elder():
     assert [k for _, k, *_ in c.plays(g)][-2:] == ["Elder Dragon", "Baron"]
 
 
-def race(strength: float) -> dict:
+def race(strength: float, n: int = 40000, seed: int = 4) -> dict:
     """Plays where the exact chance is known and the side ahead gains 80% of the time, as with Baron. Strength 1 is a perfect model."""
-    rng, n = np.random.default_rng(4), 40000
+    rng = np.random.default_rng(seed)
     lead = rng.normal(0, 1, n)
     up = rng.random(n) < np.where(lead > 0, 0.8, 0.2)
     after = lead + np.where(up, 0.5, -0.5)
@@ -74,6 +74,12 @@ def test_a_perfect_model_passes_the_price_check_and_an_overconfident_one_does_no
     good, bad = race(1), race(2.5)
     assert good["pass"] and good["price"] > 5 and max(map(abs, good["off"])) < 1.5
     assert not bad["pass"] and bad["off"][0] > 3 > -3 > bad["off"][1]  # too sure when ahead, too gloomy when behind
+
+
+def test_rare_plays_get_a_mark_that_allows_for_luck():
+    rare = [race(1, 460, s) for s in range(40)]
+    assert sum(r["pass"] for r in rare) >= 35 and all(r["mark"] > 3 for r in rare)  # a flat 3 points would fail many of these perfect models
+    assert race(1)["mark"] == 3 and not race(2.5, 460)["pass"]
 
 
 def test_swapping_twice_changes_nothing_and_the_side_flips():

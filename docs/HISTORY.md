@@ -137,3 +137,10 @@
 - Some leagues list picks by role instead of draft order. Those games were dropped before looking at outcomes. Rules in `docs/PLAN_draft.md`.
 - **The draft pass mark changed before any draft results**, with the owner's approval, and three questions about matchups were added.
 - **The team page now has a draft tab and each player's champions.** Draft numbers appear there only if their tests pass.
+
+## 2026-12-24 · Entry 14: test rules settled before the results
+
+- **A review of the test code before running it** found bugs, now fixed: a short outage could end the mastery download, missing mastery counted as 0, and eight abilities were misread.
+- **Three rules changed with the owner's approval, before any result:** the check without new players, taking a win's extra mastery off, and the mark for rare plays.
+- **Item rules approved and locked:** eight rules in `docs/PLAN_items.md`.
+- **Known beforehand:** the X into Y test is weak. A fail there means too few games.

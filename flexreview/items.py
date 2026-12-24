@@ -24,7 +24,7 @@ from flexreview.coach import FIRST_MINUTE, calibration, even, fit_simple, moment
 from flexreview.draft import key_of
 from flexreview.paths import ROOT
 
-FROZEN = False  # set to True once the owner has approved the rule list in the plan
+FROZEN = True  # the owner approved the rule list in the plan on 2026-12-24
 RAW, RESULT = ROOT / "data" / "ranked", ROOT / "reports" / "items_result.json"
 LEARN, CHECK, SEED = 16000, 4000, 20261224
 WINDOW, VISIT = 300, 30  # seconds after the buy; buys this close together are one shop visit
