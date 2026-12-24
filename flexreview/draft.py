@@ -20,7 +20,7 @@ import numpy as np
 from flexreview.paths import ROOT
 
 LEARN, CHECK, SEED = 16000, 4000, 20261224
-WIDE = 2.638  # standard errors for a 95% range shared by six checks
+WIDE = 2.773  # standard errors for a 95% range shared by nine questions (the six checks and the three in matchups.py and pick_order.py)
 OFF_ROLE, KNOWN = 0.05, 50  # a role that holds under 5% of a champion's games, for champions with 50 or more
 MIX, SOFT = 0.90, 0.15  # the most one-sided tenth of teams by damage, the lowest 15% by crowd control
 PAIR, PULL, WORSE = 50, 200, -0.03  # matchup: games needed, games' worth of doubt, points of win rate below expected
@@ -175,7 +175,7 @@ def matchups(games: list[dict], power: dict[str, float], side: float) -> dict[st
 
 
 def effect(flag: np.ndarray, y: np.ndarray) -> dict:
-    """What a wrong mark goes with. `flag` is blue's mark minus red's. In points of win chance from an even game, range widened for six checks."""
+    """What a wrong mark goes with. `flag` is blue's mark minus red's. In points of win chance from an even game, range widened for the number of questions."""
     if (flag != 0).sum() < 30:
         return {"teams": int((flag != 0).sum()), "points": 0.0, "low": -99.0, "high": 99.0}
     b, se = fit(np.column_stack([flag, np.ones(len(flag))]), y)
@@ -249,8 +249,9 @@ def run_experience(drafts: list[dict]) -> dict:
     def gap(won: np.ndarray) -> float:
         return float(100 * np.mean([abs(p[g].mean() - won[g].mean()) for g in groups]))
 
-    return {"experience": all_, "without new players": known, "comfort": {**comfort, "pass": comfort["high"] < 0}, "gap": gap(y),
-            "gap a perfect model would show": np.quantile([gap(luck.random(len(p)) < p) for _ in range(1000)], [0.5, 0.95]).tolist(), "weights": fit(rows(drafts), y, 1.0)[0].tolist()}
+    miss, (typical, most) = gap(y), np.quantile([gap(luck.random(len(p)) < p) for _ in range(1000)], [0.5, 0.95]).tolist()
+    return {"experience": all_, "without new players": known, "comfort": {**comfort, "pass": comfort["high"] < 0}, "gap": miss, "gap a perfect model would show": [typical, most],
+            "honest": miss <= most, "pass": all_["pass"] and known["pass"] and miss <= most, "weights": fit(rows(drafts), y, 1.0)[0].tolist()}
 
 
 def main() -> None:

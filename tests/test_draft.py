@@ -57,7 +57,8 @@ def mastery(n: int, weight: float) -> list[dict]:
 
 
 def test_experience_passes_only_when_it_matters():
-    assert d.run_experience(mastery(4000, 1.5))["experience"]["pass"]
+    good = d.run_experience(mastery(4000, 1.5))
+    assert good["experience"]["pass"] and good["honest"]
     r = d.run_experience(mastery(4000, 0.0))
     assert not r["experience"]["pass"] and not r["comfort"]["pass"]
 

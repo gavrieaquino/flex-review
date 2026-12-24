@@ -38,16 +38,16 @@ Small models with few numbers in them, tested in five blocks by date. Each step 
 2. Add champion experience: the team's average on a log scale, and its least experienced player.
 3. Add champion strength, only if the champion test in `PLAN_loop_and_champions.md` passes.
 
-Stated percentages must also be within 2 points of the real ones on average. **Open question (2026-12-24, no results seen):** with only 4,000
-games a perfect model misses by about 2 points through luck alone, so this mark would fail good models. Proposed instead: the miss must be no larger than
-a perfect model shows 95% of the time. The report shows no draft percentage until the owner decides. In a simulation, 4,000 games find a true accuracy of 54% almost every time
+Stated percentages are sorted into ten groups and compared with the real win rates. The average miss must be no larger than a perfect model would show 95% of
+the time through luck alone. (Changed with the owner's approval on 2026-12-24, before any results. The first mark was a flat 2 points, which a perfect
+model misses about half the time with 4,000 games.) In a simulation, 4,000 games find a true accuracy of 54% almost every time
 (97%), 53% about half the time (58%) and 52% rarely (10%). If nothing passes, the report shows no draft percentage and says so.
 
 **Expect small numbers.** Most drafts will probably land between 45% and 55%.
 
 ## What the draft did right and wrong
 
-These six checks are the whole list. Each is tested on the ranked games for whether it goes with winning, with ranges widened for making six checks.
+These six checks are the whole list. Each is tested on the ranked games for whether it goes with winning, with ranges widened for the number of questions asked.
 
 | Check | Wrong when |
 |---|---|
@@ -67,7 +67,25 @@ These six checks are the whole list. Each is tested on the ranked games for whet
 - A check that fails is left out of "right" and "wrong". It is not replaced with an opinion.
 - Lane matchups need the most games, and most will be too rare to judge. That one is the least likely to pass.
 
-**Not possible.** Riot gives the order of bans but not of picks, so we can't say a pick was a counterpick or came too early.
+**Not possible.** Riot gives the order of bans but not of picks, so we can't say a pick in our own games was a counterpick or came too early.
+
+## Matchups, blind picks and picking second
+
+Asked for by the owner on 2026-12-24 and written down before any results. For review and practice between games, never during champion select.
+
+**1. X into Y** (`matchups.py`, ranked games). Win chance from champion strength, plus a lane matchup effect pulled towards zero. How hard it is pulled is chosen
+inside the oldest 16,000 games. It passes if it predicts the newest 4,000 better than champion strength alone, with the whole range below zero. Only pairs with 50 or
+more games are shown, each with its range and number of games, and the rest say "not enough games".
+
+**2. Blind pick safety** (`matchups.py`). For a champion in a role: how it does overall, and what its bad matchups cost, which is the average effect of the worst
+fifth of the opponents it meets, weighted by how often it meets them. The overall number is shown only if champion strength passes, and the cost only if X into Y passes.
+
+**3. Picking second in lane** (`pick_order.py`, pro games). Among top, mid and bot laners, does the one whose team picked that lane's champion later have more gold at 15
+minutes and win more? Same seasons and team-strength control as `pro_levers.py`. Two outcomes: gold difference at 15, and winning. An outcome passes if its range
+leaves out zero in the older seasons and the check season agrees at half the size or more. Teams choose who gets to pick late, so this is an association. Limits: a champion
+that can go to two roles hides the matchup, and pros are not us.
+
+These add three questions, so the ranges for the draft checks and these are widened for nine questions in all, not six.
 
 ## In the report
 
