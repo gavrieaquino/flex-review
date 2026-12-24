@@ -286,4 +286,4 @@ def test_mastery_is_saved_as_points_without_ids(monkeypatch, tmp_path):
     save(f, game())
     pull_stack.add_draft(f, m, "k")
     got = read(f)["draft"]["players"]
-    assert len(got) == 10 and sorted(x[1] for x in got) == [0] + [5000] * 9 and "secret" not in str(read(f))
+    assert len(got) == 10 and [x[1] for x in got].count(5000) == 9 and [x[1] for x in got].count(None) == 1 and "secret" not in str(read(f))
