@@ -21,6 +21,15 @@ session. The same file can later sit on a private website without changes. It st
 | `flexreview/team_page.py` | Works out the data and writes `reports/private/flex_review.html` |
 | `flexreview/team_page.html` | The page: layout, style and script, with `/*DATA*/null` where the data goes |
 
+## Champions and draft
+
+Added 2026-12-24. For review after a game, never during champion select.
+- **Champions**, in each player's panel: every champion they had with the team, by role, as wins and losses. Never a percentage, because the counts are too small.
+- **Draft**, a tab in each game's panel: both teams by role, earlier games on the champion with the team, and mastery points where the game saved them.
+- **Only what passed its test is shown.** The optional files are `reports/draft_checks.json` with `data/draft/facts.json` (right and wrong), and
+  `data/draft/matchups.json` (matchups, and the "Overall" and "Bad matchups cost" columns). A missing file or a failed test shows no number, and `draft_note` says which it is.
+- A check is left out of a game when the ranked games don't cover all five of our champions.
+
 ## The data the page reads
 
 ```
@@ -29,7 +38,11 @@ session. The same file can later sit on a private website without changes. It st
   practice: null | {name, sentence, start, target, level, played, of, verdict, tip},
   map: "data:image...",                       // the map picture
   faces: {ChampionName: "data:image..."},     // each portrait once
-  players: [{name, role, games, champ, stats: [{label, you, pro, shade, far}], work: [{text, tip}]}],
+  players: [{name, role, games, champ, stats: [{label, you, pro, shade, far}], work: [{text, tip}],
+             champions: [{champ, role, games, wins, losses, mastery | null,               // most games first
+                          overall: null | {points, low, high, games}, cost | null}]}],    // null unless the test passed
+  mastery: null | "24 December 2026",         // the day the players' mastery points were saved
+  draft_note: "sentence",                     // what is still being tested, or was tested and left out
   games: [{                                   // newest first
     id, win, when: "24 December 2026", minutes, headline: "Lost from 91%",
     score: [[label, us, them]], team: [{name, role, champ, mine}], against: [champ x5],   // mine: false for a sub
@@ -39,7 +52,10 @@ session. The same file can later sit on a private website without changes. It st
     first: index of the swing to watch first | null,
     players: [{name, role, champ, kda: [k, d, a], gold15 | null, good: [text], work: [{title, text, tip}],
                stats: [{label, you, pro, usual, shade, far, at, usual_at}]}],
-    habits: [{label, us, them, typical, shade}], firsts: [{label, us: true|false, pro}], swap: "sentence" }] }
+    habits: [{label, us, them, typical, shade}], firsts: [{label, us: true|false, pro}], swap: "sentence",
+    draft: {ours: [{earlier | null, mastery | null} x5],                                  // same order as team; earlier is null for a sub
+            checks: [{label, good, text}],                                                // only checks that passed their test
+            matchups: null | [null | {points, low, high, games} x5]} }] }                 // null inside: not enough games
 ```
 
 `shade`: 1 good, 0 neutral, -1 needs work. `far`: -2 to 2, how far from the average pro (0 is about equal). `at`: 0 to 100 on a line where 50 is the average pro.

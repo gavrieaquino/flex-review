@@ -49,13 +49,13 @@ LOOP = {"name": "CS at 15 minutes", "now": 102.21, "target": 107.92, "level": No
 
 def test_the_shape_is_the_one_in_the_plan():
     d = data([game(n, blue=n % 3 > 0) for n in range(9)], LOOP)
-    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "games"}
+    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note"}
     assert d["made"] == "24 December 2026, 03:20" and d["record"] == {"games": 9, "wins": 5, "losses": 4, "last": [5, 9]}
     assert set(d["practice"]) == {"name", "sentence", "start", "target", "level", "played", "of", "verdict", "tip"} and d["practice"]["start"] == 102
-    assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work"))}
+    assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions"))}
     assert set(d["players"][0]["stats"][0]) == {"label", "you", "pro", "shade", "far"} and set(d["players"][0]["work"][0]) == {"text", "tip"}
     for g in d["games"]:
-        assert set(g) == {"id", "win", "when", "minutes", "headline", "score", "team", "against", "chance", "swings", "first", "players", "habits", "firsts", "swap"}
+        assert set(g) == {"id", "win", "when", "minutes", "headline", "score", "team", "against", "chance", "swings", "first", "players", "habits", "firsts", "swap", "draft"}
         assert [set(t) for t in g["team"]] == [{"name", "role", "champ", "mine"}] * 5 and len(g["against"]) == 5
         assert not {t["champ"] for t in g["team"]} & set(g["against"]) and all(0 <= v <= 100 for v in g["chance"])
         for x in g["swings"]:
@@ -118,6 +118,96 @@ def test_values_match_the_pdf():
     assert got["chance"] == [round(v, 1) for v in d["wc"]]
 
 
+INFO = {f"c{i}": {"tank": i == 0, "control": 2} for i in range(10)}
+FACTS = {"info": INFO, "seat": {f"c{i}": {str(i % 5): 100} for i in range(10)}, "dealt": {f"c{i}": [100, 0, 0] for i in range(10)}, "mix": 0.9, "soft": 3}
+RESULT = {"points": 2.04, "low": -1.0, "high": 5.1, "games": 130}
+
+
+def put(path, what):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(what if isinstance(what, str) else json.dumps(what), encoding="utf-8")
+
+
+def found(root, checks=None, matchups=None, facts=FACTS) -> dict:
+    """What `optional` makes of a folder with these files in it."""
+    put(root / "data" / "mastery" / "1766400000.json", {"Ann#OLD": {"1": 1}})
+    put(root / "data" / "mastery" / "1766500000.json", {"Ann#SECRET": {"1": 5000, "999": 7}, "Cat#A": {"2": 1}, "Cat#B": {"2": 2}})
+    if checks:
+        put(root / "reports" / "draft_checks.json", {"checks": {k: {"pass": v} for k, v in checks.items()}})
+        put(root / "data" / "draft" / "facts.json", facts)
+    if matchups:
+        put(root / "data" / "draft" / "matchups.json", matchups)
+    return team_page.optional(root, {str(i + 1): f"c{i}" for i in range(10)})
+
+
+def with_tests(games, tests) -> dict:
+    return collect(copy.deepcopy(games), BENCH, FULL_MAP, PRO, Faces(), None, dt.datetime(2026, 12, 24, 3, 20), tests)
+
+
+def test_without_the_optional_files_there_are_no_test_numbers(tmp_path):
+    d = with_tests([game(0), game(1)], team_page.optional(tmp_path, {}))
+    assert d == data([game(0), game(1)]) and d["mastery"] is None
+    for g in d["games"]:
+        assert g["draft"]["checks"] == [] and g["draft"]["matchups"] is None and [o["mastery"] for o in g["draft"]["ours"]] == [None] * 5
+    assert all(c["mastery"] is c["overall"] is c["cost"] is None for p in d["players"] for c in p["champions"])
+
+
+def test_champion_records_count_only_the_right_player():
+    games = [game(n) for n in range(5)]
+    games[1]["info"]["champs"] = [f"C{i}" for i in (1, 0, 2, 3, 4, 5, 6, 7, 8, 9)]  # Ann and the jungler swap champions
+    games[2]["info"]["roster"] = [False, True, True, True, False]  # a sub with Ann's name
+    games[3]["info"]["blue"] = False
+    ann = next(p for p in data(games)["players"] if p["name"] == "Ann")["champions"]
+    assert [(c["champ"], c["role"], c["games"], c["wins"], c["losses"]) for c in ann] == [("The C0", "top", 2, 2, 0), ("The C5", "top", 1, 0, 1), ("The C1", "top", 1, 0, 1)]
+
+
+def test_earlier_games_count_only_the_ones_before(tmp_path):
+    games = [game(n) for n in range(3)]
+    games[2]["draft"] = {"asked": 1, "players": [[i, 1000 + i, 30] for i in range(10)]}
+    ours = [g["draft"]["ours"] for g in data(games)["games"]]
+    assert [[o["earlier"] for o in x] for x in ours] == [[2, 2, 2, 2, None], [1, 1, 1, 1, None], [0, 0, 0, 0, None]]
+    assert [o["mastery"] for o in ours[0]] == [1000, 1001, 1002, 1003, 1004] and ours[1][0]["mastery"] is None
+    games[2]["info"]["blue"] = False
+    text = json.dumps(data(games)["games"][0]["draft"])
+    assert "1005" in text and "1000" not in text  # never the opponents' points
+
+
+def test_mastery_comes_from_the_newest_save_and_shows_no_ids(tmp_path):
+    d = with_tests([game(0)], found(tmp_path))
+    points = {p["name"]: p["champions"][0]["mastery"] for p in d["players"]}
+    assert points["Ann"] == 5000 and points["Cat"] is None and d["mastery"] == team_page.day(dt.datetime.fromtimestamp(1766500000))
+    text = page(d, SLOT)
+    assert "#" not in text and "SECRET" not in text and SUB not in text
+
+
+def test_a_failed_check_never_appears(tmp_path):
+    g = with_tests([game(0)], found(tmp_path, {"role": True, "damage mix": True, "front line": False, "crowd control": False, "lane matchup": True}))["games"][0]
+    assert [(c["label"], c["good"]) for c in g["draft"]["checks"]] == [("Role", True), ("Damage mix", False)] and g["draft"]["matchups"] is None
+    assert with_tests([game(0)], found(tmp_path, {"role": False}))["games"][0]["draft"]["checks"] == []
+
+
+def test_a_champion_the_facts_do_not_know_is_not_judged(tmp_path):
+    facts = {**FACTS, "info": {k: v for k, v in INFO.items() if k != "c3"}, "seat": {**FACTS["seat"], "c2": {"2": 10}}}
+    got = with_tests([game(0)], found(tmp_path, dict.fromkeys(("role", "damage mix", "front line", "crowd control"), True), facts=facts))
+    assert [c["label"] for c in got["games"][0]["draft"]["checks"]] == ["Damage mix"]
+
+
+@pytest.mark.parametrize(("strength", "matchups"), [(True, True), (True, False), (False, True), (False, False)])
+def test_matchup_numbers_need_their_own_test_to_pass(tmp_path, strength, matchups):
+    file = {"pass_strength": strength, "pass_matchups": matchups, "pairs": {"0|c0|c5": {**RESULT, "id": "SECRET"}, "1|c6|c1": RESULT}, "blind": {"0|c0": {**RESULT, "cost": 3.26}}}
+    d = with_tests([game(0)], found(tmp_path, matchups=file))
+    shown = {**RESULT, "points": 2.0}
+    assert d["games"][0]["draft"]["matchups"] == ([shown, None, None, None, None] if matchups else None)
+    top = next(p for p in d["players"] if p["name"] == "Ann")["champions"][0]
+    assert top["overall"] == (shown if strength else None) and top["cost"] == (3.3 if matchups else None)
+    assert "SECRET" not in str(d) and all(c["overall"] is c["cost"] is None for p in d["players"] if p["name"] != "Ann" for c in p["champions"])
+
+
+def test_a_half_written_file_counts_as_missing(tmp_path):
+    put(tmp_path / "data" / "draft" / "matchups.json", '{"pass_strength": true, "pa')
+    assert "pairs" not in team_page.optional(tmp_path, {}) and not team_page.optional(tmp_path, {})["show_overall"]
+
+
 def test_a_missing_template_is_said_plainly(monkeypatch, tmp_path):
     monkeypatch.setattr(team_page, "__file__", str(tmp_path / "team_page.py"))
     with pytest.raises(SystemExit, match="template is missing"):
@@ -133,3 +223,11 @@ def test_a_pdf_of_an_older_game_ignores_later_ones(tmp_path, monkeypatch):
     monkeypatch.setattr(players, "read", lambda f: {"info": {"date": dates[f.name.split(".")[0]]}})
     monkeypatch.setattr(players, "game_rows", lambda g: [g["info"]["date"]])
     assert players.history(tmp_path, "A_2") == [10] and players.history(tmp_path) == [10, 20, 30]
+
+
+def test_a_failed_matchup_test_is_called_failed(tmp_path):
+    assert "note" not in team_page.optional(tmp_path, {})
+    (tmp_path / "data" / "draft").mkdir(parents=True)
+    (tmp_path / "data" / "draft" / "matchups.json").write_text('{"pass_strength": true, "pass_matchups": false, "pairs": {}, "blind": {}}', encoding="utf-8")
+    got = team_page.optional(tmp_path, {})
+    assert "left out" in got["note"] and "pairs" not in got

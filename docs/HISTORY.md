@@ -128,3 +128,12 @@
 - **`team_page` puts every game in one HTML file** the other players can open on a phone or PC (`docs/PLAN_team_page.md`). Details open in a side panel, so
   nobody loses their place. The file holds names, so it stays in `reports/private/`. The look is plain until the owner gives direction.
 - **Reviews now use only games played before the one reviewed.** Remaking an old PDF used to count later games in a player's usual numbers.
+
+## 2026-12-24 · Entry 13: picking second in lane, no clear effect
+
+- **Failed.** In 19,163 pro games from 2024 and 2025, the top, mid or bot laner picked after the opponent had 1 gold less at 15 minutes (range -12 to 11).
+  Winning moved by -0.1 points for each extra lane picked second (-0.8 to 0.7). In 2026: 10 gold (-8 to 29) and 0.4 points (-0.7 to 1.6), over 8,861 games.
+- **Not planned, so not a pass:** with champion strength held equal, the gold edge was 20 (7 to 33), then 50 (29 to 72). Winning still showed nothing clear.
+- Some leagues list picks by role instead of draft order. Those games were dropped before looking at outcomes. Rules in `docs/PLAN_draft.md`.
+- **The draft pass mark changed before any draft results**, with the owner's approval, and three questions about matchups were added.
+- **The team page now has a draft tab and each player's champions.** Draft numbers appear there only if their tests pass.

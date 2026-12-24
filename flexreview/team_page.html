@@ -108,7 +108,7 @@ select { max-width: 100%; }
 .panel-bar button[aria-disabled="true"] { color: var(--muted); opacity: .45; cursor: default; }
 .panel-title { padding: 0 var(--space) 12px; }
 .panel-title h2:focus { outline: none; }
-.tabs { display: flex; padding: 0 8px; }
+.tabs { display: flex; padding: 0 8px; overflow-x: auto; }
 .tabs button { flex: 1; min-height: 44px; padding: 8px 4px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }
 .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .tabs button:focus-visible { outline-offset: -3px; }
@@ -123,6 +123,7 @@ select { max-width: 100%; }
 @media (max-width: 759.98px) {
   .panel { left: 0; width: auto; border-left: 0; }
   html.panel-open, .panel-open body { overflow: hidden; }
+  .champions.full .face { display: none; }  /* five columns need the room */
 }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -175,6 +176,20 @@ tbody th { font-weight: 400; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; }
 .key span { display: inline-flex; align-items: center; gap: 6px; }
 .key i { display: inline-block; }
+
+.champ { display: flex; gap: 8px; align-items: flex-start; }
+.champ .face { width: 28px; height: 28px; }
+.champ > span:last-child { min-width: 0; }
+.champions th, .champions td { padding-left: 8px; }
+.champions th:first-child { padding-left: 0; }
+.champions + .button { width: 100%; margin-top: 8px; }
+.draft { table-layout: fixed; }
+.draft th, .draft td { text-align: left; }
+.draft th:first-child { width: 68px; }
+.draft th:last-child, .draft td:last-child { width: 38%; }
+.word.wrap { white-space: normal; }
+.nowrap { white-space: nowrap; }
+.note { margin-top: 8px; }
 
 .games-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
 .games-list a:hover .name { text-decoration: underline; }
@@ -238,7 +253,8 @@ const DATA = /*DATA*/null;
   const cap = x => show(x).charAt(0).toUpperCase() + show(x).slice(1);
   const percent = x => isNum(x) ? Math.round(x) + "%" : show(x);
   const within = (x, lo, hi) => Math.min(hi, Math.max(lo, Number(x) || 0));
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+  const count = x => isNum(x) ? x.toLocaleString("en") : show(x);
+  const plural = (n, one, many) => `${count(n)} ${n === 1 ? one : many || one + "s"}`;
   const tone = shade => shade > 0 ? "good" : shade < 0 ? "bad" : null;
   const isImage = x => typeof x === "string" && x.startsWith("data:image/");
   const length = g => isNum(g.minutes) ? `${Math.round(g.minutes)} min` : show(g.minutes);
@@ -264,7 +280,7 @@ const DATA = /*DATA*/null;
   const shadeWord = shade => shade > 0 ? "Good" : shade < 0 ? "Needs work" : null;
 
   /* Links and history */
-  const TABS = [["overview", "Overview"], ["moments", "Moments"], ["players", "Players"], ["team", "Team"]];
+  const TABS = [["overview", "Overview"], ["moments", "Moments"], ["players", "Players"], ["team", "Team"], ["draft", "Draft"]];
   let open = null;       // {type: "game", id, tab, who} or {type: "player", name}
   let wanted = null;     // the player last picked, kept when moving between games
   let result_ = "all", person = "";
@@ -526,13 +542,74 @@ const DATA = /*DATA*/null;
     ];
   }
 
+  /* Draft */
+  const signed = x => (x > 0 ? "+" : "") + show(x);
+  const range = r => `${signed(r.low)} to ${signed(r.high)}`;
+  const small = text => h("span", { class: "word wrap muted" }, text);
+  const note = text => h("p", { class: "small muted note" }, text);
+  const withFace = (champ, ...under) => h("div", { class: "champ" }, face(champ, true), h("span", null, show(champ), ...under));
+
+  function draft(g) {
+    const d = g.draft || {}, ours = list(d.ours), checks = list(d.checks), pairs = Array.isArray(d.matchups) ? d.matchups : null;
+    const saved = ours.some(o => o.mastery != null), against = i => list(g.against)[i];
+    return [
+      section("Both teams", h("table", { class: "draft" },
+        h("thead", null, h("tr", null, h("th", { scope: "col" }, "Role"), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
+        h("tbody", null, list(g.team).map((p, i) => {
+          const o = ours[i] || {};
+          return h("tr", null, h("th", { scope: "row" }, cap(p.role)),
+            h("td", null, withFace(p.champ, small(show(p.name)), o.earlier == null ? null : small(plural(o.earlier, "earlier game")),
+              !saved ? null : small(o.mastery == null ? "Mastery not saved" : `Mastery ${count(o.mastery)}`))),
+            h("td", null, withFace(against(i))));
+        }))),
+        note("Earlier games are the saved games that player had on that champion with the team before this one."),
+        note(saved ? "Mastery is in points. They were saved within a day after the game, so they include it." : "Mastery points: not saved for this game.")),
+      checks.length ? section("Right and wrong", h("ul", { class: "points" }, checks.map(c => h("li", null, h("h4", null, `${show(c.label)}: `, h("span", { class: c.good ? "good" : "bad" }, c.good ? "right" : "wrong")), h("p", null, show(c.text))))),
+        note("In ranked games near our rank, a wrong mark here goes with losing more often. It does not say the draft decided this game.")) : null,
+      pairs ? section("Matchups", h("table", null,
+        h("thead", null, h("tr", null, h("th", { scope: "col" }, "Lane"), h("th", { scope: "col" }, "Points of win chance"))),
+        h("tbody", null, list(g.team).map((p, i) => h("tr", null, h("th", { scope: "row" }, `${show(p.champ)} into ${show(against(i))}`, small(cap(p.role))),
+          h("td", null, pairs[i] ? [h("strong", null, signed(pairs[i].points)), small(`${range(pairs[i])}, ${plural(pairs[i].games, "game")}`)] : h("span", { class: "muted" }, "not enough games")))))),
+        note("How our champion does into theirs in ranked games near our rank, beyond how strong each champion is overall. The range shows how unsure the number is."))
+        : h("p", { class: "muted" }, show(DATA.draft_note))
+    ];
+  }
+
   /* Player panel */
+  function champions(p) {
+    const all = list(p.champions), top = 8, has = k => all.some(c => c[k] != null);
+    if (!all.length) return section("Champions", h("p", { class: "muted" }, "No games yet."));
+    const mastery = has("mastery"), overall = has("overall"), cost = has("cost"), few = () => small("not enough games");
+    const rows = all.map((c, i) => h("tr", { hidden: i >= top }, h("th", { scope: "row", tabindex: i === top ? "-1" : null }, withFace(c.champ, small(cap(c.role)))),
+      h("td", null, h("span", { class: "nowrap" }, plural(c.wins, "win") + ","), " ", h("span", { class: "nowrap" }, plural(c.losses, "loss", "losses")), small(plural(c.games, "game"))),
+      mastery ? h("td", null, count(c.mastery)) : null,
+      overall ? h("td", null, c.overall ? [signed(c.overall.points), small(range(c.overall)), small(plural(c.overall.games, "game"))] : few()) : null,
+      cost ? h("td", null, c.cost == null ? few() : signed(c.cost)) : null));
+    const more = all.length > top ? h("button", { type: "button", class: "button", "aria-expanded": "false", on: { click(e) {
+      const button = e.currentTarget, opened = button.getAttribute("aria-expanded") !== "true";
+      rows.slice(top).forEach(r => { r.hidden = !opened; });
+      button.setAttribute("aria-expanded", String(opened));
+      button.textContent = opened ? `Show the top ${top}` : `Show all ${all.length}`;
+      if (opened) rows[top].firstChild.focus({ preventScroll: true }); else button.scrollIntoView({ block: "nearest" });
+    } } }, `Show all ${all.length}`) : null;
+    return section("Champions",
+      h("p", { class: "small muted", style: { "margin-bottom": "12px" } }, "Games with the team only. These counts are too small to judge a champion by: a few wins or losses are mostly luck."),
+      h("table", { class: "champions" + (overall || cost ? " full" : "") }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Champion"), h("th", { scope: "col" }, "Record"),
+        mastery ? h("th", { scope: "col" }, "Mastery points") : null, overall ? h("th", { scope: "col" }, "Overall") : null, cost ? h("th", { scope: "col" }, "Bad matchups cost") : null)), h("tbody", null, rows)),
+      more,
+      mastery && DATA.mastery ? note(`Mastery points are from ${DATA.mastery}.`) : null,
+      overall ? note("Overall is the champion's strength in any role next to an average champion, with its range and its games in this role.") : null,
+      cost ? note("Bad matchups cost is the average effect of the worst fifth of the opponents it meets. The further below zero, the more they cost.") : null,
+      overall || cost ? note("These numbers are points of win chance in ranked games near our rank, not this player's own games.") : null);
+  }
+
   function playerPanel(p) {
     const stats = list(p.stats), work = list(p.work), theirs = games.filter(g => plays(g, p.name));
     return [
       section("Next to the average pro", stats.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Stat")), h("th", { scope: "col" }, "This player"), h("th", { scope: "col" }, "Average pro"))),
         h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label)), h("td", { class: tone(t.shade) }, h("strong", null, show(t.you)), mark(t.far), shadeWord(t.shade) ? h("span", { class: "word" }, shadeWord(t.shade)) : null), h("td", null, show(t.pro)))))) : h("p", { class: "muted" }, "No stats yet.")),
       section("What to work on", work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
+      champions(p),
       section("Recent games", theirs.length ? h("ul", { class: "games-list" }, theirs.slice(0, 10).map(g => {
         const v = { type: "game", id: g.id, tab: "players", who: Math.max(0, list(g.players).findIndex(q => q.name === p.name)) };
         return h("li", null, h("a", { href: toHash(v), on: opens(() => { wanted = p.name; return v; }) }, face(plays(g, p.name).champ), h("span", null, h("strong", { class: g.win ? "good" : "bad" }, result(g)), " ", h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, `${show(g.when)}, ${length(g)}`))));
@@ -613,7 +690,7 @@ const DATA = /*DATA*/null;
       $("panel-sub").textContent = `${show(g.when)}, ${length(g)}`;
       document.title = `${show(g.headline)}, flex review`;
       for (const [key] of TABS) { const t = $("tab-" + key); t.setAttribute("aria-selected", String(key === v.tab)); t.tabIndex = key === v.tab ? 0 : -1; }
-      body.replaceChildren(...{ overview, moments, players: gamePlayers, team }[v.tab](g).filter(Boolean));
+      body.replaceChildren(...{ overview, moments, players: gamePlayers, team, draft }[v.tab](g).filter(Boolean));
       fill(body, { role: "tabpanel", "aria-labelledby": "tab-" + v.tab, tabindex: "0" }, []);
     } else {
       const p = players.find(x => x.name === v.name);
@@ -624,6 +701,7 @@ const DATA = /*DATA*/null;
       body.removeAttribute("role"); body.removeAttribute("aria-labelledby"); body.tabIndex = 0;
     }
     tabsBox.hidden = !game;
+    if (game) { const t = $("tab-" + v.tab); tabsBox.scrollLeft = t.offsetLeft + t.offsetWidth / 2 - tabsBox.clientWidth / 2; }  // only moves when the tabs are wider than the screen
     place();
     const samePlace = before && toHash({ ...before, who: null }) === toHash({ ...v, who: null });
     if (!samePlace) body.scrollTop = 0;

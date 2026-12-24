@@ -1,0 +1,476 @@
+{
+ "draft order": {
+  "2024": {
+   "games": 10204,
+   "with the full order": 9310,
+   "blue picked first": 9310,
+   "both teams in role order": 31,
+   "teams in role order %": 2.7,
+   "kept": 9279,
+   "leagues dropped": [],
+   "role share by pick %": {
+    "pick1": {
+     "top": 12.6,
+     "jng": 16.2,
+     "mid": 26.0,
+     "bot": 35.9,
+     "sup": 9.4
+    },
+    "pick2": {
+     "top": 8.1,
+     "jng": 33.2,
+     "mid": 18.0,
+     "bot": 22.5,
+     "sup": 18.3
+    },
+    "pick3": {
+     "top": 18.2,
+     "jng": 15.9,
+     "mid": 24.8,
+     "bot": 15.6,
+     "sup": 25.4
+    },
+    "pick4": {
+     "top": 22.4,
+     "jng": 20.3,
+     "mid": 16.9,
+     "bot": 19.7,
+     "sup": 20.7
+    },
+    "pick5": {
+     "top": 38.7,
+     "jng": 14.4,
+     "mid": 14.3,
+     "bot": 6.3,
+     "sup": 26.2
+    }
+   },
+   "contested, pick 1 to 5": {
+    "blue first": {
+     "Blue": [
+      20.8,
+      1.5,
+      1.9,
+      -9.3,
+      -8.5
+     ],
+     "Red": [
+      10.9,
+      6.8,
+      -3.9,
+      -5.7,
+      -14.3
+     ]
+    },
+    "red first": {
+     "Blue": [],
+     "Red": []
+    },
+    "one team in role order": [
+     29.5,
+     4.6,
+     -1.8,
+     -13.6,
+     -6.6
+    ],
+    "dropped": [
+     4.8,
+     -4.0,
+     -6.4,
+     -6.7,
+     -6.2
+    ]
+   }
+  },
+  "2025": {
+   "games": 10044,
+   "with the full order": 10018,
+   "blue picked first": 10018,
+   "both teams in role order": 134,
+   "teams in role order %": 7.0,
+   "kept": 9884,
+   "leagues dropped": [],
+   "role share by pick %": {
+    "pick1": {
+     "top": 24.5,
+     "jng": 26.7,
+     "mid": 22.5,
+     "bot": 22.7,
+     "sup": 3.6
+    },
+    "pick2": {
+     "top": 13.1,
+     "jng": 40.4,
+     "mid": 16.8,
+     "bot": 21.7,
+     "sup": 8.0
+    },
+    "pick3": {
+     "top": 23.3,
+     "jng": 14.7,
+     "mid": 26.1,
+     "bot": 15.7,
+     "sup": 20.1
+    },
+    "pick4": {
+     "top": 16.2,
+     "jng": 11.1,
+     "mid": 16.5,
+     "bot": 30.3,
+     "sup": 25.9
+    },
+    "pick5": {
+     "top": 22.9,
+     "jng": 7.1,
+     "mid": 18.0,
+     "bot": 9.6,
+     "sup": 42.4
+    }
+   },
+   "contested, pick 1 to 5": {
+    "blue first": {
+     "Blue": [
+      18.0,
+      0.4,
+      0.5,
+      -7.4,
+      -5.8
+     ],
+     "Red": [
+      7.8,
+      3.6,
+      -3.1,
+      -4.9,
+      -9.5
+     ]
+    },
+    "red first": {
+     "Blue": [],
+     "Red": []
+    },
+    "one team in role order": [
+     19.9,
+     2.5,
+     0.6,
+     -7.3,
+     -1.8
+    ],
+    "dropped": [
+     11.5,
+     3.4,
+     -0.9,
+     -2.9,
+     -1.1
+    ]
+   }
+  },
+  "2026": {
+   "games": 9957,
+   "with the full order": 9879,
+   "blue picked first": 6900,
+   "both teams in role order": 270,
+   "teams in role order %": 5.4,
+   "kept": 8861,
+   "leagues dropped": [
+    "HC",
+    "HM",
+    "LES",
+    "LRN",
+    "LRS"
+   ],
+   "role share by pick %": {
+    "pick1": {
+     "top": 13.9,
+     "jng": 25.9,
+     "mid": 25.0,
+     "bot": 24.4,
+     "sup": 10.8
+    },
+    "pick2": {
+     "top": 7.4,
+     "jng": 34.4,
+     "mid": 12.3,
+     "bot": 26.7,
+     "sup": 19.2
+    },
+    "pick3": {
+     "top": 18.9,
+     "jng": 14.9,
+     "mid": 21.6,
+     "bot": 15.4,
+     "sup": 29.2
+    },
+    "pick4": {
+     "top": 22.3,
+     "jng": 15.2,
+     "mid": 21.5,
+     "bot": 25.1,
+     "sup": 15.9
+    },
+    "pick5": {
+     "top": 37.5,
+     "jng": 9.5,
+     "mid": 19.7,
+     "bot": 8.4,
+     "sup": 24.9
+    }
+   },
+   "contested, pick 1 to 5": {
+    "blue first": {
+     "Blue": [
+      18.4,
+      1.5,
+      0.6,
+      -6.7,
+      -6.9
+     ],
+     "Red": [
+      7.2,
+      3.2,
+      -2.4,
+      -5.7,
+      -9.6
+     ]
+    },
+    "red first": {
+     "Blue": [
+      9.0,
+      4.7,
+      -1.0,
+      -4.8,
+      -9.5
+     ],
+     "Red": [
+      19.2,
+      1.9,
+      1.0,
+      -6.3,
+      -7.0
+     ]
+    },
+    "one team in role order": [
+     20.2,
+     0.7,
+     -2.5,
+     -6.4,
+     -6.2
+    ],
+    "dropped": [
+     6.9,
+     0.4,
+     -2.1,
+     -6.4,
+     -7.6
+    ]
+   }
+  }
+ },
+ "gold at 15": {
+  "fit": {
+   "effect": -0.8,
+   "low": -12.5,
+   "high": 11.0,
+   "games": 17530,
+   "lanes": 52590
+  },
+  "check": {
+   "effect": 10.3,
+   "low": -8.3,
+   "high": 29.0,
+   "games": 8694,
+   "lanes": 26082
+  },
+  "pass": false
+ },
+ "winning": {
+  "fit": {
+   "effect": -0.0031,
+   "low": -0.034,
+   "high": 0.0279,
+   "points": [
+    -0.1,
+    -0.8,
+    0.7
+   ],
+   "games": 19162
+  },
+  "check": {
+   "effect": 0.0171,
+   "low": -0.0288,
+   "high": 0.063,
+   "points": [
+    0.4,
+    -0.7,
+    1.6
+   ],
+   "games": 8861
+  },
+  "pass": false
+ },
+ "descriptive only": {
+  "each lane, gold at 15": {
+   "top": {
+    "fit": {
+     "effect": 9.2,
+     "low": -12.5,
+     "high": 31.0,
+     "games": 17530,
+     "lanes": 17530
+    },
+    "check": {
+     "effect": -21.6,
+     "low": -56.4,
+     "high": 13.3,
+     "games": 8694,
+     "lanes": 8694
+    }
+   },
+   "mid": {
+    "fit": {
+     "effect": -3.8,
+     "low": -22.3,
+     "high": 14.7,
+     "games": 17530,
+     "lanes": 17530
+    },
+    "check": {
+     "effect": 22.3,
+     "low": -6.0,
+     "high": 50.5,
+     "games": 8694,
+     "lanes": 8694
+    }
+   },
+   "bot": {
+    "fit": {
+     "effect": -6.7,
+     "low": -28.8,
+     "high": 15.4,
+     "games": 17530,
+     "lanes": 17530
+    },
+    "check": {
+     "effect": 22.0,
+     "low": -15.1,
+     "high": 59.2,
+     "games": 8694,
+     "lanes": 8694
+    }
+   }
+  },
+  "each lane, winning": {
+   "top": {
+    "fit": {
+     "effect": 0.0194,
+     "low": -0.026,
+     "high": 0.0649,
+     "points": [
+      0.5,
+      -0.7,
+      1.6
+     ],
+     "games": 19162
+    },
+    "check": {
+     "effect": 0.0299,
+     "low": -0.0385,
+     "high": 0.0983,
+     "points": [
+      0.7,
+      -1.0,
+      2.5
+     ],
+     "games": 8861
+    }
+   },
+   "mid": {
+    "fit": {
+     "effect": -0.0142,
+     "low": -0.0574,
+     "high": 0.029,
+     "points": [
+      -0.4,
+      -1.4,
+      0.7
+     ],
+     "games": 19162
+    },
+    "check": {
+     "effect": 0.0143,
+     "low": -0.0505,
+     "high": 0.0792,
+     "points": [
+      0.4,
+      -1.3,
+      2.0
+     ],
+     "games": 8861
+    }
+   },
+   "bot": {
+    "fit": {
+     "effect": -0.0091,
+     "low": -0.0519,
+     "high": 0.0336,
+     "points": [
+      -0.2,
+      -1.3,
+      0.8
+     ],
+     "games": 19162
+    },
+    "check": {
+     "effect": -0.0076,
+     "low": -0.0705,
+     "high": 0.0552,
+     "points": [
+      -0.2,
+      -1.8,
+      1.4
+     ],
+     "games": 8861
+    }
+   }
+  },
+  "champion strength controlled, gold at 15": {
+   "fit": {
+    "effect": 20.3,
+    "low": 7.3,
+    "high": 33.2,
+    "games": 17530,
+    "lanes": 52590
+   },
+   "check": {
+    "effect": 50.2,
+    "low": 28.8,
+    "high": 71.5,
+    "games": 8694,
+    "lanes": 26082
+   }
+  },
+  "champion strength controlled, winning": {
+   "fit": {
+    "effect": 0.0022,
+    "low": -0.0309,
+    "high": 0.0354,
+    "points": [
+     0.1,
+     -0.8,
+     0.9
+    ],
+    "games": 19162
+   },
+   "check": {
+    "effect": 0.028,
+    "low": -0.024,
+    "high": 0.0799,
+    "points": [
+     0.7,
+     -0.6,
+     2.0
+    ],
+    "games": 8861
+   }
+  }
+ }
+}

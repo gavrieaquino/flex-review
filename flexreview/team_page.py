@@ -4,6 +4,9 @@ This file works out the data (its shape is fixed in docs/PLAN_team_page.md) and 
 with only the games played before it, so an old review doesn't change when new games come in. Subs are shown as "Sub", opponents
 by champion only, and games by a running number (1 is the oldest) instead of Riot's match ID.
 
+Champion records and mastery points come from the saved games. Draft checks and matchup numbers come from optional files, and only
+the ones whose test passed get into the page.
+
 Run:  .venv/Scripts/python.exe -m flexreview.team_page      writes reports/private/flex_review.html
 """
 
@@ -11,9 +14,11 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 from collections import Counter
 from pathlib import Path
 
+from flexreview.draft import KNOWN, key_of, wrong
 from flexreview.game_report import prepare
 from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
 from flexreview.paths import ROOT
@@ -26,6 +31,13 @@ from flexreview.timeline import read
 SLOT = "/*DATA*/null"  # where the data goes in the template
 MAP, TOKEN = 400, 34  # the map size and portrait size, in pixels, that overlapping portraits are nudged apart for
 FIRSTS = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron")
+RANGE = ("points", "low", "high", "games")
+CHECK_TEXT = {  # each check from draft.wrong: its name, then what to say when it went right and when it went wrong
+    "role": ("Role", "Nobody was on a champion outside its usual roles.", "Someone was on a champion outside its usual roles."),
+    "damage mix": ("Damage mix", "Our damage was not nearly all one type, going by what these champions usually deal.", "Nearly all our damage was one type, going by what these champions usually deal."),
+    "front line": ("Front line", "We had a champion Riot tags as a tank.", "We had no champion Riot tags as a tank."),
+    "crowd control": ("Crowd control", "We were not short of abilities that stop someone.", "We had few abilities that stop someone."),
+}
 
 
 def day(t: dt.datetime) -> str:
@@ -73,7 +85,55 @@ def swap_text(m: dict, pro_map: dict) -> str:
     return f"{swap} Most pro teams do it between minutes {q[0]:.0f} and {q[4]:.0f}."
 
 
-def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict) -> dict:
+def numbers(row: object, keys: tuple[str, ...] = RANGE) -> dict | None:
+    """Only the named numbers, or nothing if one is missing. Nothing else in the file can reach the page."""
+    ok = isinstance(row, dict) and all(isinstance(row.get(k), int | float) and math.isfinite(row[k]) for k in keys)
+    return {k: round(row[k], 1) for k in keys} if ok else None
+
+
+def judged(check: str, team: list[str], facts: dict) -> bool:
+    """Do the facts know all five champions? If not, the check would be a guess, so it is left out."""
+    if check == "role":
+        return all(sum(facts["seat"].get(c, {}).values()) >= KNOWN for c in team)
+    return all(c in facts["dealt" if check == "damage mix" else "info"] for c in team)
+
+
+def draft_data(g: dict, us: int, earlier: Counter, tests: dict) -> dict:
+    """The draft, top to support: our experience on each champion, the checks that passed their test, and the lane matchups."""
+    info = g["info"]
+    keys = [key_of(c) for c in info["champs"]]
+    ours, theirs = keys[us:us + 5], keys[5 - us:][:5]
+    saved = (g.get("draft") or {}).get("players")
+    checks, pairs, facts = [], None, tests.get("facts")
+    if facts:
+        off = wrong(ours, facts)
+        checks = [{"label": label, "good": not off[k], "text": bad if off[k] else good} for k, (label, good, bad) in CHECK_TEXT.items() if k in tests["passed"] and judged(k, ours, facts)]
+    if tests.get("pairs"):
+        pairs = [numbers(tests["pairs"].get(f"{i}|{a}|{b}")) for i, (a, b) in enumerate(zip(ours, theirs))]
+    return {"ours": [{"earlier": earlier[info["names"][i], ours[i]] if info["roster"][i] else None, "mastery": saved[us + i][1] if saved else None} for i in range(5)],
+            "checks": checks, "matchups": pairs}
+
+
+def champion_data(name: str, games: list[dict], art: Art, tests: dict) -> list[dict]:
+    """Every champion this player had with the team, by role: most games first, then the most recently played."""
+    points, blind = tests.get("mastery", {}).get(name, {}), tests.get("blind", {})
+    got: dict[tuple[int, str], list] = {}
+    for g in sorted(games, key=lambda g: -g["info"]["date"]):
+        info = g["info"]
+        for i, (n, ok) in enumerate(zip(info["names"], info["roster"])):
+            if ok and n == name:
+                champ = info["champs"][i + (0 if info["blue"] else 5)]
+                got.setdefault((i, key_of(champ)), [champ, []])[1].append(bool(info["win"]))
+    out = []
+    for (role, key), (champ, wins) in sorted(got.items(), key=lambda x: -len(x[1][1])):
+        row = blind.get(f"{role}|{key}")
+        cost = numbers(row, ("cost",)) if tests.get("show_cost") else None
+        out.append({"champ": art.name(champ), "role": ROLE_NAMES[role], "games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "mastery": points.get(key),
+                    "overall": numbers(row) if tests.get("show_overall") else None, "cost": cost["cost"] if cost else None})
+    return out
+
+
+def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict, draft: dict) -> dict:
     """One game, from what game_report.prepare worked out."""
     g, info, m, us, champs, lead = d["g"], d["info"], d["m"], d["us"], d["champs"], first_to_watch(d["swings"])
     names = [n if ok else "Sub" for n, ok in zip(info["names"], info["roster"])]
@@ -89,10 +149,10 @@ def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict) ->
             "chance": [round(float(v), 1) for v in d["wc"]], "swings": [swing_data(d, x, lead) for x in d["swings"]],
             "first": next((i for i, x in enumerate(d["swings"]) if x is lead), None), "players": people, "habits": habit_rows(m, bench["typical"]),
             "firsts": [{"label": levers["levers"][k]["label"], "us": bool(m[k]), "pro": f"{levers['levers'][k]['check']['win']:.0f}%"} for k in FIRSTS if m.get(k) is not None],
-            "swap": swap_text(m, pro_map)}
+            "swap": swap_text(m, pro_map), "draft": draft}
 
 
-def player_data(games: list[dict], past: list, pros: dict, art: Art) -> list[dict]:
+def player_data(games: list[dict], past: list, pros: dict, art: Art, tests: dict) -> list[dict]:
     """The roster, most games first, against the average pro as in the team summary. Too few games in a role: no stats yet."""
     seats = Counter(n for g in games for n, ok in zip(g["info"]["names"], g["info"]["roster"]) if ok)
     out = []
@@ -108,7 +168,7 @@ def player_data(games: list[dict], past: list, pros: dict, art: Art) -> list[dic
                 z = (-1 if k in FEWER else 1) * (p["mean"][k] - pro["mean"][k]) / max(pro["sd"][k], 1e-6)
                 stats.append({"label": label, "you": f.format(p["mean"][k]), "pro": f.format(pro["mean"][k]), "shade": -1 if z <= -SHORT else 1 if z >= 0 else 0, "far": arrow_count(p["mean"][k], pro, k)})
             work = [{"text": f"{compare(k, p, pros)}.{aim(k, p)}", "tip": tip} for k, tip in p["work"]]
-        out.append({"name": n, "role": role, "games": count, "champ": art.name(champ), "stats": stats, "work": work})
+        out.append({"name": n, "role": role, "games": count, "champ": art.name(champ), "stats": stats, "work": work, "champions": champion_data(n, games, art, tests)})
     return out
 
 
@@ -124,21 +184,53 @@ def practice_data(p: dict | None) -> dict | None:
             "verdict": p["verdict"], "tip": p["tip"]}
 
 
-def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Art, practice: dict | None = None, now: dt.datetime | None = None) -> dict:
-    """Everything the page reads, from all saved games."""
+def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Art, practice: dict | None = None, now: dt.datetime | None = None, tests: dict | None = None) -> dict:
+    """Everything the page reads, from all saved games. `tests` is what `optional` found."""
+    tests = tests or {}
     now, order = now or dt.datetime.now(), sorted(games, key=lambda g: g["info"]["date"])
     past: list = []
-    done, champs = [], set()
+    done, champs, earlier = [], set(), Counter()
     for number, g in enumerate(order, 1):
         info = {**g["info"], "when": day(dt.datetime.fromtimestamp(g["info"]["date"] / 1000))}
         d = prepare(g, info, bench, pro_map, art, past)
-        done.append(game_data(number, d, bench, pro_map, levers))
+        done.append(game_data(number, d, bench, pro_map, levers, draft_data(g, d["us"], earlier, tests)))
         champs.update(d["champs"])
         past += game_rows(g)  # only now, so a game is never compared with itself or a later one
+        earlier.update((n, key_of(c)) for n, ok, c in zip(info["names"], info["roster"], info["champs"][d["us"]:]) if ok)
     wins = [bool(g["info"]["win"]) for g in order]
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": player_data(games, past, bench["players"], art), "games": done[::-1]}
+            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": player_data(games, past, bench["players"], art, tests), "mastery": tests.get("mastery_day"), "games": done[::-1], "draft_note": (tests or {}).get("note", "Draft win chance and matchup numbers are still being tested.")}
+
+
+def load(path: Path) -> dict:
+    """An optional results file. Missing or half-written counts as not there."""
+    try:
+        got = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+    return got if isinstance(got, dict) else {}
+
+
+def optional(root: Path, champions: dict[str, str]) -> dict:
+    """Mastery, draft checks and matchups, as far as they exist and passed. `champions` turns Riot's champion numbers into names."""
+    out: dict = {}
+    saves = sorted((root / "data" / "mastery").glob("*.json"), key=lambda f: int(f.stem))
+    if saves and (points := load(saves[-1])):
+        names = Counter(who.split("#")[0] for who in points)  # games hold the name without its tag, so two people with one name can't be told apart
+        out["mastery"] = {n: {champions[i]: p for i, p in got.items() if i in champions} for who, got in points.items() if names[n := who.split("#")[0]] == 1}
+        out["mastery_day"] = day(dt.datetime.fromtimestamp(int(saves[-1].stem)))
+    passed = {k for k, v in load(root / "reports" / "draft_checks.json").get("checks", {}).items() if v.get("pass") is True}
+    facts = load(root / "data" / "draft" / "facts.json")
+    if passed and facts:
+        out |= {"passed": passed, "facts": facts}
+    m = load(root / "data" / "draft" / "matchups.json")
+    out |= {"blind": m.get("blind", {}), "show_overall": m.get("pass_strength") is True, "show_cost": m.get("pass_matchups") is True}
+    if out["show_cost"]:
+        out["pairs"] = m.get("pairs")
+    elif m:
+        out["note"] = "Matchup numbers were tested and did not predict new games well enough, so they are left out. The draft win chance is still being tested."
+    return out
 
 
 def page(data: dict, template: str) -> str:
@@ -157,10 +249,12 @@ def main() -> None:
     if not games:
         raise SystemExit("no games yet; run python -m flexreview.pull_stack first")
     bench, pro_map, levers = (json.loads((ROOT / "reports" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
+    art = Art()
+    champions = {c["key"]: key_of(c["id"]) for c in json.loads((art.dir / "champion.json").read_text(encoding="utf-8"))["data"].values()}
     practice = current(sorted(games, key=lambda g: g["info"]["date"]))
     out = ROOT / "reports" / "private" / "flex_review.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(collect(games, bench, pro_map, levers, Art(), practice), template.read_text(encoding="utf-8")), encoding="utf-8")
+    out.write_text(page(collect(games, bench, pro_map, levers, art, practice, tests=optional(ROOT, champions)), template.read_text(encoding="utf-8")), encoding="utf-8")
     print(f"wrote {out} ({len(games)} games, {out.stat().st_size / 1e6:.1f} MB)")
 
 
