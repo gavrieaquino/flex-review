@@ -208,3 +208,14 @@ This is a design choice, not a finding: whether experience goes with winning is 
 
 No numbers changed. Research code moved to `flexreview/research/`, result files to `reports/results/`, plans to `docs/plans/` and the pro findings to `docs/`.
 What runs after a session kept its place and its commands. Older entries now show the new paths.
+
+## 2026-12-25 · Entry 19: a Patterns page
+
+The owner approved three additions, on one page for now: a recap of each session, how we lose, and where we stand before dragon and Baron.
+The rules were written in `docs/plans/patterns.md` and committed before anything was counted.
+
+- **How we lose:** 29 of 51 losses were thrown leads (over 70% at some point) and 16 were behind early and never back. The teams we beat lose to us in about the same mix (53% and 38%),
+  so no type is clearly ours. The Baron type caught only one loss, because most Baron losses had already counted as thrown leads.
+- **Before dragon:** we have 2.1 players there on average, pros 2.0. No role is far off.
+- **Before Baron:** we have 1.8, our opponents 1.2 and pros 2.0. Our mid is there 30% of the time (pros 40%) and our bot laner 27% (pros 35%). That is 125 Barons, and nothing was tested.
+- Pro numbers come from the new `reports/results/pro_setup.json`. Its counts and take rates match `pro_map.json`.

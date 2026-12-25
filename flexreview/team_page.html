@@ -258,7 +258,32 @@ figcaption { margin-top: 6px; }
 .draft th:last-child, .draft td:last-child { width: 38%; }
 .word.wrap { white-space: normal; }
 .nowrap { white-space: nowrap; }
+#recap { margin-top: 24px; }
 .note { margin-top: 8px; }
+
+/* Patterns */
+.lead { max-width: 70ch; margin-bottom: 20px; }
+.nowrap { white-space: nowrap; }
+#recap { margin-top: 24px; }
+.columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; margin-top: 28px; }
+.columns.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.columns h3 { margin-bottom: 12px; }
+.loss { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
+.loss > .big { font-size: 4rem; line-height: .9; }
+.bars > div { display: flex; gap: 8px; align-items: center; }
+.bars > div > span:first-child { flex: 0 0 40px; }
+.bars i { flex: none; height: 10px; min-width: 2px; }
+.bars .us { background: var(--good); }
+.bars .them { background: var(--bad); }
+summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.setup + .setup { margin-top: 56px; }
+.maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.maps .map { max-width: none; }
+.map .heat { position: absolute; inset: 0; width: 100%; height: 100%; }
+.heat.us { fill: var(--good); }
+.heat.them { fill: var(--bad); }
+.heat.pros { fill: #fff; }
+@container (max-width: 800px) { .columns, .columns.two { grid-template-columns: minmax(0, 1fr); } .loss { grid-template-columns: 70px minmax(0, 1fr); } .loss .bars { grid-column: 1 / -1; } .maps { gap: 6px; } }
 
 /* A small ? that says where a number comes from */
 .why { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px; padding: 0; vertical-align: 2px; background: none; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font: 600 11px/1 var(--font); text-transform: none; letter-spacing: 0; }
@@ -440,6 +465,13 @@ const DATA = /*DATA*/null;
     room: `Side, champion strength, and the role, damage and tank checks added together. Learned from ${NEAR} It passed on a second try and names the winner about 56% of the time.`,
     side: `How often each side won in ${NEAR}`,
     strength: `How much each champion adds or costs, ours minus theirs, from ${NEAR} An empty seat counts as the usual pick there.`,
+    losses: `Riot's match data for our games, sorted by our win chance each minute. The first type that fits is used. "Them" is the same sorting of the games we won, from the other team's side.`,
+    setups: `Everyone's last saved position at least 15 seconds before each dragon or Baron fell. "There" is within 3,500 units of the pit, about a quarter of the map's width. Pros: ${PRO}.`,
+    took: "How often a team got the dragon or Baron when it had more, equal or fewer players there. A link, not proof: teams that are winning also get there first.",
+    session: `${OURS}. Games less than 3 hours apart are one session. "Usual" is our average over all games before it. A few games is a small sample.`,
+    again: "A team habit as bad as the typical losing pro team, or the same advice for the same player, in at least two games and more than half of the session.",
+    better: "At least half of our usual game-to-game spread better than our average before that session. One good night can still be luck.",
+    watch: `The biggest drops in our win chance in the session, one per game where possible. The chance comes from ${PRO}.`,
     make: "Three team checks that go with losing: someone outside their champion's usual roles, nearly all one damage type, and no tank. From the same games. Until a team is full, the last two count as usual.",
     rate: `How often the champion wins for everyone, from ${NEAR} Evened out for side and team mates, and small samples are pulled towards 50%.`,
     bans: `How strong the champion is and how often it is picked in the roles they have open, from ${NEAR}`,
@@ -541,7 +573,7 @@ const DATA = /*DATA*/null;
   const same = (a, b) => a === b || Boolean(a && b && toHash(a) === toHash(b));
   // Three pages in one file. A game or player opens over the page you are on; a link to one also picks the page it belongs to.
   let view = "overview";
-  const VIEWS = [["overview", "Overview"], ["games", "Games"], ...(DATA.room ? [["draft", "Draft room"]] : [])];
+  const VIEWS = [["overview", "Overview"], ["games", "Games"], ["patterns", "Patterns"], ...(DATA.room ? [["draft", "Draft room"]] : [])];
   function viewOf(v) { return v ? (v.type === "game" ? "games" : "overview") : (VIEWS.find(x => "#" + x[0] === location.hash) || VIEWS[0])[0]; }
   function turnTo(name) {
     const changed = name !== view;
@@ -664,11 +696,67 @@ const DATA = /*DATA*/null;
             h("option", { value: "" }, "All players"), players.map(p => h("option", { value: p.name }, show(p.name)))) : null,
           h("p", { class: "small muted", id: "shown", role: "status" })),
         h("ul", { class: "cards" }, games.map(gameCard)))),
+      h("div", { class: "view", id: "view-patterns" }, patternSections()),
       room ? h("div", { class: "view", id: "view-draft" }, roomSection()) : null,
       h("footer", { class: "small muted" }, h("p", null, "Flex review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."))].flat().filter(Boolean));
     drawRoom();
     gliding(page.querySelector(".filters .choices"), "choices");
     applyFilter();
+  }
+
+  /* Patterns: a session recap, how we lose, and where we stand before dragon and Baron */
+  const toGame = (id, tab, cls, ...kids) => { const v = { type: "game", id, tab, who: null }; return h("a", { class: cls, href: toHash(v), on: opens(() => v) }, ...kids); };
+  function toMoment(id, i) {
+    go({ type: "game", id, tab: "moments", who: null });
+    const m = $("moment-" + i);
+    if (m) { m.scrollIntoView({ block: "start" }); m.querySelector("h4").focus({ preventScroll: true }); }
+  }
+  function recap(x) {
+    const p = DATA.practice, n = x.ids.length, times = c => `${c} of ${plural(n, "game")}`, none = text => h("p", { class: "muted" }, text);
+    const again = [...list(x.habits).map(a => ["Whole team", a.label, a.count]), ...list(x.players).map(a => [a.name, a.title, a.count])];
+    return [
+      h("p", { class: "record num" }, h("span", { class: "big" }, `${x.wins}\u2013${n - x.wins}`), h("span", null, `${plural(x.wins, "win")} and ${plural(n - x.wins, "loss", "losses")}, starting ${show(x.when)} at ${show(x.from)}.`)),
+      h("div", { class: "columns" },
+        section(["Kept coming up", why("again")], again.length ? h("ul", { class: "points" }, again.map(a => h("li", { class: "row" }, h("span", null, h("strong", null, show(a[0])), ": ", show(a[1])), h("span", { class: "num small muted nowrap" }, times(a[2]))))) : none(n < 2 ? "Only one game, so nothing could repeat." : "Nothing repeated in most of the games.")),
+        section(["Better than usual", why("better")], list(x.better).length ? h("ul", { class: "points" }, x.better.map(b => h("li", { class: "row" }, h("span", null, show(b.label)), h("span", { class: "num" }, h("strong", { class: "tag good" }, show(b.now)), h("span", { class: "small muted" }, ` usual ${show(b.usual)}`))))) : none(n < 2 ? "One game is too few to compare." : "Nothing stood out."),
+          p && x.goal != null ? h("p", { class: "small muted note" }, `Practice goal, ${show(p.name)}: ${show(x.goal)} this session. Start ${show(p.start)}, target ${show(p.target)}.`) : null),
+        section(["Rewatch these", why("watch")], list(x.watch).length ? h("div", null, x.watch.map(w => h("button", { type: "button", class: "jump", on: { click: () => toMoment(w.id, w.swing) } }, h("strong", { class: "num" }, show(w.at)), h("span", null, show(w.title), h("span", { class: "word wrap small muted" }, show((games.find(g => g.id === w.id) || {}).headline))), h("span", { class: "num small muted nowrap" }, `${percent(w.before)} to ${percent(w.after)}`)))) : none("There were no big drops.")))];
+  }
+  function sessionSection(all) {
+    const box = h("div", { id: "recap" }), draw = i => box.replaceChildren(...recap(all[i]).flat().filter(Boolean));
+    draw(0);
+    return h("section", null, h("h2", null, "Session recap", why("session")),
+      h("select", { "aria-label": "Pick a session", on: { change: e => draw(+e.target.value) } }, all.map((x, i) => h("option", { value: i }, `${i ? "" : "Newest: "}${show(x.when)}, ${show(x.from)} (${plural(x.ids.length, "game")})`))), box);
+  }
+  function lossSection(all) {
+    const total = all.reduce((a, x) => a + x.count, 0), top = all.reduce((a, x) => x.count > a.count ? x : a, all[0]);
+    if (!total) return h("section", null, h("h2", null, "How we lose"), h("p", { class: "muted" }, "No losses yet."));
+    return h("section", null, h("h2", null, "How we lose", why("losses")),
+      h("p", { class: "lead" }, `Most common: ${top.title.toLowerCase()}, ${top.count} of ${plural(total, "loss", "losses")}. `, all.some(x => x.clear) ? "" : "No type is clearly more common for us than for the teams we beat, so this looks like how games near our rank go."),
+      h("ul", { class: "points losses" }, all.map(x => h("li", null,
+        h("div", { class: "loss" }, h("span", { class: "big num" }, count(x.count)), h("div", null, h("h3", null, show(x.title)), h("p", { class: "small muted" }, show(x.text))),
+          h("div", { class: "bars num small" }, [["Us", x.share, "us"], ["Them", x.theirs, "them"]].map(([a, v, c]) => h("div", null, h("span", null, a), h("i", { class: c, style: { width: v * .6 + "%" } }), h("span", null, v + "%"))), x.clear ? h("p", null, "A clear difference.") : null)),
+        list(x.games).length ? h("details", null, h("summary", null, `See ${plural(x.games.length, "game")}`), h("ul", { class: "games-list" }, x.games.map(o => { const g = games.find(y => y.id === o.id); return g ? h("li", null, toGame(g.id, "moments", null, h("span", null, h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, `${show(g.when)}. ${o.drop ? "Biggest drop: " + o.drop.charAt(0).toLowerCase() + o.drop.slice(1) + "." : ""}`)))) : null; }))) : null))));
+  }
+  function heat(x, cls, label, top) {
+    const n = Math.sqrt(x.map.length), svg = s("svg", { class: "heat " + cls, viewBox: `0 0 ${n} ${n}`, "shape-rendering": "crispEdges", "aria-hidden": "true" });
+    x.map.forEach((v, i) => { if (v > 1) svg.append(s("rect", { x: i % n, y: Math.floor(i / n), width: 1, height: 1, "fill-opacity": Math.min(1, Math.sqrt(v / top)).toFixed(2) })); });
+    return h("figure", null, h("div", { class: "map", role: "img", "aria-label": `Map of where ${label.toLowerCase()} stood. ${x.players} players were near the pit on average.` }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null, svg),
+      h("figcaption", null, h("strong", null, label), h("span", { class: "word small muted" }, `${x.players} there on average`)));
+  }
+  function setupBlock(o) {
+    const who = [["Us", o.us, "us"], ["Opponents", o.them, "them"], ["Pros", o.pro, "pros"]], top = Math.max(...who.flatMap(w => w[1].map)), name = o.name === "Baron" ? "Baron" : "dragon";
+    const table = (first, key, rows) => h("table", null, h("thead", null, h("tr", null, h("th", { scope: "col" }, first, why(key)), who.map(w => h("th", { scope: "col" }, w[0])))), h("tbody", null, rows));
+    const seats = [["top", "Top"], ["jng", "Jungle"], ["mid", "Mid"], ["bot", "Bot"], ["sup", "Support"]];
+    return h("div", { class: "setup" }, h("h3", null, show(o.name)), h("div", { class: "maps" }, who.map(w => heat(w[1], w[2], w[0], top))),
+      h("div", { class: "columns two" },
+        table("There before it", "setups", [...seats.map(([k, label]) => h("tr", null, h("th", { scope: "row" }, label), who.map((w, i) => h("td", null, i ? w[1].there[k] + "%" : h("strong", null, w[1].there[k] + "%"))))), h("tr", null, h("th", { scope: "row" }, "Still in base"), who.map(w => h("td", null, w[1].home + "%")))]),
+        table(`Took the ${name} with`, "took", [["more", "More players there"], ["same", "The same number"], ["fewer", "Fewer players"]].map(([k, label]) => h("tr", null, h("th", { scope: "row" }, label), who.map((w, i) => { const t = w[1].took[k]; return h("td", null, t.took == null ? "None" : i ? t.took + "%" : h("strong", null, t.took + "%"), small(plural(t.n, "time"))); }))))));
+  }
+  function patternSections() {
+    const d = DATA.patterns || {}, all = list(d.sessions);
+    if (!all.length) return h("section", null, h("h2", null, "Patterns"), h("p", { class: "muted" }, "No games yet."));
+    return [sessionSection(all), lossSection(list(d.losses)), list(d.setups).length ? h("section", null, h("h2", null, "Before dragon and Baron", why("setups")), h("p", { class: "lead" }, "Brighter means someone stood there more often. Our base is always bottom left."), d.setups.map(setupBlock)) : null];
   }
 
   /* Win chance chart */
