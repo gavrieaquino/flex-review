@@ -219,3 +219,4 @@ The rules were written in `docs/plans/patterns.md` and committed before anything
 - **Before dragon:** we have 2.1 players there on average, pros 2.0. No role is far off.
 - **Before Baron:** we have 1.8, our opponents 1.2 and pros 2.0. Our mid is there 30% of the time (pros 40%) and our bot laner 27% (pros 35%). That is 125 Barons, and nothing was tested.
 - Pro numbers come from the new `reports/results/pro_setup.json`. Its counts and take rates match `pro_map.json`.
+- The heat maps and three-column tables were hard to read, so the same day they became maps with the number of players in each place, and simple bars for us against pros.

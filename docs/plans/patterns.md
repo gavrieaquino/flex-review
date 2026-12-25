@@ -20,7 +20,7 @@ A gap is called clear only if a 99% range for the difference leaves out zero, si
 
 For every dragon and Baron: where all ten players stood at the last saved position at least 15 seconds before it fell, the same moment the game reports use.
 "There" means within 3,500 units of the pit, also as before. Red side games are mirrored around the pit, so our base is always bottom left.
-Shown for us, our opponents and pro teams: a map, the share of the time each role was there, and how often each side took it when it had more, equal or fewer players there.
+Shown for us and pro teams (opponents were dropped the same day to keep it simple): how many of the five were in each place (first drawn as a heat map, changed the same day because the owner found it hard to read), the share of the time each role was there, and how often each side took it when it had more, equal or fewer players there.
 
 ## Session recap
 

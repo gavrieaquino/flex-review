@@ -23,7 +23,7 @@ LOSSES = {  # each type in the order it is tried
     "slow": ("Slipped away", "None of the above. It got worse bit by bit."),
 }
 Z99 = 2.576
-CELLS, SIZE = 22, 14900  # the set-up maps are drawn on a grid this fine
+PLACES = ("pit", "top", "mid", "bot", "ours", "theirs", "base")  # ours and theirs: the jungle and river on each half of the map
 HOURS = 3  # a longer break than this starts a new session
 BETTER = {"cs15": ("CS at 15, lanes and jungle", "{:.0f}", 1), "deaths15": ("Deaths before 15 minutes", "{:.1f}", -1), "alone": ("Times caught alone", "{:.1f}", -1), "there": ("Players there before dragon or Baron", "{:.1f}", 1)}
 
@@ -68,6 +68,13 @@ def how_we_lose(prepared: list[dict]) -> list[dict]:
              "clear": clear(len(ours[key]), n, theirs[key], k), "games": ours[key][::-1]} for key, (t, about) in LOSSES.items()]
 
 
+def place(x: float, y: float, there: bool) -> str:
+    """Where one player is, with our base at the bottom left. Near the pit comes first, whatever lane that is in."""
+    z = "pit" if there else zone(x, y)
+    home = x + y < 14900
+    return "theirs" if z == "base" and not home else ("ours" if home else "theirs") if z == "jungle" else z
+
+
 def setups(g: dict, us: int) -> list[dict]:
     """Every dragon and Baron: where our five stood, as if we were blue, who was near the pit, and whether we took it."""
     out, mine = [], 100 if us == 0 else 200
@@ -84,26 +91,19 @@ def setups(g: dict, us: int) -> list[dict]:
             spots.append((x, y))
         there = [near(f[i], PITS[kind]) for i in range(us, us + 5)]
         out.append({"kind": kind, "spots": spots, "there": there, "gap": sum(there) - sum(near(f[i], PITS[kind]) for i in range(5 - us, 10 - us)), "took": team == mine,
-                    "home": [zone(*s) == "base" for s in spots]})
+                    "places": [place(*s, near_) for s, near_ in zip(spots, there) if s[0] is not None]})
     return out
 
 
 def summary(found: list[dict]) -> dict:
-    """The map (players in each square per 1,000 set-ups, lightly smoothed), each role's share of the time there, and who took it."""
-    grid, n = np.zeros((CELLS, CELLS)), len(found)
-    for x, y in (s for o in found for s in o["spots"] if s[0] is not None):
-        col, row = (int(min(CELLS - 1, max(0, v * CELLS // SIZE))) for v in (x, SIZE - y))
-        grid[row, col] += 1
-    for axis in (0, 1):
-        pad = np.pad(grid, [(1, 1) if a == axis else (0, 0) for a in (0, 1)])
-        grid = (np.take(pad, range(CELLS), axis) + 2 * np.take(pad, range(1, CELLS + 1), axis) + np.take(pad, range(2, CELLS + 2), axis)) / 4
+    """How many of the five are in each place on average, each role's share of the time at the pit, and who took it."""
+    n, seen = len(found), Counter(p for o in found for p in o["places"])
     took = {}
     for name, fits in (("more", lambda v: v > 0), ("same", lambda v: v == 0), ("fewer", lambda v: v < 0)):
         got = [o["took"] for o in found if fits(o["gap"])]
         took[name] = {"n": len(got), "took": round(100 * sum(got) / len(got)) if got else None}
     share = [round(100 * sum(o["there"][i] for o in found) / max(1, n)) for i in range(5)]
-    return {"n": n, "map": [int(v) for v in np.round(1000 * grid / max(1, n)).ravel()], "there": dict(zip(ROLES, share)), "players": round(sum(sum(o["there"]) for o in found) / max(1, n), 1),
-            "home": round(100 * sum(sum(o["home"]) for o in found) / max(1, 5 * n)), "took": took}
+    return {"n": n, "places": {p: round(seen[p] / max(1, n), 1) for p in PLACES}, "there": dict(zip(ROLES, share)), "took": took}
 
 
 def by_kind(found: list[dict]) -> dict:
@@ -111,8 +111,8 @@ def by_kind(found: list[dict]) -> dict:
 
 
 def setup_data(prepared: list[dict], pro: dict) -> list[dict]:
-    us, them = (by_kind([o for d in prepared for o in setups(d["g"], d["us"] if ours else 5 - d["us"])]) for ours in (True, False))
-    return [{"name": name, "us": us[k], "them": them[k], "pro": pro[k]} for k, name in (("DRAGON", "Dragon"), ("BARON_NASHOR", "Baron"))]
+    us = by_kind([o for d in prepared for o in setups(d["g"], d["us"])])
+    return [{"name": name, "us": us[k], "pro": pro[k]} for k, name in (("DRAGON", "Dragon"), ("BARON_NASHOR", "Baron"))]
 
 
 def sessions(prepared: list[dict]) -> list[list[int]]:

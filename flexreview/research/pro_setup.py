@@ -18,7 +18,7 @@ def main() -> None:
     found = [o for f in files for g in [read(f)] for us in (0, 5) for o in setups(g, us)]  # one game in memory at a time
     out = {"games": len(files), **by_kind(found)}
     (ROOT / "reports" / "results" / "pro_setup.json").write_text(json.dumps(out) + "\n", encoding="utf-8")
-    print(len(files), {k: {a: b for a, b in v.items() if a != "map"} for k, v in out.items() if k != "games"})
+    print(len(files), {k: v for k, v in out.items() if k != "games"})
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ from collections import Counter
 
 import pytest
 
-from flexreview.patterns import by_kind, clear, kept, loss_type, sessions, setups
+from flexreview.patterns import by_kind, clear, kept, loss_type, place, sessions, setups
 from flexreview.timeline import PITS
 from tests.test_review import game as made_up
 from tests.test_team_page import DAY, data, game
@@ -41,9 +41,9 @@ def test_setups_mirror_red_side_around_the_pit():
         assert ((spot[0] - x0) ** 2 + (spot[1] - y0) ** 2 <= 3500**2) == there  # mirroring keeps the distance to the pit
     g["frames"][m][5][:2] = [14300, 14300]  # their fountain becomes the bottom left one
     x, y = setups(g, 5)[0]["spots"][0]
-    assert x < 1500 and y < 1500 and setups(g, 5)[0]["home"][0]
+    assert x < 1500 and y < 1500 and setups(g, 5)[0]["places"][0] == "base"
     one = by_kind(blue)["DRAGON"]
-    assert one["n"] == 1 and len(one["map"]) == 484 and sum(o["n"] for o in one["took"].values()) == 1
+    assert one["n"] == 1 and sum(one["places"].values()) == 5 and sum(o["n"] for o in one["took"].values()) == 1
 
 
 def test_a_long_break_starts_a_new_session():
@@ -70,3 +70,8 @@ def test_the_recap_matches_the_games():
         for w in s["watch"]:
             swing = by_id[w["id"]]["swings"][w["swing"]]
             assert (swing["title"], swing["before"], swing["after"]) == (w["title"], w["before"], w["after"]) and w["after"] < w["before"]
+
+
+def test_places():
+    spots = {"base": (500, 500), "theirs": (14300, 14300), "top": (1500, 9000), "mid": (7400, 7400), "ours": (4000, 8000)}
+    assert {k: place(*v, False) for k, v in spots.items()} == {k: k for k in spots} and place(7400, 7400, True) == "pit" and place(9000, 12000, False) == "theirs"
