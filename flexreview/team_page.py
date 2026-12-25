@@ -24,7 +24,7 @@ from flexreview.game_report import prepare
 from flexreview.moments import clock, death_runs, first_to_watch, player_lines, score, verdict
 from flexreview.paths import ROOT
 from flexreview.players import FEWER, SHORT, arrow_count, game_rows
-from flexreview.poster import ROLE_NAMES, Art, headline, spread
+from flexreview.poster import ROLE_NAMES, Art, headline
 from flexreview.practice import current, sentence
 from flexreview.replay import replay
 from flexreview.research.draft import KNOWN, NEW, key_of, wrong
@@ -32,7 +32,6 @@ from flexreview.team_summary import COLUMNS, aim, compare, pattern
 from flexreview.timeline import ROLES, read
 
 SLOT = "/*DATA*/null"  # where the data goes in the template
-MAP, TOKEN = 400, 34  # the map size and portrait size, in pixels, that overlapping portraits are nudged apart for
 FIRSTS = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron")
 RANGE = ("points", "low", "high", "games")
 CHECK_TEXT = {  # each check from draft.wrong: its name, then what to say when it went right and when it went wrong
@@ -47,25 +46,10 @@ def day(t: dt.datetime) -> str:
     return f"{t.day} {t:%B %Y}"
 
 
-def map_data(g: dict, x: dict, us: int, champs: list[str]) -> dict:
-    """What poster.game_map draws, in percent from the top left: everyone just before it went off, and each death."""
-    def at(a: float, b: float) -> list[float]:
-        return [a / 14870 * MAP, MAP - b / 14980 * MAP]
-
-    def percent(p: list[float]) -> dict:
-        return {"x": round(100 * p[0] / MAP, 1), "y": round(100 * p[1] / MAP, 1)}
-
-    f = g["frames"][x["snap"]]
-    seen = [i for i in range(10) if f[i][0] is not None]
-    spots = spread([at(*f[i][:2]) for i in seen], TOKEN * 0.86, MAP)
-    return {"people": [{"champ": champs[i], "us": us <= i < us + 5, **percent(p)} for i, p in zip(seen, spots)],
-            "deaths": [{"us": us < k[2] <= us + 5, **percent(at(k[4], k[5]))} for k in g["kills"] if x["start"] <= k[0] <= x["to"] * 60 and k[4]]}
-
-
 def swing_data(d: dict, x: dict, lead: dict | None) -> dict:
     kills = f" Kills went {x['fight']}." if x is lead and x["fight"] and "fighting" not in x["title"] else ""
     return {"at": clock(x["start"]), "good": x["move"] > 0, "title": x["title"], "story": x["story"] + kills, "pro": x["pro"], "before": round(x["before"]),
-            "after": round(x["after"]), "start": round(max(0, x["start"])), "from": x["from"], "to": x["to"], "map": map_data(d["g"], x, d["us"], d["champs"])}
+            "after": round(x["after"]), "start": round(max(0, x["start"])), "from": x["from"], "to": x["to"]}
 
 
 def habit_rows(m: dict, typical: dict) -> list[dict]:

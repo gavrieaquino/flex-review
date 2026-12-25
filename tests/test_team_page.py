@@ -59,9 +59,7 @@ def test_the_shape_is_the_one_in_the_plan():
         assert [set(t) for t in g["team"]] == [{"name", "role", "champ", "mine"}] * 5 and len(g["against"]) == 5
         assert not {t["champ"] for t in g["team"]} & set(g["against"]) and all(0 <= v <= 100 for v in g["chance"])
         for x in g["swings"]:
-            assert set(x) == {"at", "good", "title", "story", "pro", "before", "after", "start", "from", "to", "map"} and set(x["map"]) == {"people", "deaths"}
-            assert all(set(p) == {"champ", "us", "x", "y"} and 0 <= p["x"] <= 100 and 0 <= p["y"] <= 100 for p in x["map"]["people"])
-            assert sum(p["us"] for p in x["map"]["people"]) == 5 and all(set(k) == {"us", "x", "y"} for k in x["map"]["deaths"])
+            assert set(x) == {"at", "good", "title", "story", "pro", "before", "after", "start", "from", "to"}
         for p in g["players"]:
             assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm", "tilt"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
             assert all(set(s) == {"label", "you", "pro", "usual", "shade", "far", "at", "usual_at"} for s in p["stats"])

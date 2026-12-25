@@ -288,3 +288,11 @@ All asked for by the owner. The rules were committed before counting (`docs/plan
 - **Replay:** each game can be played on the map, with the chart moving along. Movement between saved minutes is a straight-line guess.
 - **Pro twins:** each player page names the pro who comes out most alike and one to look up for each main champion. Names only, as the owner asked. A few champions were only played once by a pro.
 - **Habits page:** the owner found the list of closed questions clunky. Each habit is now open, with the finding on the left and the numbers on the right. The maps of our deaths and of pro wards share one role picker.
+
+## 2026-12-25 · Entry 27: a clearer page
+
+The owner still found the page clunky, so it was checked against published guidance on hierarchy, grouping and dashboards. No number was recalculated.
+
+- **What was wrong:** headings, numbers and text were all equally loud, sections were only held apart by lines, shares were in tables, and a game had two maps squeezed into half the window.
+- **What changed:** each heading on Habits is now the finding itself, on a tile with its proof. Shares are bars with a white line for pros. A game opens on the moment that cost the most, with the
+  other big moments beside the map. On smaller windows a game covers the page. The rules are in `docs/plans/team_page.md`.

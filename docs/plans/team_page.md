@@ -84,3 +84,11 @@ The page does the same sums as `draft_room.chance`.
 - `patterns.throws`, `patterns.deaths`: from `flexreview/throws.py` and `flexreview/deaths.py`, next to pros in `reports/results/pro_habits.json`.
 - Each game has `replay` (`flexreview/replay.py`): places each minute, kills and what was taken, our five first. Each swing has `start`, in seconds.
 - Each player has `twin` (`flexreview/twins.py`), or nothing without `data/pro_styles.json`.
+
+**Layout rules, from the redesign the same night.** They replace the older ones above where they differ.
+
+- One loud thing per page. The display font is only for a result, a streak or a key number. Headings are plain sentences that say the finding.
+- Things that belong together share a grey tile. Lines are for rows inside a list.
+- A share is a bar with a white line where pros are, not a table.
+- Under 1,100 pixels a game or player covers the page. Above that it opens at the side.
+- A game has one map, the replay, and pressing a big moment plays it there.

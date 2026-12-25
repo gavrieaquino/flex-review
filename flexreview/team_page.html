@@ -14,12 +14,13 @@
    something: blue is a gain, good or us, red is a drop, needs work or them. Restyle the page from here. */
 :root {
   --bg: #000000;
-  --surface: #000000;
-  --text: #ffffff;
-  --muted: #a8a8a8;
-  --line: #3a3a3a;
-  --good: #4c7dff;          /* the same blue and red as the posters */
-  --bad: #ff4a3d;
+  --surface: #161618;       /* a tile: things that belong together sit on one */
+  --raised: #232326;        /* something to press on a tile */
+  --text: #f2f2f2;
+  --muted: #a3a3a8;
+  --line: #2e2e32;
+  --good: #6c95ff;          /* the same blue and red as the posters */
+  --bad: #ff5a4d;
   --well: #3ddc84;          /* mastery only: a champion the player knows well */
   --dim: #6e6e6e;           /* losses in the season strip */
   --big: Impact, "HelveticaNeue-CondensedBlack", "AvenirNextCondensed-Heavy", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", sans-serif;
@@ -43,10 +44,11 @@ body { margin: 0; background: var(--bg); color: var(--text); font: var(--text-si
 h1, h2, h3, h4, p, dl, dd, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1 { font-size: 1rem; font-weight: 600; }
-h2, h3, .big { font-family: var(--big); font-weight: 400; text-transform: uppercase; text-wrap: balance; }
-h2 { font-size: clamp(2.25rem, 5cqw, 3.5rem); line-height: .95; }
-h3 { font-size: 1.625rem; line-height: 1; }
-h4 { font-size: 1.0625rem; font-weight: 600; }
+/* Three sizes of text. The display font is only for the page's one big thing: a streak, a result, a key number. */
+.big { font-family: var(--big); font-weight: 400; text-transform: uppercase; text-wrap: balance; }
+h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+h4 { font-size: 1rem; font-weight: 600; }
 a { color: inherit; }
 img { display: block; }
 button, select { font: inherit; color: inherit; }
@@ -92,7 +94,7 @@ section > h2 { margin-bottom: 20px; }
 .record .big { font-size: clamp(5rem, 15cqw, 11rem); line-height: .86; }
 
 /* Practice goal */
-.practice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px 48px; align-items: start; }
+.practice { padding: clamp(20px, 3cqw, 32px); background: var(--surface); border-radius: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px 48px; align-items: start; }
 .practice p { max-width: 60ch; }
 .facts { display: flex; gap: 0 28px; align-items: flex-end; }
 .facts dt { color: var(--muted); font-size: var(--small-size); }
@@ -138,11 +140,11 @@ span.face { display: inline-flex; align-items: center; justify-content: center; 
 .glide > button[aria-pressed="true"], .glide > button[aria-selected="true"] { color: var(--bg); font-weight: 600; }
 
 .filters { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 20px; }
-.choices { display: flex; border: 1px solid var(--dim); }
+.choices { display: flex; overflow: hidden; background: var(--raised); border-radius: 6px; }
 .choices button { min-height: 44px; min-width: 64px; padding: 8px 16px; background: none; border: 0; }
-.button, select { min-height: 44px; padding: 8px 16px; background: var(--bg); border: 1px solid var(--dim); border-radius: 0; }
+.button, select { min-height: 44px; padding: 8px 16px; background: var(--raised); border: 0; border-radius: 6px; }
 .button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: transform 160ms var(--curve); }
-.button.main { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.button.main { background: var(--text); color: #000; font-weight: 600; }
 select { max-width: 100%; }
 
 /* Panel */
@@ -154,16 +156,20 @@ select { max-width: 100%; }
 .panel-bar button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 0; transition: transform 160ms var(--curve); }
 .panel-bar button[aria-disabled="true"] { opacity: .3; cursor: default; }
 .panel-title { padding: 0 var(--space) 14px; }
-.panel-title h2 { font-size: clamp(2.75rem, 5vw, 4rem); line-height: .9; margin-bottom: 8px; }
+.panel-title h2 { font-family: var(--big); font-weight: 400; text-transform: uppercase; font-size: clamp(2.75rem, 5vw, 4rem); line-height: .9; margin-bottom: 8px; }
 .panel-title h2:focus { outline: none; }
 .choices button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
-.panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px var(--space) calc(32px + env(safe-area-inset-bottom)); }
+.panel-body { container-type: inline-size; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px var(--space) calc(32px + env(safe-area-inset-bottom)); }
 .panel-body:focus-visible { outline-offset: -3px; }
 .panel-body > * + * { margin-top: 36px; }
 .panel-body section > h3 { margin-bottom: 12px; }
 
+@media (min-width: 1100px) { .panel-open .page { margin-right: var(--panel-width); } }
+@media (max-width: 1099.98px) {
+  .panel { left: 0; width: auto; border-left: 0; }
+  html.panel-open, .panel-open body { overflow: hidden; }
+}
 @media (min-width: 760px) {
-  .panel-open .page { margin-right: var(--panel-width); }
   .panel-bar, .panel-body { padding-left: 24px; }
   .panel-body { padding-right: 24px; }
   .panel-title { padding-inline: 24px; }
@@ -171,8 +177,6 @@ select { max-width: 100%; }
 @media (max-width: 759.98px) {
   .view > section, .page > footer { margin-top: 48px; }
   .view > section:first-child { margin-top: 28px; }
-  .panel { left: 0; width: auto; border-left: 0; }
-  html.panel-open, .panel-open body { overflow: hidden; }
   .champions.full .face { display: none; }  /* five columns need the room */
   .people { grid-template-columns: 1fr 1fr; }
   .people > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -194,16 +198,19 @@ tbody th { font-weight: 400; }
 .chart .number { font-weight: 600; }
 .readout { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
 .readout .big { font-size: 2.5rem; line-height: 1; }
-.jump { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
+.jump { border-radius: 0; display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
 .jump span:nth-child(2) { flex: 1; }
 
-.moment { scroll-margin-top: 12px; }
-.moment + .moment { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
-.moment-parts { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: flex-start; }
-.moment-parts > div { flex: 1 1 200px; }
-.moment-parts > figure { flex: 0 1 220px; }
-.moment h4 { font-size: 1.25rem; }
-.map { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; overflow: hidden; background: #111; }
+/* The replay, with its moments beside it when there is room */
+.watch { display: grid; gap: 28px 40px; }
+@container (min-width: 720px) { .watch { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.moments li + li { margin-top: 8px; }
+.moment { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 14px 16px; background: var(--surface); border: 0; border-radius: 6px; text-align: left; }
+.moment .what > span { display: block; }
+.moment .story { margin-top: 4px; }
+.moment .tag { color: var(--muted); font-size: var(--small-size); }
+@media (hover: hover) { .moment:hover, .watch-one:hover { background: var(--raised); } }
+.map { border-radius: 6px; position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; overflow: hidden; background: #111; }
 .map > .ground { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(.5); }
 .map .pin { position: absolute; transform: translate(-50%, -50%); }
 .map .pin .face { width: 24px; height: 24px; font-size: 8px; }
@@ -297,57 +304,69 @@ dl.score dd { font-size: 1.75rem; line-height: 1.1; }
 .source { margin-top: 18px; }
 
 /* Patterns */
-.lead { max-width: 70ch; margin-bottom: 20px; }
 .nowrap { white-space: nowrap; }
 #recap { margin-top: 24px; }
 .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; margin-top: 28px; }
 .columns h3 { margin-bottom: 12px; }
 .columns h4 { margin-bottom: 12px; }
-.setup + .setup { margin-top: 56px; }
-.setup > h3 { margin-bottom: 6px; }
 .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
 .maps .map { max-width: none; }
 .maps .ground { filter: grayscale(1) contrast(1.1) brightness(.3); }
 .maps figcaption { margin-bottom: 8px; font-size: 1.5rem; }
-.spot { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; text-align: center; white-space: nowrap; font-size: 13px; line-height: 1.2; }
-.spot b { display: grid; place-items: center; background: #000; border: 2px solid var(--muted); border-radius: 50%; font-size: 15px; }
-.spot span { padding: 0 4px; background: #000; }
-.spot.main b { font-size: 22px; border-color: #fff; }
-.us .spot.main b { background: var(--good); color: #fff; }
-.pros .spot.main b { background: #fff; color: #000; }
 @container (max-width: 800px) { .columns, .columns.two { grid-template-columns: minmax(0, 1fr); } .maps { max-width: 480px; } }
 @container (max-width: 560px) { .maps { grid-template-columns: minmax(0, 1fr); } }
 
-/* Habits: the finding on the left, what it looks like on the right */
-.habit { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 64px; }
-.games-list .go { margin-left: auto; text-decoration: underline; text-underline-offset: 4px; }
-.habit + .habit::before { content: ""; grid-column: 1 / -1; height: 1px; margin-bottom: 32px; background: var(--line); }
-.habit .say > * + * { margin-top: 14px; }
-.habit h2 { margin-bottom: 0; }
-.finding { font-size: 1.25rem; line-height: 1.4; text-wrap: pretty; }
-.proof > * + * { margin-top: 28px; }
-.proof h4 { margin-bottom: 10px; }
-.proof h4 + .games-list { margin-top: 0; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 48px; }
-.pair .setup + .setup { margin-top: 0; }
-.bars li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3em; gap: 12px; align-items: center; min-height: 44px; border-top: 1px solid var(--line); }
-.bars li:first-child { border-top: 0; }
-.bars .num { text-align: right; }
-.bars .bar { height: 14px; background: #1f1f1f; }
-.bars i { display: block; height: 100%; background: var(--dim); }
-.bars .us { font-weight: 600; }
+/* Habits: a board of tiles. Each heading is the finding, and the picture under it is the proof. */
+.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.tile { grid-column: 1 / -1; padding: clamp(20px, 3cqw, 32px); background: var(--surface); border-radius: 10px; }
+.tile.most { grid-column: span 8; }
+.tile.rest { grid-column: span 4; }
+.board .tile > h2 { max-width: 34em; margin-bottom: 0; }
+.tile > .sub { max-width: 62ch; margin-top: 8px; color: var(--muted); }
+.tile > * + .proof { margin-top: 24px; }
+.proof > * + * { margin-top: 24px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; }
+.pair h3, .proof > h3 { margin-bottom: 12px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
+.bars li + li { margin-top: 14px; }
+.bars .num { font-weight: 600; }
+.bars .num .muted { font-weight: 400; }
+.bar { position: relative; grid-column: 1 / -1; height: 8px; background: var(--raised); border-radius: 4px; }
+.bar i { display: block; height: 100%; background: #8a8a90; border-radius: 4px; }
+.bar b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 2px var(--surface); }
 .bars .us i { background: var(--text); }
+.bars .bad i { background: var(--bad); }
+.bars .good i { background: var(--good); }
+.bars .bad, .bars .good { color: inherit; font-weight: 400; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: var(--small-size); }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.key i { width: 12px; height: 12px; border-radius: 2px; }
+.key .tick { width: 3px; height: 14px; background: #fff; border-radius: 0; }
+.watch-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.watch-one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; height: 100%; padding: 14px 16px; background: var(--raised); border-radius: 6px; text-decoration: none; }
+.watch-one .small { grid-column: 1; }
+.watch-one svg { grid-column: 2; grid-row: 1 / span 2; width: 14px; height: 16px; }
+@media (hover: hover) { .tile .watch-one:hover { background: #2f2f33; } }
 .map-picks { display: flex; flex-wrap: wrap; gap: 12px; }
-.marks { margin-top: 12px; }
+.tile .maps { max-width: 880px; padding-top: 0; }
+.tile .maps figcaption { margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
 .map.wards.deaths path { stroke: none; }
 .map.wards.deaths path.more { fill: var(--bad); fill-opacity: .5; }
 .map.wards.deaths path.fewer { fill: var(--good); fill-opacity: .5; }
 .map.wards.deaths text.us { fill: #fff; font-size: 17px; }
 .map.wards.deaths text.pros { fill: #fff; font-size: 11px; }
-#recap { margin-top: 0; }
+.under { margin-top: 8px; }
+.tile-foot { margin-top: 24px; }
 #recap .columns { margin-top: 0; }
-@container (max-width: 900px) { .habit { grid-template-columns: minmax(0, 1fr); } }
-@container (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } .map-picks .choices { width: 100%; } .map-picks button { flex: 1; min-width: 0; padding-inline: 4px; } }
+#recap h4 { color: var(--muted); font-size: var(--small-size); font-weight: 400; }
+.tile .points li { padding: 0; border: 0; }
+.tile .points li + li { margin-top: 12px; }
+.tile .jump { min-height: 44px; padding: 0; border: 0; }
+.tile .jump + .jump { margin-top: 8px; }
+.tilt-facts > div + div { margin-top: 18px; }
+.tilt-facts dd { font-size: 2.25rem; line-height: 1; }
+@container (max-width: 1000px) { .tile.most, .tile.rest { grid-column: 1 / -1; } }
+@container (max-width: 620px) { .board { gap: 12px; } .pair { grid-template-columns: minmax(0, 1fr); } .map-picks .choices { width: 100%; } .map-picks button { flex: 1 1 auto; min-width: 0; padding-inline: 4px; font-size: var(--small-size); white-space: nowrap; } }
 
 /* Replay */
 #replay { scroll-margin-top: 0; }
@@ -359,7 +378,7 @@ dl.score dd { font-size: 1.75rem; line-height: 1.1; }
 .cross::before, .cross::after { content: ""; position: absolute; inset: 8px 0; background: var(--pin); outline: 1px solid #000; }
 .cross::after { inset: 0 8px; }
 .film-bar { display: grid; grid-template-columns: 92px auto minmax(0, 1fr); gap: 14px; align-items: center; margin-block: 12px 20px; }
-.film-bar .big { font-size: 2rem; line-height: 1; min-width: 2.6em; }
+.film-bar .big { font-size: 1.75rem; line-height: 1; min-width: 2.6em; }
 .lookup td { width: 45%; }
 .plain.lookup { margin-top: 16px; }
 
@@ -462,7 +481,7 @@ const DATA = /*DATA*/null;
 (() => {
   const $ = id => document.getElementById(id);
   const page = $("page"), panel = $("panel"), body = $("panel-body"), root = document.documentElement;
-  const narrow = matchMedia("(max-width: 759.98px)");
+  const narrow = matchMedia("(max-width: 1099.98px)");
 
   // Every piece of text goes in as a text node, so names can never become markup.
   function fill(node, props, kids) {
@@ -741,9 +760,8 @@ const DATA = /*DATA*/null;
   const toGame = (id, cls, ...kids) => { const v = { type: "game", id, who: null }; return h("a", { class: cls, href: toHash(v), on: opens(() => v) }, ...kids); };
   function toMoment(id, i) {
     go({ type: "game", id, who: null });
-    const m = $("moment-" + i), f = m && m.closest("details");
-    if (f) f.open = true;
-    if (m) { m.scrollIntoView({ block: "start" }); m.querySelector("h4").focus({ preventScroll: true }); }
+    const g = games.find(x => x.id === id), x = g && list(g.swings)[i];
+    if (playing && x) playing.show(x.start - 15, x.to * 60);
   }
   function recap(x) {
     const p = DATA.practice, n = x.ids.length, times = c => `${c} of ${plural(n, "game")}`, part = (title, ...kids) => h("div", null, h("h4", null, title), ...kids), none = text => h("p", { class: "muted" }, text);
@@ -751,57 +769,50 @@ const DATA = /*DATA*/null;
     return h("div", { class: "columns" },
       part("Kept coming up", again.length ? h("ul", { class: "points" }, again.map(a => h("li", null, `${show(a[0])}: ${show(a[1]).toLowerCase()}`, h("span", { class: "word small muted" }, times(a[2]))))) : none(n < 2 ? "Only one game, so nothing could repeat." : "Nothing repeated in most of the games.")),
       part("Better than usual", list(x.better).length ? h("ul", { class: "points" }, x.better.map(b => h("li", null, `${show(b.label)}: ${show(b.now)}`, h("span", { class: "word small muted" }, `Usually ${show(b.usual)}`)))) : none(n < 2 ? "One game is too few to compare." : "Nothing stood out."),
-        p && x.goal != null ? h("p", { class: "small muted" }, `${show(p.name)} this session: ${show(x.goal)}. Our target is ${show(p.target)}.`) : null),
+        null),
       part("Rewatch these", list(x.watch).length ? x.watch.map(w => h("button", { type: "button", class: "jump", on: { click: () => toMoment(w.id, w.swing) } }, h("span", null, `${show(w.at)} ${show(w.title).charAt(0).toLowerCase() + show(w.title).slice(1)}`, h("span", { class: "word small muted" }, `In "${show((games.find(g => g.id === w.id) || {}).headline)}"`)))) : none("There were no big drops.")));
   }
-  // Every habit has the same shape: what we found on the left, what it looks like on the right.
-  const habit = (title, say, key, ...kids) => h("section", { class: "habit" }, h("div", { class: "say" }, h("h2", null, title), say, source(key)), h("div", { class: "proof" }, ...kids));
+  // Every habit is a tile: the finding as its heading, a line about it, then the picture.
+  const habit = (size, title, key, sub, ...kids) => h("article", { class: "tile " + size }, h("h2", null, title, why(key)), sub ? h("p", { class: "sub" }, sub) : null, h("div", { class: "proof" }, ...kids));
   function sessionSection(all) {
-    const box = h("div", { id: "recap" }), said = h("p", { class: "finding" }), draw = i => { const x = all[i], n = x.ids.length; said.textContent = `${plural(x.wins, "win")} and ${plural(n - x.wins, "loss", "losses")} on ${show(x.when)}.`; box.replaceChildren(recap(x)); };
+    const box = h("div", { id: "recap" }), title = h("span"), draw = i => { const x = all[i], n = x.ids.length; title.textContent = `${i ? show(x.when) : "Last session"}: ${plural(x.wins, "win")}, ${plural(n - x.wins, "loss", "losses")}`; box.replaceChildren(recap(x)); };
     draw(0);
-    return habit("Our last session", [said, h("label", { class: "pick-one" }, "Look at another ", h("select", { on: { change: e => draw(+e.target.value) } }, all.map((y, i) => h("option", { value: i }, `${show(y.when)}, ${plural(y.wins, "win")} of ${y.ids.length}`))))], "session", box);
+    return habit("most", title, "session", null, box, h("label", { class: "pick-one small muted" }, "Another session ", h("select", { on: { change: e => draw(+e.target.value) } }, all.map((y, i) => h("option", { value: i }, `${show(y.when)}, ${plural(y.wins, "win")} of ${y.ids.length}`)))));
   }
-  // Bars for a few shares in percent. The first one is us.
-  const bars = rows => h("ul", { class: "bars" }, rows.map(([label, share, text], i) => h("li", { class: i ? null : "us" }, h("span", null, label), h("span", { class: "bar" }, h("i", { style: { width: within(share, 0, 100) + "%" } })), h("span", { class: "num" }, text))));
+  // Bars in percent. `mark` puts a white line where pros are.
+  const bars = rows => h("ul", { class: "bars" }, rows.map(({ label, share, mark, cls }) => h("li", { class: cls }, h("span", null, label), h("span", { class: "num" }, share + "%", mark == null ? null : h("span", { class: "muted small" }, `  pros ${mark}%`)),
+    h("span", { class: "bar", "aria-hidden": "true" }, h("i", { style: { width: within(share, 0, 100) + "%" } }), mark == null ? null : h("b", { style: { left: within(mark, 0, 100) + "%" } })))));
+  const playIcon = () => s("svg", { viewBox: "0 0 14 16", "aria-hidden": "true" }, s("path", { d: "M1 1L13 8L1 15Z", fill: "currentColor" }));
   function throwSection(x, losses) {
-    const { us, them, pro } = x.rate, top = x.starts.reduce((a, b) => b.count > a.count ? b : a), lost = losses.reduce((a, l) => a + l.count, 0), latest = x.starts.flatMap(k => list(k.games).map(o => ({ ...o, title: k.title }))).sort((a, b) => b.id - a.id).slice(0, 4);
-    return habit("We throw leads", [
-      h("p", { class: "finding" }, `${x.thrown} of our ${lost} losses were games we had over a 70% chance to win.`),
-      h("p", null, `It usually starts the same way: we ${top.title.toLowerCase().replace("gave up", "give up").replace("caught alone", "get someone caught alone").replace("fought", "fight").replace(/^lost/, "lose")}. That was ${top.count} of ${x.thrown}.`),
-      h("p", { class: "muted" }, x.clear ? "We hold leads clearly less often than pros." : "The gap to pros could still be luck, and the teams we play throw about as often.")], "throws",
+    const { us, them, pro } = x.rate, sorted = x.starts.filter(k => k.count).sort((a, b) => b.count - a.count), lost = losses.reduce((a, l) => a + l.count, 0), latest = x.starts.flatMap(k => list(k.games).map(o => ({ ...o, title: k.title }))).sort((a, b) => b.id - a.id).slice(0, 3);
+    return habit("", `${x.thrown} of our ${lost} losses were leads we threw`, "throws", `We had over a 70% chance to win each of them. ${x.clear ? "Pros hold leads clearly more often." : "Pros hold leads a little more often, but the gap could be luck."}`,
       h("div", { class: "pair" },
-        h("div", null, h("h4", null, "How often a lead becomes a win"), bars([["Us", us.share, us.share + "%"], ["Teams we play", them.share, them.share + "%"], ["Pros", pro.share, pro.share + "%"]])),
-        h("div", null, h("h4", null, "What went wrong first"), h("table", { class: "plain" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, h("span", { class: "sr" }, "First mistake")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Pros"))),
-          h("tbody", null, x.starts.filter(k => k.count).sort((a, b) => b.count - a.count).map(k => h("tr", null, h("th", { scope: "row" }, show(k.title)), h("td", null, k.share + "%"), h("td", null, k.pro + "%"))))))),
-      h("h4", null, "Watch the latest ones"),
-      h("ul", { class: "games-list" }, latest.map(o => { const g = games.find(y => y.id === o.id); return g ? h("li", null, h("a", { href: toHash({ type: "game", id: g.id, who: null }), on: opens2(() => { go({ type: "game", id: g.id, who: null }); if (playing) playing.show(o.t - 45, o.t + 75); }) }, h("span", null, h("span", { class: "name" }, `${show(o.title)}, ${show(g.when)}`), h("span", { class: "word wrap muted" }, show(o.text))), h("span", { class: "small go", "aria-hidden": "true" }, "Watch"))) : null; })));
+        h("div", null, h("h3", null, "How often a lead becomes a win"), bars([{ label: "Us", share: us.share, cls: "us" }, { label: "Teams we play", share: them.share }, { label: "Pros", share: pro.share }])),
+        h("div", null, h("h3", null, "What went wrong first"), bars(sorted.slice(0, 3).map(k => ({ label: show(k.title), share: k.share, mark: k.pro, cls: "us" }))))),
+      h("h3", null, "Watch the latest throws"),
+      h("ul", { class: "watch-list" }, latest.map(o => { const g = games.find(y => y.id === o.id); return g ? h("li", null, h("a", { class: "watch-one", href: toHash({ type: "game", id: g.id, who: null }), on: opens2(() => { go({ type: "game", id: g.id, who: null }); if (playing) playing.show(o.t - 45, o.t + 75); }) }, h("strong", null, show(o.title)), h("span", { class: "small muted" }, show(o.text).split(". ")[0] + ", " + show(g.when).replace(/ \d{4}$/, "")), playIcon())) : null; })));
   }
-  // Where the bubbles go, in percent from the top left. The ring is the real size of "there": 3,500 units around the pit.
   function setupBlock(o) {
-    const name = o.name === "Baron" ? "Baron" : "dragon", us = o.us, pro = o.pro, at = w => w.places.pit.toFixed(1), t = us.took;
-    return h("div", { class: "setup" }, h("h3", null, show(o.name)),
-      h("p", { class: "lead" }, `Just before ${name} falls, ${at(us)} of our five are there. Pros have ${at(pro)}. `,
-        t.more.took != null && t.fewer.took != null ? `When more of us were there, we took it ${t.more.took}% of the time. When fewer, ${t.fewer.took}%.` : ""),
-      h("table", { class: "plain" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "How often each player is there"), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Pros"))),
-        h("tbody", null, SEATS_.map(([k, label]) => h("tr", null, h("th", { scope: "row" }, cap(label)), h("td", { class: us.there[k] - pro.there[k] <= -5 ? "bad" : us.there[k] - pro.there[k] >= 5 ? "good" : null }, us.there[k] + "%"), h("td", null, pro.there[k] + "%"))))));
+    const name = o.name === "Baron" ? "Baron" : "dragon", us = o.us, pro = o.pro, t = us.took;
+    return h("div", null, h("h3", null, `There before ${name}`),
+      bars(SEATS_.map(([k, label]) => ({ label: cap(label), share: us.there[k], mark: pro.there[k], cls: us.there[k] - pro.there[k] <= -5 ? "bad" : us.there[k] - pro.there[k] >= 5 ? "good" : "us" }))),
+      t.more.took != null && t.fewer.took != null ? h("p", { class: "small muted tile-foot" }, `We took it ${t.more.took}% of the time with more players there, and ${t.fewer.took}% with fewer.`) : null);
   }
   const SEATS_ = [["top", "top laner"], ["jng", "jungler"], ["mid", "mid laner"], ["bot", "bot laner"], ["sup", "support"]];
   const lowSeat = o => SEATS_.map(([k, label]) => ({ label, us: o.us.there[k], pro: o.pro.there[k], gap: o.us.there[k] - o.pro.there[k] })).reduce((a, b) => b.gap < a.gap ? b : a);
   function setupSection(all) {
     const late = all.map(o => [o.name, lowSeat(o)]).filter(x => x[1].gap <= -5).sort((a, b) => a[1].gap - b[1].gap)[0];
-    return habit("Getting to dragon and Baron", [h("p", { class: "finding" }, late ? `Our ${late[1].label} is often late to ${late[0] === "Baron" ? "Baron" : "dragon"}: there ${late[1].us}% of the time, pros ${late[1].pro}%.` : "We get there about as often as pros."),
-      h("p", { class: "small muted" }, "Red is at least 5 points less often than pros, blue at least 5 more.")], "setups", h("div", { class: "pair" }, all.map(setupBlock)));
+    return habit("", late ? `Our ${late[1].label} is often late to ${late[0] === "Baron" ? "Baron" : "dragon"}` : "We get to dragon and Baron about as often as pros", "setups", null,
+      h("div", { class: "pair" }, all.map(setupBlock)), h("p", { class: "key" }, h("span", null, h("i", { class: "tick" }), "Pros"), h("span", null, h("i", { style: { background: "var(--bad)" } }), "Less often than pros"), h("span", null, h("i", { style: { background: "var(--good)" } }), "More often than pros")));
   }
   function tiltSection(t) {
     const n = t.next, share = ([a, b]) => `${a} of ${b}`;
-    return habit("Do we tilt?", h("p", { class: "finding" }, t.pass ? "A little." : "No clear sign of it."), "tilt",
-      h("p", null, `After a death, we die again within 3 minutes ${Math.round(t.us.real)}% of the time. By luck alone it would be ${Math.round(t.us.expected)}%.`),
-      h("p", null, `We won ${share(n.after_win)} games that came right after a win, ${share(n.after_loss)} after a loss, and ${share(n.after_two)} after two losses in a row.`),
-      h("p", { class: "small muted" }, `Tested once, on ${count(t.games)} games. Single games can still have a tilt warning.`));
+    return habit("rest", t.pass ? "We tilt a little" : "No clear sign that we tilt", "tilt", null,
+      h("dl", { class: "tilt-facts" }, [[`${share(n.after_win)}`, "won right after a win"], [`${share(n.after_loss)}`, "won right after a loss"], [`${share(n.after_two)}`, "won after two losses in a row"]].map(([v, label]) => h("div", null, h("dd", { class: "big num" }, v), h("dt", { class: "small muted" }, label)))));
   }
   function farmTestSection(f) {
     const all = Object.entries(f.effects), sure = all.filter(([, e]) => e.pass);
-    return habit("Does taking extra farm help?", h("p", { class: "finding" }, sure.length ? sure.map(([k, e]) => `${cap(k)}: ${e.points > 0 ? "yes" : "no"}`).join(", ") + "." : "It makes no clear difference."), "farmtest",
+    return habit("", sure.length ? "Extra farm: " + sure.map(([k, e]) => `${k}, ${e.points > 0 ? "yes" : "no"}`).join("; ") : "Taking extra farm makes no clear difference", "farmtest", null,
       h("p", null, "With the same total gold for the team, this is how our win chance changes when one player holds 5 more points of the team's farm than usual."),
       h("table", { class: "plain" }, h("tbody", null, all.map(([k, e]) => h("tr", null, h("th", { scope: "row" }, cap(k), small(e.pass ? "Clear" : "Could be luck")), h("td", { class: "nowrap" }, `${signed(e.points)} points`))))));
   }
@@ -837,8 +848,8 @@ const DATA = /*DATA*/null;
     for (const a of m.marks) svg.append(s("path", { d: d.shapes[a.area], transform: "scale(2)", class: a.us > a.pro ? "more" : "fewer" }));
     for (const a of m.marks) svg.append(s("text", { x: within(a.at[0] * 2, 34, 263), y: a.at[1] * 2, class: "us" }, a.us + "%"), s("text", { x: within(a.at[0] * 2, 34, 263), y: a.at[1] * 2 + 13, class: "pros" }, `pros ${a.pro}%`));
     return [h("div", { class: "map wards deaths", role: "img", "aria-label": `Map of our deaths, ${when.toLowerCase()}. What stands out is listed below.` }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null, svg),
-      m.marks.length ? h("ul", { class: "marks" }, m.marks.map(a => h("li", null, h("strong", { class: a.us > a.pro ? "bad" : "good" }, `${a.us}% `), `in ${a.name}, pros ${a.pro}%`))) : h("p", { class: "marks" }, `Nothing stands out. Most deaths are in ${m.most[0].name}.`),
-      h("p", { class: "small muted" }, `${count(m.n)} deaths. Caught alone in ${m.alone[0]}% of them, pros ${m.alone[1]}%.`)];
+      h("ul", { class: "sr" }, m.marks.map(a => h("li", null, `${a.us}% in ${a.name}, pros ${a.pro}%`))),
+      h("p", { class: "small muted under" }, m.marks.length ? "" : "No area stands out. ", `Caught alone in ${m.alone[0]}% of ${count(m.n)} deaths, pros ${m.alone[1]}%.`)];
   }
   // A row of buttons with one picked
   function picks(label, key, all, now, pick) {
@@ -860,20 +871,20 @@ const DATA = /*DATA*/null;
       sides.hidden = !wards_;
       words.replaceChildren(...(wards_ ? [
         h("ul", { class: "heat" }, KINDS.map(([k, name]) => h("li", null, h("span", { class: "shades" }, [1, 2, 3].map(x => h("i", { class: `${k} h${x}` }))), name))),
-        h("p", { class: "small muted" }, `A pro ${SEATS_.find(r => r[0] === at.role)[1]} places ${n("control")} control wards and ${n("trinket")} yellow trinkets a game${at.role === "sup" ? `, plus ${n("item")} wards from the support item` : ""}. Brighter means more often. Shapes are bushes, circles are open ground, and a green bush is rarely warded.`),
-        source("wards")] : [
-        h("p", { class: "small muted" }, "Red: more of our deaths happen here than of pros' deaths. Blue: fewer. No color: no clear difference. Our base is always bottom left."), source("deaths")]));
+        h("p", { class: "small muted" }, `Brighter means more often. A pro ${SEATS_.find(r => r[0] === at.role)[1]} places ${n("control")} control wards and ${n("trinket")} yellow trinkets a game${at.role === "sup" ? `, plus ${n("item")} from the support item` : ""}.`, why("wards"))] : [
+        h("p", { class: "key" }, h("span", null, h("i", { style: { background: "var(--bad)" } }), "Bigger share of our deaths than pros'"), h("span", null, h("i", { style: { background: "var(--good)" } }), "Smaller share"))]));
       box.replaceChildren(...both((time, when) => wards_ ? wardMap(w, Object.fromEntries(KINDS.map(([k]) => [k, w.maps[[at.side, at.role, k, time].join("|")]])), at.role, when) : deathMap(d, `${at.role}|${time}`, when)));
     }
     draw();
-    return h("section", { class: "habit wide" }, h("div", { class: "say" }, h("h2", null, d ? "Where we die" : "Where pros ward"), !d ? null : h("p", { class: "finding" }, said ? `In lane, our ${said} ${names.length > 1 ? "die" : "dies"} on the enemy's half of the lane more than pros do.` : "In lane, we die in about the same places as pros.")),
-      h("div", { class: "proof" }, h("div", { class: "map-picks" }, d && w ? picks("Map", "show", [["deaths", "Our deaths"], ["wards", "Pro wards"]], at.show, k => { at.show = k; draw(); }) : null, picks("Role", "role", SEATS_.map(([k]) => [k, { top: "Top", jng: "Jungle", mid: "Mid", bot: "Bot", sup: "Support" }[k]]), at.role, k => { at.role = k; draw(); }), sides), words, box));
+    const lanes = names.length ? `Our ${said} ${names.length > 1 ? "die" : "dies"} on the enemy's half of the lane more than pros` : "We die in about the same places as pros in lane";
+    return habit("", d ? lanes : "Where pros ward", d ? "deaths" : "wards", null,
+      h("div", { class: "map-picks" }, d && w ? picks("Map", "show", [["deaths", "Our deaths"], ["wards", "Pro wards"]], at.show, k => { at.show = k; draw(); }) : null, picks("Role", "role", SEATS_.map(([k]) => [k, { top: "Top", jng: "Jungle", mid: "Mid", bot: "Bot", sup: "Support" }[k]]), at.role, k => { at.role = k; draw(); }), sides), words, box);
   }
   function patternSections() {
     const d = DATA.patterns || {}, all = list(d.sessions);
-    return !all.length ? h("section", null, h("h2", null, "Our habits"), h("p", { class: "muted" }, "No games yet.")) : [
+    return !all.length ? h("section", null, h("h2", null, "Our habits"), h("p", { class: "muted" }, "No games yet.")) : h("section", null, h("h2", { class: "sr" }, "Our habits"), h("div", { class: "board" },
       d.throws ? throwSection(d.throws, list(d.losses)) : null, d.deaths || DATA.wards ? mapSection(d.deaths, DATA.wards) : null, list(d.setups).length ? setupSection(d.setups) : null,
-      sessionSection(all), DATA.farm ? farmTestSection(DATA.farm) : null, DATA.tilt ? tiltSection(DATA.tilt) : null];
+      sessionSection(all), DATA.tilt ? tiltSection(DATA.tilt) : null, DATA.farm ? farmTestSection(DATA.farm) : null));
   }
 
   /* Win chance chart */
@@ -973,8 +984,9 @@ const DATA = /*DATA*/null;
       };
       frame = requestAnimationFrame(tick);
     }
+    film.minute = minute;
     film.busy = () => Boolean(frame);
-    film.seek = m => { pause(); draw(time(m)); };
+    film.seek = m => { pause(); draw(m > last - 1 ? (last - 1) * 60 + (m - last + 1) * (R.end - (last - 1) * 60) : m * 60); };
     film.show = (from, to) => { $("replay").scrollIntoView({ block: "start" }); button.focus({ preventScroll: true }); from = within(from, 0, R.end); draw(from); start(from, Math.min(to, R.end), 12); };
     film.nodes = [map, h("div", { class: "film-bar" }, button, at, news)];
     draw(0);
@@ -1007,46 +1019,28 @@ const DATA = /*DATA*/null;
     return row;
   }
   function gamePage(g, who) {
-    const all = inOrder(g), lead = all.find(o => o.i === g.first) || all[0], rest = all.filter(o => o !== lead), ps = list(g.players), at = who != null ? who : ps.findIndex(p => p.name === wanted), d = g.draft || {}, wrong = list(d.checks).filter(c => !c.good);
+    const all = inOrder(g), lead = all.find(o => o.i === g.first) || all[0], ps = list(g.players), at = who != null ? who : ps.findIndex(p => p.name === wanted), d = g.draft || {}, wrong = list(d.checks).filter(c => !c.good);
     const film = replay(g), graph = chart(g, film);
+    if (film && lead) film.seek(film.minute(lead.x.start + 20));
     return [
       h("dl", { class: "score num" }, list(g.score).map(r => h("div", null, h("dt", { class: "small muted" }, show(r[0])), h("dd", { class: "big" }, `${show(r[1])}\u2013${show(r[2])}`)))),
-      lead ? section(g.win && !lead.x.good ? "Our biggest scare" : lead.x.good ? "Our best moment" : "What cost us most", moment(lead, 0)) : null,
-      film ? fill(section(["Watch the game", why("replay")], film.nodes, graph, h("p", { class: "small muted note" }, "Tap the chart to jump to a minute.")), { id: "replay" }, []) : section(["Our win chance", why("chance")], graph),
+      h("div", { class: "watch" },
+        film ? fill(section(["Watch the game", why("replay")], film.nodes, graph), { id: "replay" }, []) : section(["Our win chance", why("chance")], graph),
+        all.length ? section(["Big moments", why("moment")], h("ul", { class: "moments" }, all.map(o => moment(o, o === lead ? g.win && !o.x.good ? "Our biggest scare" : o.x.good ? "Our best moment" : "Cost us most" : null)))) : null),
       section("Players", h("p", { class: "small muted" }, "Tap a name for the details."), h("div", { class: "folds" }, ps.map((p, i) => playerRow(g, p, i === at)))),
       section("More about this game", h("div", { class: "folds" },
-        rest.length ? fold("Other big moments", plural(rest.length, "moment"), rest.map((o, n) => moment(o, n + 1)), source("moment")) : null,
         fold("Draft", wrong.length ? wrong.map(c => show(c.label).toLowerCase()).join(", ") + " looked wrong" : list(d.checks).length ? "nothing looked wrong" : null, ...draft(g)),
         list(g.habits).length ? fold("Team habits", list(g.habits).filter(x => x.shade < 0).length ? `${plural(list(g.habits).filter(x => x.shade < 0).length, "habit")} to work on` : "nothing stood out", ...team(g)) : null))
     ].filter(Boolean);
   }
 
-  function smallMap(map, legend) {
-    const people = list(map && map.people), deaths = list(map && map.deaths);
-    if (!people.length && !deaths.length) return null;
-    const pin = (o, ...kids) => h("div", { class: "pin " + (o.us ? "us" : "them"), style: { left: within(o.x, 4, 96) + "%", top: within(o.y, 4, 96) + "%" } }, ...kids);
-    const cross = us => s("svg", { viewBox: "0 0 18 18", "aria-hidden": "true" },
-      us ? s("circle", { cx: 9, cy: 9, r: 8, fill: "#fff", stroke: "var(--pin)", "stroke-width": 1.5 }) : s("rect", { x: 1, y: 1, width: 16, height: 16, fill: "#fff", stroke: "var(--pin)", "stroke-width": 1.5 }),
-      s("path", { d: "M5 5L13 13M13 5L5 13", stroke: "var(--pin)", "stroke-width": 3 }));
-    const names = us => people.filter(p => Boolean(p.us) === us).map(p => p.champ).join(", ") || "nobody";
-    const died = us => deaths.filter(d => Boolean(d.us) === us).length;
-    return h("figure", null,
-      h("div", { class: "map", role: "img", "aria-label": `Map. Us: ${names(true)}. Them: ${names(false)}. Deaths: ${died(true)} of ours, ${died(false)} of theirs.` },
-        isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null,
-        people.map(p => pin(p, face(p.champ, true))), deaths.map(d => pin(d, cross(d.us)))),
-      !legend ? null : h("figcaption", { class: "small muted" }, "Blue is us, red is them. A cross is a death."));
-  }
-
-  function moment({ x, i }, place) {
-    return h("article", { class: "moment", id: "moment-" + i },
-      h("div", { class: "moment-parts" },
-        h("div", { class: "stack" },
-          h("h4", { tabindex: "-1" }, h("span", { class: "num" }, show(x.at)), " ", h("span", { class: x.good ? "good" : "bad" }, show(x.title))),
-          h("p", null, `Our win chance went from ${percent(x.before)} to ${percent(x.after)}.`),
-          x.story ? h("p", null, x.story) : null,
-          x.pro ? h("p", { class: "muted" }, x.pro) : null,
-          playing && isNum(x.start) ? h("button", { type: "button", class: "button", on: { click: () => playing.show(x.start - 15, x.to * 60) } }, "Watch it") : null),
-        smallMap(x.map, place === 0)));
+  // One big moment. Pressing it plays it on the map.
+  function moment({ x, i }, tag) {
+    const film = playing;
+    return h("li", null, h("button", { type: "button", class: "moment", id: "moment-" + i, on: { click: () => { if (film) film.show(x.start - 15, x.to * 60); } } },
+      h("span", { class: "num muted" }, show(x.at)),
+      h("span", { class: "what" }, tag ? h("span", { class: "tag" }, tag) : null, h("strong", null, show(x.title)), x.story ? h("span", { class: "small muted story" }, x.story) : null, tag && x.pro ? h("span", { class: "small muted story" }, x.pro) : null),
+      h("span", { class: "num " + (x.good ? "good" : "bad"), "aria-label": `Our win chance went from ${percent(x.before)} to ${percent(x.after)}` }, `${percent(x.before)} \u2192 ${percent(x.after)}`)));
   }
 
   const workList = work => h("ul", { class: "points" }, work.map(w => h("li", { class: "stack" }, w.title ? h("h4", null, w.title) : null, w.text ? h("p", null, w.text) : null, tryLine(w.tip))));
