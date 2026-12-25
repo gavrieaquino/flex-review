@@ -57,12 +57,9 @@ button { cursor: pointer; }
 .num { font-variant-numeric: tabular-nums; }
 .stack > * + * { margin-top: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Good is a filled square, needs work a hollow one, next to the word. */
 .good { color: var(--good); font-weight: 600; }
 .bad { color: var(--bad); font-weight: 600; }
 .big.good, .big.bad { font-weight: 400; }  /* the display font has one weight, and a thicker one is faked */
-.word.good::before, .word.bad::before, .tag::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 2px solid currentColor; vertical-align: 0; }
-.word.good::before, .tag.good::before { background: currentColor; }
 
 /* Page */
 .page { container-type: inline-size; padding-bottom: 48px; }
@@ -93,10 +90,6 @@ section > h2 { margin-bottom: 20px; }
 
 .record { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
 .record .big { font-size: clamp(5rem, 15cqw, 11rem); line-height: .86; }
-.strip { display: block; width: 100%; height: 88px; margin-top: 20px; cursor: pointer; touch-action: pan-y; }
-.strip rect { transition: opacity 150ms var(--curve); }
-.strip .off { opacity: .22; }
-.strip-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; margin-top: 8px; }
 
 /* Practice goal */
 .practice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px 48px; align-items: start; }
@@ -113,7 +106,7 @@ section > h2 { margin-bottom: 20px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr)); gap: 1px; padding: 1px; }
 .cards > li { background: var(--bg); box-shadow: 0 0 0 1px var(--line); }  /* neighbours share one line */
 .card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px; background: var(--bg); color: var(--text); text-decoration: none; scroll-margin: 16px; transition: transform 160ms var(--curve); }
-.card:active, .button:active, .choices button:active, .picker button:active, .panel-bar button:active { transform: scale(.96); }
+.card:active, .button:active, .choices button:active, .panel-bar button:active { transform: scale(.96); }
 .card .title { font-size: 1.875rem; line-height: .95; }
 .card .foot { margin-top: auto; padding-top: 8px; }
 .card:focus-visible { outline-offset: -8px; }
@@ -163,9 +156,7 @@ select { max-width: 100%; }
 .panel-title { padding: 0 var(--space) 14px; }
 .panel-title h2 { font-size: clamp(2.75rem, 5vw, 4rem); line-height: .9; margin-bottom: 8px; }
 .panel-title h2:focus { outline: none; }
-.tabs { display: flex; overflow-x: auto; border-top: 1px solid var(--line); scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 46px; padding: 8px 10px; background: none; border: 0; color: var(--muted); }
-.tabs button:focus-visible, .picker button:focus-visible, .choices button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
+.choices button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
 .panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px var(--space) calc(32px + env(safe-area-inset-bottom)); }
 .panel-body:focus-visible { outline-offset: -3px; }
 .panel-body > * + * { margin-top: 36px; }
@@ -205,16 +196,13 @@ tbody th { font-weight: 400; }
 .readout .big { font-size: 2.5rem; line-height: 1; }
 .jump { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
 .jump span:nth-child(2) { flex: 1; }
-.badge { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; font-size: 13px; line-height: 1; }
-.badge.good { background: var(--good); color: var(--bg); border-color: var(--good); }
 
 .moment { scroll-margin-top: 12px; }
 .moment + .moment { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
 .moment-parts { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: flex-start; }
 .moment-parts > div { flex: 1 1 200px; }
 .moment-parts > figure { flex: 0 1 220px; }
-.moment h4 .big { display: block; font-size: 4rem; line-height: .88; }
-.moment h4 .name { display: block; margin-top: 8px; font-size: 1.5rem; line-height: 1; }
+.moment h4 { font-size: 1.25rem; }
 .map { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; overflow: hidden; background: #111; }
 .map > .ground { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(.5); }
 .map .pin { position: absolute; transform: translate(-50%, -50%); }
@@ -226,25 +214,10 @@ tbody th { font-weight: 400; }
 .map svg { display: block; width: 18px; height: 18px; }
 figcaption { margin-top: 6px; }
 
-.picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--dim); }
-.picker button { min-width: 0; min-height: 68px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; }
-.picker span:last-child { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .points li { padding: 14px 0; border-top: 1px solid var(--line); }
 .points li:first-child { border-top: 0; padding-top: 0; }
-.bullets { list-style: square; padding-left: 20px; }
-.bullets li + li { margin-top: 6px; }
 
-.stat { padding: 12px 0; border-top: 1px solid var(--line); }
-.stat b, td strong { font: 1.625rem/1 var(--big); }
-.track { position: relative; height: 24px; margin: 2px 8px; }
-.track i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
-.track .rule { left: 0; right: 0; height: 2px; background: var(--line); transform: translateY(-50%); }
-.pro-mark { width: 2px; height: 22px; background: var(--muted); }
-.usual-mark { width: 12px; height: 12px; border: 2px solid var(--muted); }
-.you-mark { width: 14px; height: 14px; background: currentColor; }
-.key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; }
-.key span { display: inline-flex; align-items: center; gap: 6px; }
-.key i { display: inline-block; }
+td strong { font: 1.625rem/1 var(--big); }
 
 .champ { display: flex; gap: 8px; align-items: flex-start; }
 .champ .face { width: 34px; height: 34px; }
@@ -269,68 +242,66 @@ figcaption { margin-top: 6px; }
 .ward-list li { padding: 10px 0; border-top: 1px solid var(--line); }
 .ward-list + p { margin-top: 10px; }
 .map.wards { max-width: 560px; }
+.map.wards .spot b { width: 32px; height: 32px; }
 .map.wards .ground { filter: grayscale(1) contrast(1.15) brightness(.5); }
 
 /* Tilt warning */
-.tilts li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-.tilts li > span { grid-column: 2; }
-.tilt-name { display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0; padding: 0; background: none; border: 0; text-align: left; font-size: var(--small-size); }
-.tilt-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tilts .warn .tilt-name { color: var(--bad); font-weight: 600; }
 .tilt-line { position: relative; height: 22px; margin-inline: 7px; }
 .tilt-line::before { content: ""; position: absolute; top: 10px; left: -7px; right: -7px; height: 1px; background: var(--line); }
 .tilt-line i { position: absolute; }
-.tilt-line .chain { top: 9px; height: 3px; background: var(--muted); }
-.tilt-line .chain.hot { background: var(--bad); top: 8px; height: 5px; }
 .tilt-line .death { top: 4px; margin-left: -7px; }
-.tilt-line .helped { top: 5px; }
 .death { display: inline-block; width: 14px; height: 14px; background: var(--bg); border: 2px solid var(--muted); border-radius: 50%; }
-.death.warm { border-color: var(--bad); }
 .death.hot { background: var(--bad); border-color: var(--bad); }
-.helped { display: inline-block; width: 2px; height: 12px; background: var(--good); }
-.tilt-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; }
-.tilt-key span { display: inline-flex; align-items: center; gap: 8px; }
+
+/* The one way to open something: a line with a plus */
+.fold { border-top: 1px solid var(--line); }
+.folds > :last-child { border-bottom: 1px solid var(--line); }
+.fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px; gap: 4px 16px; align-items: center; min-height: 60px; padding: 10px 0; cursor: pointer; text-decoration: none; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "+"; grid-column: -2; grid-row: 1; justify-self: end; font: 400 1.75rem/1 var(--font); }
+.fold[open] > summary::after { content: "\2212"; }
+.fold-title { font-weight: 600; }
+.fold-title > .small { display: block; font-weight: 400; }
+.fold-answer { color: var(--muted); }
+.fold-answer > span { display: block; }
+.fold-answer .bad { color: var(--bad); }
+.fold-body { padding: 4px 0 28px; }
+.fold-body > * + * { margin-top: 18px; }
+.person-row > summary { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 24px; }
+.person-row > summary .face { width: 40px; height: 40px; }
+.questions > .fold > summary { min-height: 84px; }
+.questions > .fold > summary .fold-title { font: 400 clamp(1.5rem, 3cqw, 2.25rem)/1 var(--big); text-transform: uppercase; }
+.questions > .fold > summary .fold-answer { color: var(--text); font-size: 1.125rem; }
+@media (hover: hover) { .fold > summary:hover .fold-title { text-decoration: underline; text-underline-offset: 4px; } }
+@container (max-width: 700px) { .questions > .fold > summary { grid-template-columns: minmax(0, 1fr) 24px; } .questions > .fold > summary .fold-answer { grid-row: 2; } }
+.plain td { font-weight: 600; }
+.plain td:not(.good):not(.bad):not(:nth-child(2)) { font-weight: 400; color: var(--muted); }
+dl.score { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+dl.score dd { font-size: 1.75rem; line-height: 1.1; }
+.pick-one { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.older { display: flex; width: 100%; margin-top: 16px; }
+.source { margin-top: 18px; }
 
 /* Patterns */
 .lead { max-width: 70ch; margin-bottom: 20px; }
 .nowrap { white-space: nowrap; }
 #recap { margin-top: 24px; }
 .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; margin-top: 28px; }
-.columns.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .columns h3 { margin-bottom: 12px; }
-.loss { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
-.loss > .big { font-size: 4rem; line-height: .9; }
-.bars > div { display: flex; gap: 8px; align-items: center; }
-.bars > div > span:first-child { flex: 0 0 auto; min-width: 56px; }
-.loss .bars > div > span:first-child { min-width: 96px; }
-.bars .pros { background: #fff; }
-.roles li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: center; }
 .columns h4 { margin-bottom: 12px; }
-.bars i { flex: none; height: 10px; min-width: 2px; }
-.bars .us { background: var(--good); }
-.bars .them { background: var(--bad); }
-summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.span { display: grid; gap: 4px; }
-.span-line { position: relative; height: 18px; }
-.span-line::before { content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 1px; background: var(--line); }
-.span-line i { position: absolute; }
-.zero { left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); }
-.reach { top: 7px; height: 4px; background: var(--muted); }
-.dot { top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--text); }
 .setup + .setup { margin-top: 56px; }
 .setup > h3 { margin-bottom: 6px; }
 .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
 .maps .map { max-width: none; }
 .maps .ground { filter: grayscale(1) contrast(1.1) brightness(.3); }
 .maps figcaption { margin-bottom: 8px; font-size: 1.5rem; }
-.ring { position: absolute; width: 47%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px dashed var(--text); border-radius: 50%; }
 .spot { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; text-align: center; white-space: nowrap; font-size: 13px; line-height: 1.2; }
 .spot b { display: grid; place-items: center; background: #000; border: 2px solid var(--muted); border-radius: 50%; font-size: 15px; }
 .spot span { padding: 0 4px; background: #000; }
 .spot.main b { font-size: 22px; border-color: #fff; }
 .us .spot.main b { background: var(--good); color: #fff; }
 .pros .spot.main b { background: #fff; color: #000; }
-@container (max-width: 800px) { .columns, .columns.two { grid-template-columns: minmax(0, 1fr); } .loss { grid-template-columns: 70px minmax(0, 1fr); } .loss > div:last-child { grid-column: 1 / -1; } .maps { max-width: 480px; } }
+@container (max-width: 800px) { .columns, .columns.two { grid-template-columns: minmax(0, 1fr); } .maps { max-width: 480px; } }
 @container (max-width: 560px) { .maps { grid-template-columns: minmax(0, 1fr); } }
 
 /* A small ? that says where a number comes from */
@@ -348,7 +319,6 @@ h2 .why, h3 .why { vertical-align: middle; }
 .room-controls { display: flex; flex-wrap: wrap; gap: 12px; }
 .balance { display: flex; height: 18px; margin-top: 16px; background: var(--bad); }
 .balance i { background: var(--good); border-right: 3px solid var(--bg); transition: width 220ms var(--curve); }
-.room-why { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
 .room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "us pick them"; gap: 24px; margin-top: 24px; align-items: start; }
 .room .ours { grid-area: us; } .room .theirs { grid-area: them; } .room .pick { grid-area: pick; }
 .room h3 { padding-bottom: 8px; border-bottom: 5px solid var(--good); }
@@ -364,6 +334,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 .bans .slot .face { width: 100%; height: 100%; max-width: 46px; max-height: 46px; }
 .slot span.face { background: none; }
 .bans .face:is(img) { filter: grayscale(1) brightness(.7); }
+.seats { margin-top: 12px; }
 .seats > li + li { margin-top: 6px; }
 .seats select { width: 100%; margin-top: -1px; border-color: var(--line); font-size: var(--small-size); }
 .pick-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
@@ -386,9 +357,6 @@ h2 .why, h3 .why { vertical-align: middle; }
 .slot.barely { background: #4a1512; }
 .well .mastery { color: var(--well); font-weight: 600; }
 .all button.well .face { outline: 3px solid var(--well); outline-offset: -3px; }
-.mastery-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.mastery-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; background: var(--well); }
-.mastery-key .low { background: var(--bad); }
 .slot .what .mastery { font-size: var(--small-size); }
 .slot.barely .mastery { color: #ff9a90; font-weight: 600; }
 .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; max-height: 420px; overflow-y: auto; margin-top: 12px; padding: 4px; }
@@ -424,7 +392,6 @@ h2 .why, h3 .why { vertical-align: middle; }
       <h2 id="panel-name" tabindex="-1"></h2>
       <p class="small muted" id="panel-sub"></p>
     </div>
-    <div class="tabs glide" id="tabs" role="tablist" aria-label="Game details"></div>
   </div>
   <div class="panel-body" id="panel-body"></div>
 </aside>
@@ -435,7 +402,7 @@ const DATA = /*DATA*/null;
 
 (() => {
   const $ = id => document.getElementById(id);
-  const page = $("page"), panel = $("panel"), body = $("panel-body"), tabsBox = $("tabs"), root = document.documentElement;
+  const page = $("page"), panel = $("panel"), body = $("panel-body"), root = document.documentElement;
   const narrow = matchMedia("(max-width: 759.98px)");
 
   // Every piece of text goes in as a text node, so names can never become markup.
@@ -484,6 +451,9 @@ const DATA = /*DATA*/null;
   const length = g => isNum(g.minutes) ? `${Math.round(g.minutes)} min` : show(g.minutes);
   const result = g => g.win ? "Win" : "Loss";
   const tryLine = tip => tip ? h("p", { class: "muted" }, /^try\b/i.test(tip) ? tip : "Try: " + tip) : null;
+  // The one way to hide detail: a question or name, its answer beside it, and a plus.
+  const fold = (title, answer, ...kids) => h("details", { class: "fold" }, h("summary", null, h("span", { class: "fold-title" }, title), answer ? h("span", { class: "fold-answer" }, answer) : null), h("div", { class: "fold-body" }, ...kids));
+  const source = key => SOURCES[key] ? h("p", { class: "small muted source" }, "Where this comes from", why(key)) : null;
   const section = (title, ...kids) => h("section", null, h("h3", null, title), ...kids);
 
   /* Where the numbers come from. Each one names the source, then how it is counted. */
@@ -491,51 +461,28 @@ const DATA = /*DATA*/null;
   const PRO = `${proN ? count(proN) + " p" : "P"}ro games from 2026 (LCK, LEC, LCP, CBLOL and LCS)`, OURS = "Riot's match data for our own Ranked Flex games";
   const NEAR = D ? `${count(D.games)} Ranked Flex games on our server, Gold to Emerald, up to ${D.until}. Our own games are not in them.` : "Ranked Flex games near our rank";
   const SOURCES = {
-    games: `${OURS}. A game counts when at least four of us played on the same team.`,
     streak: DATA.streak ? `Ranked Flex games only, with at least ${DATA.streak.together} of our regulars on the same team. Solo/duo and remakes don't count. A loss sets it back to zero. Based on ${count(DATA.streak.games)} games up to ${DATA.streak.until}.` : "",
-    headline: "\"Won from 12%\" means our win chance fell to 12% at its lowest. It is shown when we won from under 30% or lost from over 70%. Otherwise you see the length of the game.",
     practice: `${OURS}. Start is our average over the 40 games before the goal was set, and now is our average since. The target was fixed at the start, as the smallest change that 20 games can show.`,
-    score: `${OURS}.`,
     chance: `Gold, XP, towers, dragons and Baron each minute from our match, compared with ${PRO}: how often a team in that position went on to win. 50% is level.`,
-    firsts: `Who got it: Riot's match data. The percentage: ${evenN ? count(evenN) + " p" : "P"}ro games from 2026 (Oracle's Elixir), between teams of equal strength.`,
     moment: `The biggest swings in our win chance. That chance comes from ${PRO}. Times, kills and places are from Riot's match data.`,
-    player: `${OURS}. Gold at 15 is this player's gold minus their lane opponent's.`,
     work: `This player's numbers next to the average pro in the same role, and next to their own usual. Being well short of the pro average, or slipping from their usual, puts a number under what to work on. Pro numbers: ${PRO}.`,
     pro: `The average for this role in ${PRO}, counted the same way as ours. Sources: Leaguepedia and Oracle's Elixir.`,
-    usual: "This player's average in this role over our games before this one. It shows after five games in the role.",
     habits: `Us and them: Riot's match data. Typical pro winners: the middle value among winning teams in ${PRO}.`,
-    swap: `Player positions once a minute from Riot's match data, so it is good to about a minute. Pro timing: ${PRO}.`,
     draftgame: `The champions in this game, scored with ${NEAR}`,
-    ours: `Earlier games: our own games. Mastery: Riot's lifetime mastery points for that player and champion.`,
-    checks: `Our five champions against patterns in ${NEAR} Tank is Riot's own class tag. Damage type is what each champion usually deals.`,
     record: `${OURS}. Only games with the team, so other games on the champion are not counted.`,
     mastery: `Riot's lifetime mastery points${DATA.mastery ? ", saved on " + DATA.mastery : ""}. An old main can still score high.`,
-    overall: `How often the champion wins next to an average one, from ${NEAR}`,
     room: `Side, champion strength, and the role, damage and tank checks added together. Learned from ${NEAR} It passed on a second try and names the winner about 56% of the time.`,
-    side: `How often each side won in ${NEAR}`,
-    strength: `How much each champion adds or costs, ours minus theirs, from ${NEAR} An empty seat counts as the usual pick there.`,
     wards: DATA.wards ? `${count(DATA.wards.games)} pro games from 2026 (Leaguepedia). Riot saves when a ward is placed, but not where, so this uses the wards placed within 3 seconds of a saved player position. Blue trinkets are thrown from far away, so they have no map.` : "",
-    tiltwatch: "Riot's match data for this game. It counts each player's deaths in a row with no kill or assist in between, and turns red at three. It shows what happened, not how anyone felt: some runs come from a losing game or from being hunted.",
     farm: `Usual numbers: ${NEAR} CS is compared at the last full minute. "The other three" are the lanes and the jungle, without the support. It is a sum, so it can't show who took which wave. Damage is to champions only: it misses towers, tanking and protecting others.`,
     tilt: `${OURS}. Each player's deaths are compared with the same number of deaths at random times in the same game, more often at minutes and win chances where players die more. "Again soon" is within 3 minutes of coming back.`,
     farmtest: DATA.farm ? `${count(DATA.farm.games)} Ranked Flex games near our rank, at minute ${DATA.farm.minute}, with gold, XP, towers, dragons and Baron held level for both teams. The line is the range the true number is likely in. A link, not proof.` : "",
     losses: `Riot's match data for our games, sorted by our win chance each minute. The first type that fits is used. "When they lose" is the games we won, sorted the same way from the other team's side. The bars show each type's share of those losses.`,
     setups: `Everyone's last saved position at least 15 seconds before each dragon or Baron fell. "There" is within 3,500 units of the pit, the dashed ring on the maps. Base includes players who have died and are waiting to come back. Pros: ${PRO}.`,
-    took: "How often a team got the dragon or Baron when it had more, equal or fewer players there. A link, not proof: teams that are winning also get there first.",
     session: `${OURS}. Games less than 3 hours apart are one session. "Usual" is our average over all games before it. A few games is a small sample.`,
-    again: "A team habit as bad as the typical losing pro team, or the same advice for the same player, in at least two games and more than half of the session.",
-    better: "At least half of our usual game-to-game spread better than our average before that session. One good night can still be luck.",
-    watch: `The biggest drops in our win chance in the session, one per game where possible. The chance comes from ${PRO}.`,
-    make: "Three team checks that go with losing: someone outside their champion's usual roles, nearly all one damage type, and no tank. From the same games. Until a team is full, the last two count as usual.",
     rate: `How often the champion wins for everyone, from ${NEAR} Evened out for side and team mates, and small samples are pulled towards 50%.`,
     bans: `How strong the champion is and how often it is picked in the roles they have open, from ${NEAR}`,
-    cs15: "Minions and monsters killed by 15 minutes.", late: "Minions and monsters killed per minute after 15 minutes.", early: "Deaths in the first 15 minutes.",
-    alone: "Deaths with no team mate within 3,000 units, about a fifth of the map's width. Positions are saved once a minute, so it is approximate.", share: "Share of the team's kills this player got or assisted.",
-    setup: "Players near the pit at the last position saved at least 15 seconds before each dragon or Baron fell.", there: "The share of dragons and Barons this player was near, at the last position saved at least 15 seconds before it fell.", gold: "This player's gold at 15 minutes.",
     vision: "Riot's vision score per minute.", pinks: "Control wards bought in the game.", damage: "Damage to champions per minute.", deaths: "Deaths in the game."
   };
-  const KINDS = [[/alone/i, "alone"], [/CS.*after|after.*CS/i, "late"], [/CS/i, "cs15"], [/early death|death.*15/i, "early"], [/death/i, "deaths"], [/^players there/i, "setup"], [/dragon|baron/i, "there"], [/gold/i, "gold"], [/control ward/i, "pinks"], [/vision/i, "vision"], [/damage/i, "damage"], [/kill|fight/i, "share"]];
-  const kindOf = label => (KINDS.find(k => k[0].test(label)) || [])[1];
   const tip = h("div", { class: "tip", role: "tooltip", id: "tip", hidden: true });
   document.body.append(tip);
   let asked = null, held = false;
@@ -572,6 +519,8 @@ const DATA = /*DATA*/null;
   }
 
   // One chevron is a slight gap, two stacked a big one, a dash about equal.
+
+  /* Links and history */
   function mark(far, words) {
     const n = within(far, -2, 2);
     const tops = Math.abs(n) === 1 ? [6] : [2, 9];
@@ -579,17 +528,15 @@ const DATA = /*DATA*/null;
     const label = n === 0 ? "about equal to the average pro" : `${Math.abs(n) === 1 ? "slightly" : "far"} ${n > 0 ? "above" : "below"} the average pro`;
     return s("svg", { class: "mark", viewBox: "0 0 14 16", role: "img", "aria-label": words || label }, s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2.5 }));
   }
-  const shadeWord = shade => shade > 0 ? "Good" : shade < 0 ? "Needs work" : null;
 
-  /* Links and history */
-  const TABS = [["overview", "Overview"], ["moments", "Moments"], ["players", "Players"], ["team", "Team"], ["draft", "Draft"]];
-  let open = null;       // {type: "game", id, tab, who} or {type: "player", name}
-  let wanted = null;     // the player last picked, kept when moving between games
-  let result_ = "all", person = "";
+  let open = null;       // {type: "game", id, who} or {type: "player", name}
+  let wanted = null;     // the player last opened, who stays open when moving between games
+  const FIRST = 12;
+  let result_ = "all", limit = FIRST;
 
   function toHash(v) {
     if (v.type === "player") return "#player-" + encodeURIComponent(v.name);
-    return "#game-" + encodeURIComponent(v.id) + (v.tab === "overview" ? "" : "/" + v.tab) + (v.tab === "players" && v.who != null ? "/" + (v.who + 1) : "");
+    return "#game-" + encodeURIComponent(v.id) + (v.who != null ? "/players/" + (v.who + 1) : "");
   }
   function fromHash(hash) {
     try {
@@ -601,9 +548,8 @@ const DATA = /*DATA*/null;
       m = hash.match(/^#game-([^/]+)(?:\/([a-z]+))?(?:\/(\d+))?$/);
       const g = m && games.find(x => String(x.id) === decodeURIComponent(m[1]));
       if (!g) return null;
-      const tab = TABS.some(t => t[0] === m[2]) ? m[2] : "overview";
       const who = m[3] ? within(m[3] - 1, 0, Math.max(0, list(g.players).length - 1)) : null;
-      return { type: "game", id: g.id, tab, who };
+      return { type: "game", id: g.id, who };
     } catch { return null; }
   }
   // Some file viewers refuse history changes. The panel still works there, without the link.
@@ -611,8 +557,6 @@ const DATA = /*DATA*/null;
     try { history[how](hash ? { panel: true } : null, "", hash || (view === "overview" ? location.pathname + location.search : "#" + view)); return true; } catch { return false; }
   }
   function go(v, keepFocus) {
-    // Name the player in the link, so it opens on the same one.
-    if (v.tab === "players") v = { ...v, who: chosen(games.find(g => g.id === v.id), v.who) };
     const h_ = toHash(v);
     if (open) history_("replaceState", h_); else history_("pushState", h_);
     render(v, keepFocus);
@@ -627,7 +571,7 @@ const DATA = /*DATA*/null;
   const same = (a, b) => a === b || Boolean(a && b && toHash(a) === toHash(b));
   // Three pages in one file. A game or player opens over the page you are on; a link to one also picks the page it belongs to.
   let view = "overview";
-  const VIEWS = [["overview", "Overview"], ["games", "Games"], ["patterns", "Patterns"], ...(DATA.room ? [["draft", "Draft room"]] : [])];
+  const VIEWS = [["overview", "Home"], ["games", "Games"], ["patterns", "Habits"], ...(DATA.room ? [["draft", "Draft room"]] : [])];
   function viewOf(v) { return v ? (v.type === "game" ? "games" : "overview") : (VIEWS.find(x => "#" + x[0] === location.hash) || VIEWS[0])[0]; }
   function turnTo(name) {
     const changed = name !== view;
@@ -653,12 +597,10 @@ const DATA = /*DATA*/null;
   const gameCards = new Map(), playerCards = new Map();
 
   function gameCard(g) {
-    const kills = list(g.score).find(r => /kill/i.test(r[0]));
-    const tab = () => open && open.type === "game" ? open.tab : "overview";
-    const a = h("a", { class: "card game" + (g.win ? " win" : ""), href: toHash({ type: "game", id: g.id, tab: "overview" }), on: opens(() => ({ type: "game", id: g.id, tab: tab(), who: null })) },
-      h("div", { class: "row" }, h("strong", null, result(g)), h("span", { class: "small muted" }, length(g))),
+    const v = () => ({ type: "game", id: g.id, who: null });
+    const a = h("a", { class: "card game" + (g.win ? " win" : ""), href: toHash(v()), on: opens(v) },
+      h("div", { class: "row" }, h("strong", null, result(g)), h("span", { class: "small muted" }, show(g.when))),
       h("span", { class: "title big" }, show(g.headline)),
-      h("div", { class: "row small" }, h("span", { class: "muted" }, show(g.when)), kills ? h("span", { class: "num kills" }, `${show(kills[1])} to ${show(kills[2])} kills`) : null),
       h("div", { class: "faces foot" }, list(g.team).map(p => face(p.champ))));
     gameCards.set(g.id, a);
     return h("li", null, a);
@@ -673,12 +615,13 @@ const DATA = /*DATA*/null;
   }
 
   const plays = (g, name) => list(g.team).find(p => p.mine !== false && p.name === name);
-  const passes = g => (result_ === "all" || g.win === (result_ === "wins")) && (!person || Boolean(plays(g, person)));
+  const passes = g => result_ === "all" || g.win === (result_ === "wins");
 
   function applyFilter() {
-    let n = 0;
-    for (const g of games) { const ok = passes(g); n += ok; gameCards.get(g.id).parentNode.hidden = !ok; const bar = bars[games.length - 1 - games.indexOf(g)]; if (bar) bar.classList.toggle("off", !ok); }
-    $("shown").textContent = !games.length ? "No games yet." : n === 0 ? "No games match this filter." : n === games.length ? plural(n, "game") : `${n} of ${games.length} games`;
+    const kept = games.filter(passes), seen = new Set(kept.slice(0, limit));
+    for (const g of games) gameCards.get(g.id).parentNode.hidden = !seen.has(g);
+    $("older").hidden = kept.length <= limit;
+    $("shown").textContent = !games.length ? "No games yet." : !kept.length ? "No games match this filter." : plural(kept.length, "game");
     if (open) place();
   }
 
@@ -690,47 +633,22 @@ const DATA = /*DATA*/null;
       h("div", null, h("dl", { class: "facts num" }, fact("Now", p.level == null ? p.start : p.level, "now"), fact("Start", p.start), fact("Target", p.target)),
         h("div", { class: "steps", role: "img", "aria-label": `${show(p.played)} of ${show(p.of)} games played` }, Array.from({ length: of }, (_, i) => h("i", { class: i < played ? "on" : null }))),
         h("p", { class: "small muted note" }, `${show(p.played)} of ${show(p.of)} games played`)),
-      h("div", { class: "stack" }, h("h3", null, show(p.name)), p.sentence ? h("p", null, p.sentence) : null, p.verdict ? h("p", null, h("strong", null, "Verdict: "), p.verdict) : null, tryLine(p.tip)));
+      h("div", { class: "stack" }, h("h3", null, show(p.name)), p.verdict ? h("p", null, h("strong", null, "Verdict: "), p.verdict) : null, tryLine(p.tip)));
   }
 
   /* The newest game, large, over the art of our player with the most kills */
   function hero() {
     const g = games[0];
     if (!g) return null;
-    const k = DATA.streak, v = () => ({ type: "game", id: g.id, tab: "overview", who: null });
-    const kills = list(g.score).find(r => /kill/i.test(r[0]));
+    const k = DATA.streak, r = DATA.record, v = () => ({ type: "game", id: g.id, who: null });
     return [h("a", { class: "hero", href: toHash(v()), on: opens(v) },
       h("div", { class: "hero-art" }, isImage(DATA.hero) ? h("img", { src: DATA.hero, alt: "" }) : null),
       h("span", { class: "hero-title big" }, k ? [h("span", null, count(k.now) + "-win "), h("span", null, "streak")] : h("span", null, show(g.headline)))),
-    h("div", { class: "hero-foot" }, h("p", { class: "num" }, k ? [h("strong", null, k.now && k.now === k.best ? "Our longest win streak so far." : `Longest win streak: ${count(k.best)}.`), why("streak"), h("br")] : null, `Newest game, ${show(g.when)}. ${length(g)}`, kills ? `, ${show(kills[1])} to ${show(kills[2])} kills.` : "."),
-      h("a", { class: "button main", href: toHash({ ...v(), tab: "moments" }), on: opens(() => ({ ...v(), tab: "moments" })) }, "See what decided it"))];
-  }
-
-  /* Every game as a bar: wins stand up in white, losses hang down in grey. Move along it to read one, press to open it. */
-  let bars = [];
-  function strip() {
-    const old = games.slice().reverse(), n = old.length;
-    if (n < 2) return null;
-    const line = h("p", { class: "num" }), rest = "Move along the bars to read a game. Press to open it.";
-    bars = old.map((g, i) => s("rect", { x: i * 10 + 1.5, y: g.win ? 0 : 46, width: 7, height: 42, fill: g.win ? "var(--text)" : "var(--dim)" }));
-    const svg = s("svg", { class: "strip", viewBox: `0 0 ${n * 10} 88`, preserveAspectRatio: "none", role: "img", "aria-label": `Every game from oldest to newest: ${old.filter(g => g.win).length} wins and ${old.filter(g => !g.win).length} losses. Each game is also a card below.` }, bars);
-    const at = e => { const r = svg.getBoundingClientRect(); return within(Math.floor((e.clientX - r.left) / r.width * n), 0, n - 1); };
-    let now = -1;
-    const mark_ = i => {
-      if (i === now) return;
-      if (bars[now]) bars[now].removeAttribute("stroke");
-      now = i;
-      if (bars[i]) { bars[i].setAttribute("stroke", "var(--text)"); bars[i].setAttribute("stroke-width", 4); }
-      line.textContent = bars[i] ? `${show(old[i].when)}: ${show(old[i].headline)}` : rest;
-    };
-    line.textContent = rest;
-    fill(svg, { on: { pointermove: e => mark_(at(e)), pointerdown: e => mark_(at(e)), pointerleave: () => mark_(-1), click: e => { const g = old[at(e)]; go({ type: "game", id: g.id, tab: "overview", who: null }); } } }, []);
-    return h("div", null, svg, h("div", { class: "strip-key small muted" }, line, h("p", null, "Oldest to newest. Up is a win, down is a loss.")));
+    h("div", { class: "hero-foot" }, h("p", { class: "num" }, k ? [k.now && k.now === k.best ? "Our longest so far." : `Our longest is ${count(k.best)}.`, why("streak"), h("br")] : null, r ? `${plural(r.wins, "win")} and ${plural(r.losses, "loss", "losses")} together.` : null),
+      h("a", { class: "button main", href: toHash(v()), on: opens(v) }, "Review our last game"))];
   }
 
   function buildPage() {
-    const r = DATA.record || { games: games.length, wins: games.filter(g => g.win).length, losses: games.filter(g => !g.win).length };
-    const last = list(r.last);
     const choice = (key, label) => h("button", { type: "button", "aria-pressed": String(result_ === key), on: { click(e) {
       result_ = key;
       for (const b of e.currentTarget.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === e.currentTarget));
@@ -740,16 +658,14 @@ const DATA = /*DATA*/null;
     page.replaceChildren(...[
       h("header", null, h("div", { class: "top" }, h("h1", { id: "top", tabindex: "-1" }, "Flex review"), h("nav", { class: "pages", "aria-label": "Pages" }, VIEWS.map(([key, label]) => h("a", { id: "to-" + key, href: "#" + key }, label))), DATA.made ? h("p", { class: "small muted" }, `Updated ${DATA.made}`) : null)),
       h("div", { class: "view", id: "view-overview" }, hero(),
-      h("section", null, h("h2", null, "Record", why("games")), h("p", { class: "record num" }, h("span", { class: "big" }, `${count(r.wins)}\u2013${count(r.losses)}`), h("span", null, `${plural(r.wins, "win")} and ${plural(r.losses, "loss", "losses")}.`, last.length === 2 && last[1] ? ` ${last[0]} wins in the last ${last[1]} games.` : ""))),
-      h("section", null, h("h2", null, "Practice goal", why("practice")), practiceBox(DATA.practice)),
+      h("section", null, h("h2", null, "What we're practising", why("practice")), practiceBox(DATA.practice)),
       h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet."))),
-      h("div", { class: "view", id: "view-games" }, h("section", null, h("h2", null, "Games", why("headline")), strip(),
+      h("div", { class: "view", id: "view-games" }, h("section", null, h("h2", null, "Games"),
         h("div", { class: "filters" },
           h("div", { class: "choices glide", role: "group", "aria-label": "Show games by result" }, choice("all", "All"), choice("wins", "Wins"), choice("losses", "Losses")),
-          players.length ? h("select", { "aria-label": "Show games by player", on: { change(e) { person = e.target.value; applyFilter(); } } },
-            h("option", { value: "" }, "All players"), players.map(p => h("option", { value: p.name }, show(p.name)))) : null,
           h("p", { class: "small muted", id: "shown", role: "status" })),
-        h("ul", { class: "cards" }, games.map(gameCard)))),
+        h("ul", { class: "cards" }, games.map(gameCard)),
+        h("button", { type: "button", class: "button older", id: "older", on: { click() { limit = Infinity; const first = games.filter(passes)[FIRST]; applyFilter(); if (first) gameCards.get(first.id).focus({ preventScroll: true }); } } }, "Show older games"))),
       h("div", { class: "view", id: "view-patterns" }, patternSections()),
       room ? h("div", { class: "view", id: "view-draft" }, roomSection()) : null,
       h("footer", { class: "small muted" }, h("p", null, "Flex review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."))].flat().filter(Boolean));
@@ -759,117 +675,91 @@ const DATA = /*DATA*/null;
   }
 
   /* Patterns: a session recap, how we lose, and where we stand before dragon and Baron */
-  const toGame = (id, tab, cls, ...kids) => { const v = { type: "game", id, tab, who: null }; return h("a", { class: cls, href: toHash(v), on: opens(() => v) }, ...kids); };
+  const toGame = (id, cls, ...kids) => { const v = { type: "game", id, who: null }; return h("a", { class: cls, href: toHash(v), on: opens(() => v) }, ...kids); };
   function toMoment(id, i) {
-    go({ type: "game", id, tab: "moments", who: null });
-    const m = $("moment-" + i);
+    go({ type: "game", id, who: null });
+    const m = $("moment-" + i), f = m && m.closest("details");
+    if (f) f.open = true;
     if (m) { m.scrollIntoView({ block: "start" }); m.querySelector("h4").focus({ preventScroll: true }); }
   }
   function recap(x) {
-    const p = DATA.practice, n = x.ids.length, times = c => `${c} of ${plural(n, "game")}`, none = text => h("p", { class: "muted" }, text);
+    const p = DATA.practice, n = x.ids.length, times = c => `${c} of ${plural(n, "game")}`, part = (title, ...kids) => h("div", null, h("h4", null, title), ...kids), none = text => h("p", { class: "muted" }, text);
     const again = [...list(x.habits).map(a => ["Whole team", a.label, a.count]), ...list(x.players).map(a => [a.name, a.title, a.count])];
-    return [
-      h("p", { class: "record num" }, h("span", { class: "big" }, `${x.wins}\u2013${n - x.wins}`), h("span", null, `${plural(x.wins, "win")} and ${plural(n - x.wins, "loss", "losses")}, starting ${show(x.when)} at ${show(x.from)}.`)),
-      h("div", { class: "columns" },
-        section(["Kept coming up", why("again")], again.length ? h("ul", { class: "points" }, again.map(a => h("li", { class: "row" }, h("span", null, h("strong", null, show(a[0])), ": ", show(a[1])), h("span", { class: "num small muted nowrap" }, times(a[2]))))) : none(n < 2 ? "Only one game, so nothing could repeat." : "Nothing repeated in most of the games.")),
-        section(["Better than usual", why("better")], list(x.better).length ? h("ul", { class: "points" }, x.better.map(b => h("li", { class: "row" }, h("span", null, show(b.label)), h("span", { class: "num" }, h("strong", { class: "tag good" }, show(b.now)), h("span", { class: "small muted" }, ` usual ${show(b.usual)}`))))) : none(n < 2 ? "One game is too few to compare." : "Nothing stood out."),
-          p && x.goal != null ? h("p", { class: "small muted note" }, `Practice goal, ${show(p.name)}: ${show(x.goal)} this session. Start ${show(p.start)}, target ${show(p.target)}.`) : null),
-        section(["Rewatch these", why("watch")], list(x.watch).length ? h("div", null, x.watch.map(w => h("button", { type: "button", class: "jump", on: { click: () => toMoment(w.id, w.swing) } }, h("strong", { class: "num" }, show(w.at)), h("span", null, show(w.title), h("span", { class: "word wrap small muted" }, show((games.find(g => g.id === w.id) || {}).headline))), h("span", { class: "num small muted nowrap" }, `${percent(w.before)} to ${percent(w.after)}`)))) : none("There were no big drops.")))];
+    return h("div", { class: "columns" },
+      part("Kept coming up", again.length ? h("ul", { class: "points" }, again.map(a => h("li", null, `${show(a[0])}: ${show(a[1]).toLowerCase()}`, h("span", { class: "word small muted" }, times(a[2]))))) : none(n < 2 ? "Only one game, so nothing could repeat." : "Nothing repeated in most of the games.")),
+      part("Better than usual", list(x.better).length ? h("ul", { class: "points" }, x.better.map(b => h("li", null, `${show(b.label)}: ${show(b.now)}`, h("span", { class: "word small muted" }, `Usually ${show(b.usual)}`)))) : none(n < 2 ? "One game is too few to compare." : "Nothing stood out."),
+        p && x.goal != null ? h("p", { class: "small muted" }, `${show(p.name)} this session: ${show(x.goal)}. Our target is ${show(p.target)}.`) : null),
+      part("Rewatch these", list(x.watch).length ? x.watch.map(w => h("button", { type: "button", class: "jump", on: { click: () => toMoment(w.id, w.swing) } }, h("span", null, `${show(w.at)} ${show(w.title).charAt(0).toLowerCase() + show(w.title).slice(1)}`, h("span", { class: "word small muted" }, `In "${show((games.find(g => g.id === w.id) || {}).headline)}"`)))) : none("There were no big drops.")));
   }
   function sessionSection(all) {
-    const box = h("div", { id: "recap" }), draw = i => box.replaceChildren(...recap(all[i]).flat().filter(Boolean));
+    const box = h("div", { id: "recap" }), draw = i => box.replaceChildren(recap(all[i])), x = all[0], n = x.ids.length;
     draw(0);
-    return h("section", null, h("h2", null, "Session recap", why("session")),
-      h("select", { "aria-label": "Pick a session", on: { change: e => draw(+e.target.value) } }, all.map((x, i) => h("option", { value: i }, `${i ? "" : "Newest: "}${show(x.when)}, ${show(x.from)} (${plural(x.ids.length, "game")})`))), box);
+    return fold("How did our last session go?", `${plural(x.wins, "win")}, ${plural(n - x.wins, "loss", "losses")}`, box,
+      h("label", { class: "pick-one" }, "Look at another session ", h("select", { on: { change: e => draw(+e.target.value) } }, all.map((y, i) => h("option", { value: i }, `${show(y.when)}, ${plural(y.wins, "win")} of ${y.ids.length}`)))), source("session"));
   }
   function lossSection(all) {
     const total = all.reduce((a, x) => a + x.count, 0), top = all.reduce((a, x) => x.count > a.count ? x : a, all[0]);
-    if (!total) return h("section", null, h("h2", null, "How we lose"), h("p", { class: "muted" }, "No losses yet."));
-    return h("section", null, h("h2", null, "How we lose", why("losses")),
-      h("p", { class: "lead" }, `Most common: ${top.title.toLowerCase()}, ${top.count} of ${plural(total, "loss", "losses")}. `, all.some(x => x.clear) ? "" : "No type is clearly more common for us than for the teams we beat, so this looks like how games near our rank go."),
-      h("ul", { class: "points losses" }, all.map(x => h("li", null,
-        h("div", { class: "loss" }, h("span", { class: "big num" }, count(x.count)), h("div", null, h("h3", null, show(x.title)), h("p", { class: "small muted" }, show(x.text))),
-          h("div", null, twoBars([["When we lose", x.share, "us"], ["When they lose", x.theirs, "them"]]), x.clear ? h("p", { class: "small" }, "A clear difference.") : null)),
-        list(x.games).length ? h("details", null, h("summary", null, `See ${plural(x.games.length, "game")}`), h("ul", { class: "games-list" }, x.games.map(o => { const g = games.find(y => y.id === o.id); return g ? h("li", null, toGame(g.id, "moments", null, h("span", null, h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, `${show(g.when)}. ${o.drop ? "Biggest drop: " + o.drop.charAt(0).toLowerCase() + o.drop.slice(1) + "." : ""}`)))) : null; }))) : null))));
+    if (!total) return null;
+    return fold("How do we lose?", `Mostly: ${top.title.toLowerCase()}`,
+      h("p", null, all.some(x => x.clear) ? "" : "The teams we beat lose to us in the same ways, so this looks normal for our rank."),
+      h("table", { class: "plain" }, h("tbody", null, all.slice().sort((a, b) => b.count - a.count).map(x => h("tr", null, h("th", { scope: "row" }, h("strong", null, show(x.title)), small(show(x.text))), h("td", { class: "nowrap" }, `${x.count} of ${total}`))))),
+      h("h4", null, `Latest games where we ${top.title.toLowerCase()}`.replace("we behind", "we were behind").replace("we close", "it was close").replace("we slipped", "it slipped")), h("ul", { class: "games-list" }, list(top.games).slice(0, 3).map(o => { const g = games.find(y => y.id === o.id); return g ? h("li", null, toGame(g.id, null, h("span", null, h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, show(g.when))))) : null; })), source("losses"));
   }
   // Where the bubbles go, in percent from the top left. The ring is the real size of "there": 3,500 units around the pit.
-  const SPOTS = { top: [9, 10, "Top lane"], mid: [50, 50, "Mid lane"], bot: [91, 90, "Bot lane"], ours: [24, 62, "Our jungle"], theirs: [77, 27, "Their side"], base: [9, 90, "Our base"] };
-  function whereabouts(x, cls, label, name) {
-    const pit = name === "Baron" ? [33.7, 30.1, "At Baron"] : [66.3, 70.5, "At dragon"], all = [["pit", pit], ...Object.entries(SPOTS)];
-    const bubble = ([k, [left, top, text]]) => h("div", { class: "spot" + (k === "pit" ? " main" : ""), style: { left: left + "%", top: top + "%" } },
-      h("b", { class: "num", style: { width: 24 + 24 * Math.sqrt(x.places[k]) + "px", height: 24 + 24 * Math.sqrt(x.places[k]) + "px" } }, x.places[k].toFixed(1)), h("span", null, text));
-    return h("figure", null, h("figcaption", { class: "big" }, label),
-      h("div", { class: "map " + cls, role: "img", "aria-label": `${label}, players out of five: ` + all.map(([k, o]) => `${o[2].toLowerCase()} ${x.places[k].toFixed(1)}`).join(", ") + "." },
-        isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null, h("i", { class: "ring", style: { left: pit[0] + "%", top: pit[1] + "%" } }), all.map(bubble)));
-  }
-  const twoBars = rows => h("div", { class: "bars num small" }, rows.map(([label, v, cls]) => h("div", null, h("span", null, label), h("i", { class: cls, style: { width: v * .55 + "%" } }), h("span", null, v + "%"))));
   function setupBlock(o) {
-    const name = o.name === "Baron" ? "Baron" : "dragon", us = o.us, pro = o.pro, at = w => w.places.pit.toFixed(1);
-    const seats = [["top", "Top"], ["jng", "Jungle"], ["mid", "Mid"], ["bot", "Bot"], ["sup", "Support"]].map(([k, label]) => ({ label, us: us.there[k], pro: pro.there[k], gap: us.there[k] - pro.there[k] }));
-    const low = seats.reduce((a, b) => b.gap < a.gap ? b : a), took = w => [w.took.more.took, w.took.fewer.took];
-    const [more, fewer] = took(us), [proMore, proFewer] = took(pro);
+    const name = o.name === "Baron" ? "Baron" : "dragon", us = o.us, pro = o.pro, at = w => w.places.pit.toFixed(1), low = lowSeat(o), t = us.took;
     return h("div", { class: "setup" }, h("h3", null, show(o.name)),
-      h("p", { class: "lead" }, h("strong", null, `Just before ${name} falls, ${at(us)} of our five are there. Pros have ${at(pro)}. `),
-        low.gap <= -5 ? `Biggest gap: our ${low.label.toLowerCase()}, there ${low.us}% of the time. Pro ${low.label.toLowerCase()} players are there ${low.pro}%.` : "No role is there much less often than pros."),
-      h("div", { class: "maps" }, whereabouts(us, "us", "Us", o.name), whereabouts(pro, "pros", "Pros", o.name)),
-      h("div", { class: "columns two" },
-        h("div", null, h("h4", null, `How often each role is at ${name}`, why("setups")), h("ul", { class: "points roles" }, seats.map(r => h("li", null, h("strong", null, r.label, r.gap <= -5 ? h("span", { class: "word small muted" }, "Less than pros") : r.gap >= 5 ? h("span", { class: "word small muted" }, "More than pros") : null), twoBars([["Us", r.us, "us"], ["Pros", r.pro, "pros"]]))))),
-        more == null || fewer == null ? null : h("div", null, h("h4", null, "Does getting there first go with taking it?", why("took")),
-          h("ul", { class: "points roles" }, [["More of us there than them", more, proMore, us.took.more.n], ["Fewer of us there than them", fewer, proFewer, us.took.fewer.n]].map(([label, x, y, n]) => h("li", null, h("strong", null, label, h("span", { class: "word small muted" }, `Happened ${plural(n, "time")}`)), twoBars([["Us", x, "us"], ["Pros", y, "pros"]])))),
-          h("p", { class: "small muted" }, `The bars show how often the team then took ${name}.`))));
+      h("p", { class: "lead" }, `Just before ${name} falls, ${at(us)} of our five are there. Pros have ${at(pro)}. `,
+        low.gap <= -5 ? `Our ${low.label} is there ${low.us}% of the time, pros ${low.pro}%. ` : "",
+        t.more.took != null && t.fewer.took != null ? `When more of us were there, we took it ${t.more.took}% of the time. When fewer, ${t.fewer.took}%.` : ""),
+      h("table", { class: "plain" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "How often each player is there"), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Pros"))),
+        h("tbody", null, SEATS_.map(([k, label]) => h("tr", null, h("th", { scope: "row" }, cap(label)), h("td", { class: us.there[k] - pro.there[k] <= -5 ? "bad" : us.there[k] - pro.there[k] >= 5 ? "good" : null }, us.there[k] + "%"), h("td", null, pro.there[k] + "%"))))));
+  }
+  const SEATS_ = [["top", "top laner"], ["jng", "jungler"], ["mid", "mid laner"], ["bot", "bot laner"], ["sup", "support"]];
+  const lowSeat = o => SEATS_.map(([k, label]) => ({ label, us: o.us.there[k], pro: o.pro.there[k], gap: o.us.there[k] - o.pro.there[k] })).reduce((a, b) => b.gap < a.gap ? b : a);
+  function setupSection(all) {
+    const late = all.map(o => [o.name, lowSeat(o)]).filter(x => x[1].gap <= -5).sort((a, b) => a[1].gap - b[1].gap)[0];
+    return fold("Are we early for dragon and Baron?", late ? `Our ${late[1].label} is often late to ${late[0] === "Baron" ? "Baron" : "dragon"}` : "Yes, about like pros",
+      all.map(setupBlock), h("p", { class: "small muted" }, "Red is at least 5 points less often than pros, blue at least 5 more."), source("setups"));
   }
   function tiltSection(t) {
     const n = t.next, share = ([a, b]) => `${a} of ${b}`;
-    const chain = t.pass ? `Yes, a little. We die again soon ${t.us.gap} points more often than the game explains.` : "No clear sign of it.";
-    return h("section", null, h("h2", null, "Do we tilt?", why("tilt")),
-      h("p", { class: "lead" }, h("strong", null, chain + " "), `After a death, we die again soon ${t.us.real}% of the time. The same deaths at random times would give ${t.us.expected}%.`),
-      h("div", { class: "columns two" },
-        h("div", null, h("h4", null, "Dying again within 3 minutes"), twoBars([["Real", Math.round(t.us.real), "us"], ["Random", Math.round(t.us.expected), "pros"]]),
-          h("p", { class: "small muted note" }, t.us.low <= 0 && t.us.high >= 0 ? `The gap is likely between ${t.us.low} and ${signed(t.us.high)} points, so it could be nothing.` : `The gap is likely between ${signed(t.us.low)} and ${signed(t.us.high)} points.`)),
-        h("div", null, h("h4", null, "The next game that session"), h("ul", { class: "points" },
-          h("li", { class: "row" }, h("span", null, "After a win"), h("strong", { class: "num nowrap" }, `won ${share(n.after_win)}`)),
-          h("li", { class: "row" }, h("span", null, "After a loss"), h("strong", { class: "num nowrap" }, `won ${share(n.after_loss)}`)),
-          h("li", { class: "row" }, h("span", null, "After two losses in a row"), h("strong", { class: "num nowrap" }, `won ${share(n.after_two)}`))),
-          h("p", { class: "small muted" }, Object.values(n.measures).some(m => m.pass) ? "Something does carry over from a loss." : "No clear carry-over in wins, early deaths or CS, once weaker sessions are allowed for."))),
-      h("p", { class: "small muted note" }, `Tested once, on ${count(t.games)} games. It looks at what we do, not how we feel.`));
+    return fold("Do we tilt?", t.pass ? "A little" : "No clear sign of it",
+      h("p", null, `After a death, we die again within 3 minutes ${Math.round(t.us.real)}% of the time. By luck alone it would be ${Math.round(t.us.expected)}%.`),
+      h("p", null, `We won ${share(n.after_win)} games that came right after a win, ${share(n.after_loss)} after a loss, and ${share(n.after_two)} after two losses in a row.`),
+      h("p", { class: "small muted" }, `Tested once, on ${count(t.games)} games. Single games can still have a tilt warning.`), source("tilt"));
   }
   function farmTestSection(f) {
-    const all = Object.entries(f.effects), sure = all.filter(([, e]) => e.pass), S_ = 6, X = v => 50 + 50 * Math.max(-S_, Math.min(S_, v)) / S_ + "%";
-    return h("section", null, h("h2", null, "Does taking extra farm help?", why("farmtest")),
-      h("p", { class: "lead" }, h("strong", null, sure.length ? sure.map(([k, e]) => `Extra farm on the ${k} goes with ${e.points > 0 ? "winning more" : "winning less"}.`).join(" ") + " " : "Who holds the farm makes no clear difference. "),
-        "This compares teams with the same total gold, where one player holds 5 more points of the team's farm than usual."),
-      h("ul", { class: "points roles" }, all.map(([k, e]) => h("li", null, h("strong", null, k.charAt(0).toUpperCase() + k.slice(1), h("span", { class: "word small muted" }, e.pass ? "Clear" : "Not clear")),
-        h("div", { class: "span" }, h("div", { class: "span-line", "aria-hidden": "true" }, h("i", { class: "zero" }), h("i", { class: "reach", style: { left: X(e.low), right: `calc(100% - ${X(e.high)})` } }), h("i", { class: "dot", style: { left: X(e.points) } })),
-          h("span", { class: "num small" }, `${signed(e.points)} points of win chance`))))),
-      h("p", { class: "small muted" }, "Left of the middle line is worse, right is better. Each game shows its own farm under Players."));
+    const all = Object.entries(f.effects), sure = all.filter(([, e]) => e.pass);
+    return fold("Does taking extra farm help?", sure.length ? sure.map(([k, e]) => `${cap(k)}: ${e.points > 0 ? "yes" : "no"}`).join(", ") : "It makes no clear difference",
+      h("p", null, "With the same total gold for the team, this is how our win chance changes when one player holds 5 more points of the team's farm than usual."),
+      h("table", { class: "plain" }, h("tbody", null, all.map(([k, e]) => h("tr", null, h("th", { scope: "row" }, cap(k), small(e.pass ? "Clear" : "Could be luck")), h("td", { class: "nowrap" }, `${signed(e.points)} points`))))), source("farmtest"));
   }
   function wardSection(w) {
-    const at = { side: "blue", role: "sup", kind: "control", time: "later" }, box = h("div", { id: "wards" });
-    const ROLES_ = [["top", "Top"], ["jng", "Jungle"], ["mid", "Mid"], ["bot", "Bot"], ["sup", "Support"]], SIDES = [["blue", "Blue side"], ["red", "Red side"]];
-    const KINDS_ = [["trinket", "Trinket"], ["control", "Control ward"], ["item", "Support item"]], TIMES = [["lane", "First 14 minutes"], ["later", "After that"]];
-    const key = (a = at) => [a.side, a.role, a.kind, a.time].join("|"), has = a => Boolean(w.maps[key(a)]);
-    // Some pairs have too few wards, such as support trinkets later on. Pick the nearest choice that has a map.
-    const settle = first => { if (has(at)) return; for (const [kind] of KINDS_) for (const [time] of TIMES) for (const keep of [true, false]) { const a = { ...at, kind: first === "kind" || keep ? at.kind : kind, time: first === "time" || !keep ? at.time : time }; if (has(a)) { Object.assign(at, a); return; } } for (const [kind] of KINDS_) for (const [time] of TIMES) if (has({ ...at, kind, time })) { Object.assign(at, { kind, time }); return; } };
-    const buttons = (what, label, all) => h("div", { class: "choices", role: "group", "aria-label": label }, all.filter(([k]) => k !== "item" || at.role === "sup").map(([k, text]) => h("button", { type: "button", "aria-pressed": String(at[what] === k), "data-pick": what + k, on: { click() { at[what] = k; if (at.role !== "sup" && at.kind === "item") at.kind = "control"; settle(what); draw(); box.querySelector(`[data-pick="${what + at[what]}"]`).focus({ preventScroll: true }); } } }, text)));
-    const each = kind => w.each[`${at.role}|${kind}`] || 0;
+    const at = { side: "blue", role: "sup", kind: "control" }, box = h("div", { class: "maps" });
+    const each = h("p", null), pick = (what, label, all) => h("label", { class: "pick-one" }, label + " ", h("select", { "data-pick": what, on: { change(e) { at[what] = e.target.value; draw(); } } }, all.map(([k, text]) => h("option", { value: k, selected: at[what] === k || null }, text))));
+    const kinds = pick("kind", "Ward", [["control", "Control ward"], ["trinket", "Trinket"], ["item", "Support item"]]), kind = kinds.querySelector("select");
     function draw() {
-      const m = w.maps[key()] || { n: 0, spots: [] }, role = ROLES_.find(r => r[0] === at.role)[1].toLowerCase();
-      box.replaceChildren(
-        h("div", { class: "ward-picks" }, buttons("role", "Role", ROLES_), buttons("side", "Side", SIDES), buttons("kind", "Kind of ward", KINDS_), buttons("time", "Time", TIMES)),
-        h("div", { class: "columns two" },
-          h("div", { class: "map pros wards", role: "img", "aria-label": "Map of the usual ward spots. The list beside it says the same." }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null,
-            m.spots.map((s_, i) => h("div", { class: "spot main", style: { left: within(s_.x, 5, 95) + "%", top: within(s_.y, 5, 95) + "%" } }, h("b", { class: "num", style: { width: 24 + 5 * Math.sqrt(s_.share) + "px", height: 24 + 5 * Math.sqrt(s_.share) + "px" } }, i + 1)))),
-          h("div", { role: "status" }, h("h4", null, `Where the ${role} stands to place it`), m.spots.length ? h("ol", { class: "ward-list" }, m.spots.map((s_, i) => h("li", { class: "row" }, h("span", null, h("strong", { class: "num" }, i + 1 + ". "), cap(s_.name)), h("strong", { class: "num" }, Math.round(s_.share) + "%")))) : h("p", { class: "muted" }, "Too few wards to show."),
-            h("p", { class: "small muted" }, `From ${count(m.n)} wards. The other ${Math.round(100 - m.spots.reduce((a, s_) => a + s_.share, 0))}% are spread out.`),
-            h("p", { class: "small muted" }, `Per game, a pro ${role} places ${each("control")} control wards, ${each("trinket")} yellow trinkets and ${each("blue")} blue trinkets${at.role === "sup" ? `, and ${each("item")} from the support item` : ""}.`))));
+      const item = kind.querySelector('[value="item"]'); item.hidden = item.disabled = at.role !== "sup";
+      if (at.role !== "sup" && at.kind === "item") kind.value = at.kind = "control";
+      const role = SEATS_.find(r => r[0] === at.role)[1];
+      each.textContent = `A pro ${role} places ${w.each[`${at.role}|${at.kind}`] || 0} of these a game.`;
+      box.replaceChildren(...[["lane", "First 14 minutes"], ["later", "After 14 minutes"]].map(([time, title]) => {
+        const m = w.maps[[at.side, at.role, at.kind, time].join("|")];
+        return h("figure", null, h("figcaption", { class: "big" }, title), !m ? h("p", { class: "muted" }, "Pros rarely place one at this time.") : [
+          h("div", { class: "map pros wards", role: "img", "aria-label": "Map of the usual ward spots, listed below." }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null,
+            m.spots.slice(0, 4).map((x, i) => h("div", { class: "spot main", style: { left: within(x.x, 5, 95) + "%", top: within(x.y, 5, 95) + "%" } }, h("b", { class: "num" }, i + 1)))),
+          h("ol", { class: "ward-list" }, m.spots.slice(0, 4).map((x, i) => h("li", { class: "row" }, h("span", null, `${i + 1}. ${cap(x.name)}`), h("span", { class: "num" }, Math.round(x.share) + "%"))))]);
+      }));
     }
-    settle(); draw();
-    return h("section", null, h("h2", null, "Where pros ward", why("wards")), h("p", { class: "lead" }, "Bigger circles are used more often. Spots are where the player stood, so the ward is close by, not exactly there."), box);
+    draw();
+    return fold("Where do pros ward?", "Pick your role and side", h("div", { class: "ward-picks" }, pick("role", "Role", SEATS_.map(([k, x]) => [k, cap(x)])), pick("side", "Side", [["blue", "Blue"], ["red", "Red"]]), kinds), each, box,
+      h("p", { class: "small muted" }, "The spots show where the player stood, so the ward is close by."), source("wards"));
   }
   function patternSections() {
     const d = DATA.patterns || {}, all = list(d.sessions);
-    if (!all.length) return h("section", null, h("h2", null, "Patterns"), h("p", { class: "muted" }, "No games yet."));
-    return [sessionSection(all), lossSection(list(d.losses)), list(d.setups).length ? h("section", null, h("h2", null, "Before dragon and Baron", why("setups")), h("p", { class: "lead" }, "Each number is how many of the five players are in that place on average. The dashed ring is the area that counts as being there. Our base is always bottom left."), d.setups.map(setupBlock)) : null, DATA.wards ? wardSection(DATA.wards) : null, DATA.farm ? farmTestSection(DATA.farm) : null, DATA.tilt ? tiltSection(DATA.tilt) : null].filter(Boolean);
+    return h("section", null, h("h2", null, "Our habits"), !all.length ? h("p", { class: "muted" }, "No games yet.") : h("div", { class: "folds questions" },
+      sessionSection(all), lossSection(list(d.losses)), list(d.setups).length ? setupSection(d.setups) : null, DATA.wards ? wardSection(DATA.wards) : null, DATA.farm ? farmTestSection(DATA.farm) : null, DATA.tilt ? tiltSection(DATA.tilt) : null));
   }
 
   /* Win chance chart */
@@ -878,30 +768,23 @@ const DATA = /*DATA*/null;
   function chart(g) {
     const c = list(g.chance);
     if (c.length < 2) return h("p", { class: "muted" }, "There is no win chance for this game.");
-    const L = 34, R = 356, T = 34, B = 184, end = c.length - 1;
+    const L = 34, R = 356, T = 10, B = 160, end = c.length - 1;
     const X = m => L + within(m, 0, end) / end * (R - L), Y = v => B - within(v, 0, 100) / 100 * (B - T);
     const at = m => { m = within(m, 0, end); const a = Math.floor(m), b = Math.min(end, a + 1); return c[a] + (c[b] - c[a]) * (m - a); };
     const path = pts => pts.map(([m, v], i) => `${i ? "L" : "M"}${X(m).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
-    const svg = s("svg", { class: "chart", viewBox: "0 0 360 208", role: "img", "aria-label": `Our win chance by minute. It started at ${percent(c[0])}, went as high as ${percent(Math.max(...c))} and as low as ${percent(Math.min(...c))}, and ended at ${percent(c[end])}.` });
+    const svg = s("svg", { class: "chart", viewBox: "0 0 360 184", role: "img", "aria-label": `Our win chance by minute. It started at ${percent(c[0])}, went as high as ${percent(Math.max(...c))} and as low as ${percent(Math.min(...c))}, and ended at ${percent(c[end])}.` });
     for (const v of [0, 50, 100]) svg.append(
       s("line", { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: v === 50 ? "var(--muted)" : "var(--line)", "stroke-dasharray": v === 50 ? "4 3" : null }),
       s("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, v + "%"));
     const step = end > 30 ? 10 : 5;
     for (let m = 0; m <= end; m += step) svg.append(s("text", { x: X(m), y: B + 17, "text-anchor": X(m) > 345 ? "end" : "middle" }, m ? m : "0 min"));
-    svg.append(s("path", { d: path(c.map((v, m) => [m, v])), fill: "none", stroke: "var(--muted)", "stroke-width": 1.5, "stroke-linejoin": "round" }));
-    const rows = [-99, -99];
-    for (const { x, number } of inOrder(g)) {
-      const a = within(x.from, 0, end), b = Math.max(a, within(x.to, 0, end)), good = Boolean(x.good), col = good ? "var(--good)" : "var(--bad)";
-      const pts = [[a, at(a)]];
+    svg.append(s("path", { d: path(c.map((v, m) => [m, v])), fill: "none", stroke: "var(--text)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    const lead = list(g.swings)[g.first];
+    if (lead) {
+      const a = within(lead.from, 0, end), b = Math.max(a, within(lead.to, 0, end)), pts = [[a, at(a)]];
       for (let m = Math.floor(a) + 1; m < b; m++) pts.push([m, c[m]]);
       pts.push([b, at(b)]);
-      const mid = (X(a) + X(b)) / 2, row = mid - rows[0] >= 20 ? 0 : 1;
-      rows[row] = mid;
-      const y = row ? 26 : 12;
-      svg.append(s("line", { x1: mid, x2: mid, y1: y + 3, y2: Math.min(Y(at((a + b) / 2)), B), stroke: "var(--dim)", "stroke-width": 1 }),
-        s("path", { d: path(pts), fill: "none", stroke: col, "stroke-width": 5, "stroke-linejoin": "round" }),
-        s("rect", { x: mid - 7, y: y - 10, width: 14, height: 14, fill: good ? col : "var(--bg)", stroke: col, "stroke-width": 1.5 }),
-        s("text", { class: "number", x: mid, y: y + 1, "text-anchor": "middle", style: { fill: good ? "var(--bg)" : col } }, number));
+      svg.append(s("path", { d: path(pts), fill: "none", stroke: "var(--bad)", "stroke-width": 5, "stroke-linejoin": "round" }));
     }
     // Move along the chart, or use the arrow keys on it, to read any minute.
     const big = h("span", { class: "big num" }), word = h("span", { class: "small muted" }), needle = s("line", { y1: T, y2: B, stroke: "var(--text)", "stroke-width": 1.5, visibility: "hidden" }), dot = s("rect", { width: 8, height: 8, fill: "var(--text)", stroke: "var(--bg)", "stroke-width": 1.5, visibility: "hidden" });
@@ -912,7 +795,7 @@ const DATA = /*DATA*/null;
       const k = m == null ? end : m, seen = m == null ? "hidden" : "visible";
       fill(needle, { x1: X(k), x2: X(k), visibility: seen }, []); fill(dot, { x: X(k) - 4, y: Y(c[k]) - 4, visibility: seen }, []);
       const peak = g.win ? Math.min(...c) : Math.max(...c);
-      big.textContent = percent(m == null ? peak : c[k]); word.textContent = m == null ? `was our ${g.win ? "lowest" : "highest"}, at minute ${c.indexOf(peak)}. Move along the chart to read any minute.` : `at minute ${k}`;
+      big.textContent = percent(m == null ? peak : c[k]); word.textContent = m == null ? `was our ${g.win ? "lowest" : "highest"}, at minute ${c.indexOf(peak)}` : `at minute ${k}`;
       fill(svg, { "aria-valuenow": k, "aria-valuetext": `Minute ${k}, ${percent(c[k])}` }, []);
     }
     const point = e => { const r = svg.getBoundingClientRect(); read(Math.round(within(((e.clientX - r.left) / r.width * 360 - L) / (R - L) * end, 0, end))); };
@@ -927,37 +810,40 @@ const DATA = /*DATA*/null;
 
   /* Game panel */
   // Each death in a row without a kill or assist gets redder. From the third on it is a warning.
-  function tiltWatch(g) {
-    const ps = list(g.players).filter(p => p.tilt), end = Math.max(1, (list(g.chance).length - 1) * 60, ...ps.flatMap(p => p.tilt.deaths.map(d => d[0]))), X = t => 100 * t / end + "%";
-    if (!ps.length) return null;
-    return section(["Tilt warning", why("tiltwatch")], h("ul", { class: "tilts" }, ps.map((p, n) => {
-      const t = p.tilt, d = t.deaths;
-      return h("li", { class: t.warn ? "warn" : null }, h("button", { type: "button", class: "tilt-name", on: { click() { wanted = p.name; go({ ...open, tab: "players", who: n }, true); $("panel-body").scrollTop = 0; } } }, face(p.champ, true), h("span", null, show(p.name))),
-        h("div", { class: "tilt-line", role: "img", "aria-label": d.length ? `${show(p.name)} died at ${d.map(x => Math.floor(x[0] / 60) + ":" + String(x[0] % 60).padStart(2, "0")).join(", ")}.` : `${show(p.name)} never died.` },
-          t.helped.map(x => h("i", { class: "helped", style: { left: X(x) } })),
-          d.map((x, i) => x[1] > 1 ? h("i", { class: "chain" + (x[1] > 2 ? " hot" : ""), style: { left: X(d[i - 1][0]), width: 100 * (x[0] - d[i - 1][0]) / end + "%" } }) : null),
-          d.map(x => h("i", { class: "death" + (x[1] > 2 ? " hot" : x[1] > 1 ? " warm" : ""), style: { left: X(x[0]) } }))),
-        h("span", { class: "small " + (t.warn ? "tag bad" : "muted") }, t.warn ? `${t.worst} deaths in a row, ${t.from} to ${t.to}` : t.worst > 1 ? `At most ${t.worst} in a row` : d.length ? "Never two in a row" : "No deaths"));
-    })), h("p", { class: "tilt-key small muted" }, h("span", null, h("i", { class: "death" }), "Death"), h("span", null, h("i", { class: "death hot" }), "Third or later in a row"), h("span", null, h("i", { class: "helped" }), "Kill or assist, which resets it")));
+  // One player's deaths on a line. From the third in a row without a kill or assist they are red.
+  function deathLine(g, p) {
+    const d = p.tilt.deaths, end = Math.max(1, (list(g.chance).length - 1) * 60, ...d.map(x => x[0])), X = t => 100 * t / end + "%", hot = i => p.tilt.warn && d[i][1] <= p.tilt.worst && d.slice(i).some((x, k) => x[1] >= 3 && x[1] - k === d[i][1]);
+    return d.length < 2 ? null : h("div", null, h("p", { class: "small muted" }, "Deaths through the game", p.tilt.warn ? ". Red is three or more in a row with no kill or assist." : "."),
+      h("div", { class: "tilt-line", role: "img", "aria-label": `Died at ${d.map(x => Math.floor(x[0] / 60) + ":" + String(x[0] % 60).padStart(2, "0")).join(", ")}.` }, d.map((x, i) => h("i", { class: "death" + (hot(i) ? " hot" : ""), style: { left: X(x[0]) } }))));
   }
-  function overview(g) {
-    const swings = inOrder(g), firsts = list(g.firsts);
+  function playerRow(g, p, shown) {
+    const work = list(p.work), good = list(p.good), stats = list(p.stats), t = p.tilt || {}, k = list(p.kda), tried = work[0] && (work[0].title || "").replace(/^Next step: /, "");
+    const row = h("details", { class: "fold person-row", open: shown || null }, h("summary", null, face(p.champ, true),
+      h("span", { class: "fold-title" }, show(p.name), h("span", { class: "small muted num" }, `${show(p.champ)}, ${k.join(" / ")}`)),
+      h("span", { class: "fold-answer small" }, t.warn ? h("span", { class: "bad" }, `${t.worst} deaths in a row`) : null, tried ? h("span", null, tried) : good.length ? h("span", null, "Good game") : null)),
+      h("div", { class: "fold-body" },
+        t.warn ? h("p", { class: "bad" }, `Tilt warning: ${t.worst} deaths in a row from ${t.from} to ${t.to}, with no kill or assist in between.`) : null,
+        work.length ? h("div", null, h("h4", null, "Work on"), workList(work)) : null,
+        good.length ? h("div", null, h("h4", null, "Went well"), good.map(x => h("p", null, cap(x) + "."))) : null,
+        farmSection(p), t.deaths ? deathLine(g, p) : null,
+        stats.length ? h("table", { class: "plain" }, h("thead", null, h("tr", null, ["", "This game", "Usual", "Pro"].map(x => h("th", { scope: "col" }, x || h("span", { class: "sr" }, "Stat"))))),
+          h("tbody", null, stats.map(x => h("tr", null, h("th", { scope: "row" }, show(x.label)), h("td", { class: tone(x.shade) }, show(x.you), x.shade ? h("span", { class: "sr" }, x.shade > 0 ? " good" : " needs work") : null), h("td", null, x.usual || "n/a"), h("td", null, show(x.pro)))))) : null,
+        stats.length ? h("p", { class: "small muted" }, "Red needs work, blue is good. Nobody is expected to match a pro.") : null, source("pro")));
+    row.addEventListener("toggle", () => { if (row.open) wanted = p.name; else if (wanted === p.name) wanted = null; });
+    return row;
+  }
+  function gamePage(g, who) {
+    const all = inOrder(g), lead = all.find(o => o.i === g.first) || all[0], rest = all.filter(o => o !== lead), ps = list(g.players), at = who != null ? who : ps.findIndex(p => p.name === wanted), d = g.draft || {}, wrong = list(d.checks).filter(c => !c.good);
     return [
-      section(["Score", why("score")], !list(g.score).length ? h("p", { class: "muted" }, "There is no score for this game.") : h("table", { class: "score" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Count")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
-        h("tbody", null, list(g.score).map(r => h("tr", null, h("th", { scope: "row" }, show(r[0])), h("td", null, show(r[1])), h("td", null, show(r[2])))))),
-        list(g.against).length ? h("div", { class: "row", style: { "margin-top": "12px" } }, h("span", { class: "small muted" }, "Against"), h("div", { class: "faces" }, g.against.map(c => face(c)))) : null),
-      section(["Our win chance", why("chance")], chart(g),
-        swings.length ? h("div", { style: { "margin-top": "8px" } }, swings.map(({ x, i, number }) => h("button", { type: "button", class: "jump", on: { click() {
-          go({ ...open, tab: "moments" }, true);
-          const m = $("moment-" + i);
-          m.scrollIntoView({ block: "start" });
-          m.querySelector("h4").focus({ preventScroll: true });
-        } } }, h("strong", { class: "badge " + (x.good ? "good" : "bad") }, number), h("span", null, show(x.title)), h("span", { class: "num small muted" }, `${percent(x.before)} to ${percent(x.after)}`))))
-          : h("p", { class: "muted" }, "There were no big swings.")),
-      tiltWatch(g),
-      section(["Who got there first", why("firsts")], firsts.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Objective")), h("th", { scope: "col" }, "This game"), h("th", { scope: "col" }, "Pro teams that get it win"))),
-        h("tbody", null, firsts.map(f => h("tr", null, h("th", { scope: "row" }, show(f.label)), h("td", null, f.us == null ? "Nobody" : h("span", { class: "tag " + (f.us ? "good" : "bad") }, f.us ? "Us" : "Them")), h("td", null, percent(f.pro)))))) : h("p", { class: "muted" }, "Nothing to show for this game."))
-    ];
+      h("dl", { class: "score num" }, list(g.score).map(r => h("div", null, h("dt", { class: "small muted" }, show(r[0])), h("dd", { class: "big" }, `${show(r[1])}\u2013${show(r[2])}`)))),
+      lead ? section(g.win && !lead.x.good ? "Our biggest scare" : lead.x.good ? "Our best moment" : "What cost us most", moment(lead, 0)) : null,
+      section(["Our win chance", why("chance")], chart(g)),
+      section("Players", h("p", { class: "small muted" }, "Tap a name for the details."), h("div", { class: "folds" }, ps.map((p, i) => playerRow(g, p, i === at)))),
+      section("More about this game", h("div", { class: "folds" },
+        rest.length ? fold("Other big moments", plural(rest.length, "moment"), rest.map((o, n) => moment(o, n + 1)), source("moment")) : null,
+        fold("Draft", wrong.length ? wrong.map(c => show(c.label).toLowerCase()).join(", ") + " looked wrong" : list(d.checks).length ? "nothing looked wrong" : null, ...draft(g)),
+        list(g.habits).length ? fold("Team habits", list(g.habits).filter(x => x.shade < 0).length ? `${plural(list(g.habits).filter(x => x.shade < 0).length, "habit")} to work on` : "nothing stood out", ...team(g)) : null))
+    ].filter(Boolean);
   }
 
   function smallMap(map, legend) {
@@ -973,95 +859,37 @@ const DATA = /*DATA*/null;
       h("div", { class: "map", role: "img", "aria-label": `Map. Us: ${names(true)}. Them: ${names(false)}. Deaths: ${died(true)} of ours, ${died(false)} of theirs.` },
         isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null,
         people.map(p => pin(p, face(p.champ, true))), deaths.map(d => pin(d, cross(d.us)))),
-      !legend ? null : h("figcaption", { class: "small muted" }, "Blue and round is us, red and square is them. A cross is a death."));
+      !legend ? null : h("figcaption", { class: "small muted" }, "Blue is us, red is them. A cross is a death."));
   }
 
-  function moment({ x, i, number }, place) {
+  function moment({ x, i }, place) {
     return h("article", { class: "moment", id: "moment-" + i },
       h("div", { class: "moment-parts" },
         h("div", { class: "stack" },
-          h("h4", { tabindex: "-1" }, h("span", { class: "num big" }, show(x.at)), " ", h("span", { class: "name big " + (x.good ? "good" : "bad") }, show(x.title))),
-          h("p", { class: "num" }, `Number ${number} on the chart. Win chance `, h("strong", null, percent(x.before)), " to ", h("strong", null, percent(x.after))),
+          h("h4", { tabindex: "-1" }, h("span", { class: "num" }, show(x.at)), " ", h("span", { class: x.good ? "good" : "bad" }, show(x.title))),
+          h("p", null, `Our win chance went from ${percent(x.before)} to ${percent(x.after)}.`),
           x.story ? h("p", null, x.story) : null,
           x.pro ? h("p", { class: "muted" }, x.pro) : null),
         smallMap(x.map, place === 0)));
   }
-  function moments(g) {
-    const all = inOrder(g);
-    if (!all.length) return [h("p", null, "There were no big swings in this game.")];
-    const lead = isNum(g.first) ? all.find(o => o.i === g.first) : null, rest = all.filter(o => o !== lead);
-    return [lead ? section(["Watch this first", why("moment")], moment(lead, 0)) : null,
-      rest.length ? section(lead ? "The other swings, in game order" : "Swings, in game order", rest.map((o, n) => moment(o, lead ? n + 1 : n))) : null];
-  }
 
   const workList = work => h("ul", { class: "points" }, work.map(w => h("li", { class: "stack" }, w.title ? h("h4", null, w.title) : null, w.text ? h("p", null, w.text) : null, tryLine(w.tip))));
 
-  function statLine(t) {
-    const spot = (cls, x) => h("i", { class: cls, style: { left: within(x, 0, 100) + "%" } });
-    return h("li", { class: "stat" },
-      h("div", { class: "row" }, h("span", null, show(t.label), why(kindOf(t.label))), h("span", { class: tone(t.shade) }, shadeWord(t.shade) ? h("span", { class: "small tag " + tone(t.shade) }, shadeWord(t.shade) + " ") : null, h("b", { class: "num" }, show(t.you)), mark(t.far))),
-      h("div", { class: "track " + (tone(t.shade) || ""), "aria-hidden": "true" }, h("i", { class: "rule" }), spot("pro-mark", 50), isNum(t.usual_at) ? spot("usual-mark", t.usual_at) : null, isNum(t.at) ? spot("you-mark", t.at) : null),
-      h("div", { class: "row small muted num" }, h("span", null, `Average pro ${show(t.pro)}`), h("span", null, t.usual == null ? "No usual yet" : `Their usual ${show(t.usual)}`)));
-  }
 
-  function chosen(g, who) {
-    const ps = list(g.players);
-    if (who != null && ps[who]) return who;
-    const byName = wanted ? ps.findIndex(p => p.name === wanted) : -1;
-    if (byName >= 0) return byName;
-    const mine = ps.findIndex(p => plays(g, p.name));
-    return Math.max(0, mine);
-  }
   function farmSection(p) {
     const f = p.farm;
     if (!f) return null;
     const by = v => `${Math.abs(v)} ${v < 0 ? "under" : "over"}`, others = `The other three were ${by(f.mates)} together`;
     const text = { cost: `${others}, so a good part of it likely came from them.`, extra: `${others}, so it was mostly extra farm for the team.`, short: `${others}.`, usual: "That's about normal." }[f.kind];
-    return section(["Farm", why("farm")],
-      h("p", null, h("strong", null, `${count(f.cs)} CS, ${by(f.over)} the usual ${count(f.usual)} for ${show(p.champ)}. `), text),
-      f.damage == null ? null : h("p", { style: { "margin-top": "8px" } }, h("strong", null, f.damage < 33 ? "Low damage for the gold. " : f.damage > 67 ? "High damage for the gold. " : "Normal damage for the gold. "), `More per gold than ${f.damage}% of games on ${show(p.champ)}.`));
+    return h("div", null, h("h4", null, "Farm"), h("p", null, `${count(f.cs)} CS, ${by(f.over)} the usual ${count(f.usual)} for ${show(p.champ)}. ${text}`),
+      f.damage == null ? null : h("p", null, `${f.damage < 33 ? "Low" : f.damage > 67 ? "High" : "Normal"} damage for the gold: more than ${f.damage}% of games on ${show(p.champ)}.`), source("farm"));
   }
-  function gamePlayers(g) {
-    const ps = list(g.players);
-    if (!ps.length) return [h("p", null, "There are no player numbers for this game.")];
-    const n = chosen(g, open.who), p = ps[n], good = list(p.good), work = list(p.work), stats = list(p.stats);
-    const pick = i => {
-      wanted = ps[i].name;
-      go({ ...open, who: i }, true);
-      body.querySelectorAll(".picker button")[i].focus({ preventScroll: true });
-    };
-    return [
-      h("div", { class: "picker glide", role: "group", "aria-label": "Pick a player" }, ps.map((q, i) => h("button", { type: "button", "aria-pressed": String(i === n), title: show(q.name), on: { click: () => pick(i) } }, face(q.champ, true), h("span", null, show(q.name))))),
-      h("section", { class: "stack" }, h("h3", { style: { "font-size": "2.5rem" } }, show(p.name)),
-        h("p", null, `${cap(p.role)}, ${show(p.champ)}`),
-        h("p", { class: "num" }, list(p.kda).length === 3 ? `${p.kda[0]} kills, ${p.kda[1]} deaths, ${p.kda[2]} assists. ` : "",
-          p.gold15 == null ? "" : isNum(p.gold15) ? `Gold against their opponent at 15 minutes: ${p.gold15 > 0 ? "+" : ""}${Math.round(p.gold15).toLocaleString("en")}.` : `Gold against their opponent at 15 minutes: ${p.gold15}.`, why("player"))),
-      p.tilt && p.tilt.warn ? h("p", { class: "tag bad" }, `Tilt warning: ${p.tilt.worst} deaths in a row from ${p.tilt.from} to ${p.tilt.to}, with no kill or assist in between.`) : null,
-      farmSection(p),
-      section(["Went well", why("work")], good.length ? h("ul", { class: "bullets" }, good.map(x => h("li", null, cap(x)))) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
-      section(["What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
-      section(["Every stat", why("score")], stats.length ? [h("div", { class: "key small muted" }, h("span", null, h("i", { class: "you-mark" }), "This game"), h("span", null, h("i", { class: "pro-mark" }), "Average pro", why("pro")), h("span", null, h("i", { class: "usual-mark" }), "Their usual", why("usual"))), h("ul", null, stats.map(statLine))] : h("p", { class: "muted" }, "No stats for this player."))
-    ];
-  }
-
-  const howToRead = () => section("How to read this", h("ul", { class: "bullets" }, [
-    "Everyone is compared with the average pro in the same role. Nobody is expected to match one.",
-    "Blue with a filled square is Good: pro level or better. Red with a hollow square is Needs work. Anything in white is in between.",
-    "A white game is a win, a black one a loss. On the chart, blue is a gain and red is a drop.",
-    "One chevron is a slight gap, two stacked is an urgent one, and a dash is about equal. Up means a higher number, so up is bad for deaths.",
-    "Win chance comes from pro games, so read it as a guide.",
-    "The Try lines are common coaching advice. This data does not prove them.",
-    "One game is a small sample.",
-    "Not endorsed by Riot Games."].map(x => h("li", null, x))));
 
   function team(g) {
-    const habits = list(g.habits);
-    return [
-      section(["Team habits", why("habits")], habits.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Habit")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"), h("th", { scope: "col" }, "Typical pro winners"))),
-        h("tbody", null, habits.map(x => h("tr", null, h("th", { scope: "row" }, show(x.label), why(kindOf(x.label))), h("td", { class: tone(x.shade) }, h("strong", null, show(x.us)), shadeWord(x.shade) ? h("span", { class: "word " + tone(x.shade) }, shadeWord(x.shade)) : null), h("td", null, show(x.them)), h("td", null, show(x.typical)))))) : h("p", { class: "muted" }, "No team habits for this game.")),
-      g.swap ? section(["Lane swap", why("swap")], h("p", null, g.swap)) : null,
-      howToRead()
-    ];
+    return [h("table", { class: "plain" }, h("thead", null, h("tr", null, ["", "Us", "Them"].map(x => h("th", { scope: "col" }, x || h("span", { class: "sr" }, "Habit"))))),
+      h("tbody", null, list(g.habits).map(x => h("tr", null, h("th", { scope: "row" }, show(x.label), small(`Pro winners: ${show(x.typical)}`)), h("td", { class: tone(x.shade) }, show(x.us), x.shade ? h("span", { class: "sr" }, x.shade > 0 ? " good" : " needs work") : null), h("td", null, show(x.them)))))),
+      list(g.firsts).length ? h("p", null, `We got the ${g.firsts.filter(f => f.us).map(f => show(f.label).toLowerCase().replace("baron", "Baron").replace("herald", "Herald")).join(", ") || "none of the firsts"}${g.firsts.some(f => f.us) ? " first." : "."}`.replace(/the none/, "none").replace(/\bfirst (dragon|tower|mid tower|Baron)\b/g, "$1")) : null,
+      g.swap ? h("p", null, g.swap) : null, source("habits")];
   }
 
   /* Draft */
@@ -1072,40 +900,21 @@ const DATA = /*DATA*/null;
   const withFace = (champ, ...under) => h("div", { class: "champ" }, face(champ, true), h("span", null, show(champ), ...under));
 
   function draft(g) {
-    const d = g.draft || {}, ours = list(d.ours), checks = list(d.checks), pairs = Array.isArray(d.matchups) ? d.matchups : null;
-    const saved = ours.some(o => o.mastery != null), against = i => list(g.against)[i];
+    const d = g.draft || {}, ours = list(d.ours), against = i => list(g.against)[i];
     const ids = room ? [list(g.team).map(p => byName.get(p.champ)), list(g.against).map(c => byName.get(c))] : null, whole = ids && ids.flat().length === 10 && ids.flat().every(Boolean) && typeof d.blue === "boolean";
     return [
-      whole ? section(["Win chance from the draft", why("draftgame")], h("p", { class: "big num", style: { "font-size": "4rem", "line-height": ".9" } }, percentOf(totalOf(ids[0], ids[1], d.blue))),
-        h("p", { class: "note" }, `We were ${d.blue ? "blue" : "red"} side. This is from the champions only, not who played them, and it does not say the draft decided the game.`),
-        h("button", { type: "button", class: "button note", on: { click: () => loadDraft(g) } }, "Try changes in the draft room")) : null,
-      section(["Both teams", why("ours")], h("table", { class: "draft" },
-        h("thead", null, h("tr", null, h("th", { scope: "col" }, "Role"), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
-        h("tbody", null, list(g.team).map((p, i) => {
-          const o = ours[i] || {};
-          return h("tr", null, h("th", { scope: "row" }, cap(p.role)),
-            h("td", null, withFace(p.champ, small(show(p.name)), o.earlier == null ? null : small(plural(o.earlier, "earlier game")),
-              !saved ? null : small(o.mastery == null ? "Mastery not saved" : `Mastery ${count(o.mastery)}`))),
-            h("td", null, withFace(against(i))));
-        }))),
-        note("Earlier games are the saved games that player had on that champion with the team before this one."),
-        note(saved ? "Mastery is in points. They were saved within a day after the game, so they include it." : "Mastery points: not saved for this game.")),
-      checks.length ? section(["Right and wrong", why("checks")], h("ul", { class: "points" }, checks.map(c => h("li", null, h("h4", null, `${show(c.label)}: `, h("span", { class: "tag " + (c.good ? "good" : "bad") }, c.good ? "right" : "wrong")), h("p", null, show(c.text))))),
-        note("In ranked games near our rank, a wrong mark here goes with losing more often. It does not say the draft decided this game.")) : null,
-      pairs ? section("Matchups", h("table", null,
-        h("thead", null, h("tr", null, h("th", { scope: "col" }, "Lane"), h("th", { scope: "col" }, "Points of win chance"))),
-        h("tbody", null, list(g.team).map((p, i) => h("tr", null, h("th", { scope: "row" }, `${show(p.champ)} into ${show(against(i))}`, small(cap(p.role))),
-          h("td", null, pairs[i] ? [h("strong", null, signed(pairs[i].points)), small(`${range(pairs[i])}, ${plural(pairs[i].games, "game")}`)] : h("span", { class: "muted" }, "not enough games")))))),
-        note("How our champion does into theirs in ranked games near our rank, beyond how strong each champion is overall. The range shows how unsure the number is."))
-        : h("p", { class: "muted" }, show(DATA.draft_note))
-    ];
+      whole ? h("p", null, h("strong", null, `${percentOf(totalOf(ids[0], ids[1], d.blue))} win chance from the champions alone. `), `We were ${d.blue ? "blue" : "red"} side.`) : null,
+      list(d.checks).filter(c => !c.good).map(c => h("p", null, show(c.text))),
+      h("table", { class: "draft" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
+        h("tbody", null, list(g.team).map((p, i) => { const o = ours[i] || {}; return h("tr", null, h("td", null, withFace(p.champ, small(show(p.name) + (o.mastery == null ? "" : `, ${count(o.mastery)} mastery`)))), h("td", null, withFace(against(i)))); }))),
+      whole ? h("button", { type: "button", class: "button", on: { click: () => loadDraft(g) } }, "Try changes in the draft room") : null, source("draftgame")].flat().filter(Boolean);
   }
 
   /* Draft room: type in both drafts, read the win chance, get several options for the next pick or ban */
   const room = DATA.room, SEATS = ["Top", "Jungle", "Mid", "Bot", "Support"], five = () => [null, null, null, null, null];
   const champ = room ? new Map(room.champs.map(c => [c.id, c])) : new Map(), byName = new Map([...champ.values()].map(c => [c.name, c.id]));
   const chanceOf = z => 1 / (1 + Math.exp(-z)), points = z => 100 * (chanceOf(z) - .5);
-  let table_ = { blue: true, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0], who: null };
+  let table_ = { blue: true, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0], who: null, bans: false, all: false };
 
   // The same sums as draft_room.chance and draft_room.mark.
   function wrongness(check, team) {
@@ -1182,7 +991,7 @@ const DATA = /*DATA*/null;
     const label = `${group.startsWith("us") ? "Our" : "Their"} ${ban ? "ban " + (i + 1) : SEATS[i].toLowerCase()}: ${c ? c.name : "empty"}`;
     return h("button", { type: "button", class: "slot" + (group === "us" && c ? " " + (tier(playerAt(i), id) || "") : ""), "aria-pressed": String(at), "aria-label": label, on: { click() { table_.at = [group, i]; drawRoom(); const b = $("room").querySelector('.slot[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); if (narrow.matches) $("room").querySelector(".pick").scrollIntoView({ block: "start" }); } } },
       c ? portrait(c) : h("span", { class: "face", "aria-hidden": "true" }),
-      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i]), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "mastery" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "mastery" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null),
+      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i] + (group === "us" && table_.who[i] ? `, ${table_.who[i]}` : "")), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "mastery" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "mastery" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null),
       !ban && group === "us" && c ? arrows(playerAt(i), c) : null);
   }
   const portrait = c => face(c.name, true);
@@ -1190,11 +999,8 @@ const DATA = /*DATA*/null;
   function side_(group, title) {
     const ours = group === "us";
     return h("div", { class: ours ? "ours" : "theirs" }, h("h3", null, title),
-      h("p", { class: "small muted note" }, "Bans"),
-      h("div", { class: "bans" }, [0, 1, 2, 3, 4].map(i => slotButton(group + "Bans", i, true))),
-      h("ul", { class: "seats" }, [0, 1, 2, 3, 4].map(i => h("li", null, slotButton(group, i),
-        ours ? h("select", { "aria-label": `Who plays ${SEATS[i].toLowerCase()}`, on: { change(e) { const name = e.target.value || null; table_.who = table_.who.map((n, k) => k === i ? name : n === name ? null : n); table_.at = ["us", i]; drawRoom(); } } },
-          h("option", { value: "" }, "Anyone"), room.roster.map(p => h("option", { value: p.name, selected: table_.who[i] === p.name }, p.name))) : null))));
+      table_.bans ? [h("p", { class: "small muted note" }, "Bans"), h("div", { class: "bans" }, [0, 1, 2, 3, 4].map(i => slotButton(group + "Bans", i, true)))] : null,
+      h("ul", { class: "seats" }, [0, 1, 2, 3, 4].map(i => h("li", null, slotButton(group, i)))));
   }
 
   function picker_() {
@@ -1202,21 +1008,24 @@ const DATA = /*DATA*/null;
     const options = !ours ? [] : ban ? banOptions() : pickOptions(i);
     const grid = h("div", { class: "all", role: "group", "aria-label": "All champions" }), find = h("input", { type: "search", placeholder: "Find a champion", "aria-label": "Find a champion", autocomplete: "off" });
     const matching = () => { const q = find.value.toLowerCase().replace(/[^a-z0-9]/g, ""); return room.champs.filter(c => c.name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)); };
-    const show_ = () => { const found = matching(); grid.replaceChildren(...(found.length ? found.map(c => h("button", { type: "button", "aria-label": c.name + (p && tier(p, c.id) === "well" ? `, ${p.name} knows it well` : ""), class: p && tier(p, c.id) === "well" ? "well" : null, title: c.name, disabled: used.has(c.id), on: { click: () => put(c.id) } }, portrait(c))) : [h("p", { class: "small muted", style: { "grid-column": "1 / -1" } }, "No champion by that name.")])); };
+    const show_ = () => { grid.hidden = Boolean(options.length) && !table_.all && !find.value.trim(); const found = matching(); grid.replaceChildren(...(found.length ? found.map(c => h("button", { type: "button", "aria-label": c.name + (p && tier(p, c.id) === "well" ? `, ${p.name} knows it well` : ""), class: p && tier(p, c.id) === "well" ? "well" : null, title: c.name, disabled: used.has(c.id), on: { click: () => put(c.id) } }, portrait(c))) : [h("p", { class: "small muted", style: { "grid-column": "1 / -1" } }, "No champion by that name.")])); };
     find.addEventListener("input", show_);
     find.addEventListener("keydown", e => { if (e.key === "Enter") { const c = matching().find(x => !used.has(x.id)); if (c && find.value.trim()) { e.preventDefault(); put(c.id); } } });
     show_();
     return h("div", { class: "pick" },
       h("h3", null, `${ours ? "Our" : "Their"} ${ban ? "ban" : SEATS[i].toLowerCase()}`),
+      ours && !ban ? h("label", { class: "pick-one note" }, "Played by ", h("select", { on: { change(e) { const name = e.target.value || null; table_.who = table_.who.map((n, k) => k === i ? name : n === name ? null : n); table_.at = ["us", i]; drawRoom(); } } },
+          h("option", { value: "" }, "Anyone"), room.roster.map(p => h("option", { value: p.name, selected: table_.who[i] === p.name }, p.name)))) : null,
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
-        h("p", { class: "small muted" }, ban ? ["Bans that would save us the most, given the roles they still have open.", why("bans")] : p ? h("span", { class: "mastery-key" }, h("span", null, h("i"), `${p.name} knows it well, ${thousands(WELL)}+`), h("span", null, h("i", { class: "low" }), `Barely, under ${thousands(room.known)}`, why("mastery"))) : "Strongest first, whoever plays it. Choose a player to see what they know best."),
+        h("p", { class: "small muted" }, ban ? ["Bans that would save us the most, given the roles they still have open.", why("bans")] : p ? [`Green is a champion ${p.name} knows well.`, why("mastery")] : "Strongest first, whoever plays it. Choose a player to see what they know best."),
         options.length && !ban ? h("p", { class: "option-head small muted" }, h("span", null, "Champion"), h("span", { class: "rate" }, "Win rate", why("rate"))) : null,
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option" + (p && tier(p, o.c.id) === "well" ? " well" : ""), on: { click: () => put(o.c.id) } }, portrait(o.c),
           h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
           ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, "for them")) : [
             arrows(p, o.c), h("span", { class: "rate num" }, h("b", null, everyone(o.c)), p ? h("span", { class: "mastery" }, thousands(o.known) + " mastery") : null)])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
-        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : (p ? `Two arrows up: high mastery (${thousands(WELL)}+) and high win rate (${50 + HIGH}%+). One: only one of them. Down works the same way, for mastery under ${thousands(room.known)} and win rates of ${50 - HIGH}% or less. A dash: neither, or one of each. ` : "") + "Win rate is for everyone near our rank, evened out for side, team mates and small samples. Gaps under about 2 points are too close to call.")],
+        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "Two arrows up: they know it well and it wins a lot. One arrow: only one of those. Down is the opposite."),
+        table_.all || options.length === 0 ? null : h("button", { type: "button", class: "button older", on: { click() { table_.all = true; drawRoom(); $("room").querySelector(".all button:not(:disabled)").focus({ preventScroll: true }); } } }, "Show every champion")],
       grid);
   }
 
@@ -1226,15 +1035,14 @@ const DATA = /*DATA*/null;
     const { us, them, blue } = table_, z = totalOf(us, them, blue), filled = [...us, ...them].filter(Boolean).length;
     const words = { role: ["on a champion outside its usual roles", "someone"], "damage mix": ["nearly all one damage type", ""], "front line": ["no tank", ""] };
     const flags = (team, who) => Object.keys(room.checks).filter(k => wrongness(k, team) === 1).map(k => k === "role" ? `${who}: someone outside their champion's usual roles` : `${who}: ${words[k][0]}`);
-    const parts = [`${blue ? "Blue" : "Red"} side ${plus(points(sideOf(blue)))}`, `Champions ${plus(points(strengthOf(us) - strengthOf(them)))}`, `Role, damage and tank checks ${plus(points(checksOf(us) - checksOf(them)))}`];
     const choice = (on, label) => h("button", { type: "button", "aria-pressed": String(blue === on), on: { click() { table_.blue = on; drawRoom(); $("room").querySelector('.room-controls [aria-pressed="true"]').focus({ preventScroll: true }); } } }, label);
     box.replaceChildren(
       h("div", { class: "room-top" },
         h("div", { role: "status" }, h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "Our win chance from the draft, if everyone knows their champion" : `Our win chance so far, with ${filled} of 10 picked`, why("room"))),
         h("div", { class: "room-controls" }, h("div", { class: "choices glide", role: "group", "aria-label": "Our side" }, choice(true, "We are blue"), choice(false, "We are red")),
+          h("button", { type: "button", class: "button", "aria-expanded": String(table_.bans), on: { click(e) { table_.bans = !table_.bans; if (!table_.bans && table_.at[0].endsWith("Bans")) table_.at = ["us", 0]; drawRoom(); $("room").querySelector("[aria-expanded]").focus({ preventScroll: true }); } } }, table_.bans ? "Hide bans" : "Add bans"),
           h("button", { type: "button", class: "button", on: { click() { table_ = { ...table_, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0] }; drawRoom(); } } }, "Clear"))),
       h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),
-      h("p", { class: "room-why small num" }, parts.map((t, i) => h("span", null, t, why(["side", "strength", "make"][i])))),
       ...[...flags(us, "Us"), ...flags(them, "Them")].map(t => h("p", { class: "small" }, h("span", { class: "tag " + (t.startsWith("Us") ? "bad" : "good") }), t)),
       [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small" }, h("span", { class: "tag bad" }), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : "",
       h("div", { class: "room" }, side_("us", "Us"), picker_(), side_("them", "Them")));
@@ -1246,52 +1054,29 @@ const DATA = /*DATA*/null;
     const blueWins = Math.round(100 * chanceOf(room.side));
     return h("section", null, h("h2", { id: "draft-room", tabindex: "-1" }, "Draft room"), h("div", { id: "room" }),
       h("div", { class: "stack small muted", style: { "max-width": "90ch", "margin-top": "24px" } },
-        h("p", null, `Learned from ${count(room.games)} flex games near our rank, up to ${room.until}. It knows how strong champions are, not how well anyone plays them. Most drafts land between 37% and 54% for blue, so the game is still mostly decided after the draft. Blue won about ${blueWins}% of those games, and we don't know why.`),
-        h("p", null, "For planning between games. Everything is entered by hand, nothing is looked up, and bans only change what is left to pick.")));
+        h("p", null, `Learned from ${count(room.games)} flex games near our rank, up to ${room.until}. It knows how strong champions are, not how well anyone plays them. Blue side won ${blueWins}% of those games.`),
+        h("p", null, "For planning between games. Nothing is looked up for you.")));
   }
 
   /* Player panel */
   function champions(p) {
-    const all = list(p.champions), top = 8, has = k => all.some(c => c[k] != null);
-    if (!all.length) return section("Champions", h("p", { class: "muted" }, "No games yet."));
-    const mastery = has("mastery"), overall = has("overall"), cost = has("cost"), few = () => small("not enough games");
-    const rows = all.map((c, i) => h("tr", { hidden: i >= top }, h("th", { scope: "row", tabindex: i === top ? "-1" : null }, withFace(c.champ, small(cap(c.role)))),
-      h("td", null, h("span", { class: "nowrap" }, plural(c.wins, "win") + ","), " ", h("span", { class: "nowrap" }, plural(c.losses, "loss", "losses")), small(plural(c.games, "game"))),
-      mastery ? h("td", null, count(c.mastery)) : null,
-      overall ? h("td", null, c.overall ? [signed(c.overall.points), small(range(c.overall)), small(plural(c.overall.games, "game"))] : few()) : null,
-      cost ? h("td", null, c.cost == null ? few() : signed(c.cost)) : null));
-    const more = all.length > top ? h("button", { type: "button", class: "button", "aria-expanded": "false", on: { click(e) {
-      const button = e.currentTarget, opened = button.getAttribute("aria-expanded") !== "true";
-      rows.slice(top).forEach(r => { r.hidden = !opened; });
-      button.setAttribute("aria-expanded", String(opened));
-      button.textContent = opened ? `Show the top ${top}` : `Show all ${all.length}`;
-      if (opened) rows[top].firstChild.focus({ preventScroll: true }); else button.scrollIntoView({ block: "nearest" });
-    } } }, `Show all ${all.length}`) : null;
-    return section("Champions",
-      h("p", { class: "small muted", style: { "margin-bottom": "12px" } }, "Games with the team only. These counts are too small to judge a champion by: a few wins or losses are mostly luck."),
-      h("table", { class: "champions" + (overall || cost ? " full" : "") }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Champion"), h("th", { scope: "col" }, "Record", why("record")),
-        mastery ? h("th", { scope: "col" }, "Mastery points", why("mastery")) : null, overall ? h("th", { scope: "col" }, "Overall", why("overall")) : null, cost ? h("th", { scope: "col" }, "Bad matchups cost") : null)), h("tbody", null, rows)),
-      more,
-      mastery && DATA.mastery ? note(`Mastery points are from ${DATA.mastery}.`) : null,
-      overall ? note("Overall is the champion's strength in any role next to an average champion, with its range and its games in this role.") : null,
-      cost ? note("Bad matchups cost is the average effect of the worst fifth of the opponents it meets. The further below zero, the more they cost.") : null,
-      overall || cost ? note("These numbers are points of win chance in ranked games near our rank, not this player's own games.") : null);
+    const all = list(p.champions).slice(0, 8), mastery = all.some(c => c.mastery != null);
+    if (!all.length) return null;
+    return section(["Champions", why("record")], h("table", { class: "plain" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Champion"), h("th", { scope: "col" }, "Won"), mastery ? h("th", { scope: "col" }, "Mastery") : null)),
+      h("tbody", null, all.map(c => h("tr", null, h("th", { scope: "row" }, withFace(c.champ, small(cap(c.role)))), h("td", null, `${c.wins} of ${c.games}`), mastery ? h("td", null, c.mastery == null ? "n/a" : count(c.mastery)) : null)))));
   }
 
   function playerPanel(p) {
     const stats = list(p.stats), work = list(p.work), theirs = games.filter(g => plays(g, p.name));
     return [
-      section(["Next to the average pro", why("pro")], stats.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Stat")), h("th", { scope: "col" }, "This player"), h("th", { scope: "col" }, "Average pro"))),
-        h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label), why(kindOf(t.label))), h("td", { class: tone(t.shade) }, h("strong", null, show(t.you)), mark(t.far), shadeWord(t.shade) ? h("span", { class: "word " + tone(t.shade) }, shadeWord(t.shade)) : null), h("td", null, show(t.pro)))))) : h("p", { class: "muted" }, "No stats yet.")),
       section(["What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
+      stats.length ? section(["Next to a pro", why("pro")], h("table", { class: "plain" }, h("thead", null, h("tr", null, ["", "Usual", "Pro"].map(x => h("th", { scope: "col" }, x || h("span", { class: "sr" }, "Stat"))))),
+        h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label)), h("td", { class: tone(t.shade) }, show(t.you), t.shade ? h("span", { class: "sr" }, t.shade > 0 ? " good" : " needs work") : null), h("td", null, show(t.pro)))))), h("p", { class: "small muted note" }, "Red needs work, blue is good. Nobody is expected to match a pro.")) : null,
       champions(p),
-      section("Recent games", theirs.length ? h("ul", { class: "games-list" }, theirs.slice(0, 10).map(g => {
-        const v = { type: "game", id: g.id, tab: "players", who: Math.max(0, list(g.players).findIndex(q => q.name === p.name)) };
-        return h("li", null, h("a", { href: toHash(v), on: opens(() => { wanted = p.name; return v; }) }, face(plays(g, p.name).champ), h("span", null, h("strong", { class: "tag " + (g.win ? "good" : "bad") }, result(g)), " ", h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, `${show(g.when)}, ${length(g)}`))));
-      })) : h("p", { class: "muted" }, "No games yet."),
-        theirs.length > 10 ? h("p", { class: "small muted", style: { "margin-top": "8px" } }, `To see all ${theirs.length}, pick their name above the list of games.`) : null),
-      howToRead()
-    ];
+      theirs.length ? section("Last games", h("ul", { class: "games-list" }, theirs.slice(0, 5).map(g => {
+        const v = { type: "game", id: g.id, who: Math.max(0, list(g.players).findIndex(q => q.name === p.name)) };
+        return h("li", null, h("a", { href: toHash(v), on: opens(() => v) }, face(plays(g, p.name).champ, true), h("span", null, h("span", { class: "name" }, show(g.headline)), h("span", { class: "word muted" }, show(g.when)))));
+      }))) : null].filter(Boolean);
   }
 
   /* Showing the panel */
@@ -1303,7 +1088,7 @@ const DATA = /*DATA*/null;
     }
     // The open game may be outside the filter, so look outwards from where it sits in the full list.
     const i = games.findIndex(g => g.id === open.id), kept = games.filter(passes);
-    const v = g => g && { type: "game", id: g.id, tab: open.tab, who: null };
+    const v = g => g && { type: "game", id: g.id, who: null };
     const n = kept.indexOf(games[i]);
     return { prev: v(games.slice(0, i).reverse().find(passes)), next: v(games.slice(i + 1).find(passes)), label: n >= 0 ? `Game ${n + 1} of ${kept.length}` : "Not in this filter" };
   }
@@ -1318,17 +1103,6 @@ const DATA = /*DATA*/null;
   }
   function step(way) { const v = around()[way]; if (v) go(v, true); }
 
-  function buildTabs() {
-    tabsBox.replaceChildren(...TABS.map(([key, label]) => h("button", { type: "button", role: "tab", id: "tab-" + key, "aria-controls": "panel-body", on: { click: () => go({ ...open, tab: key }, true) } }, label)));
-    tabsBox.addEventListener("keydown", e => {
-      const i = TABS.findIndex(t => t[0] === open.tab), last = TABS.length - 1;
-      const to = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i ? i - 1 : last, Home: 0, End: last }[e.key];
-      if (to == null || e.altKey || e.ctrlKey || e.metaKey) return;
-      e.preventDefault(); e.stopPropagation();
-      go({ ...open, tab: TABS[to][0] }, true);
-      $("tab-" + TABS[to][0]).focus();
-    });
-  }
 
   const cardOf = v => v && (v.type === "game" ? gameCards.get(v.id) : playerCards.get(v.name));
 
@@ -1340,6 +1114,7 @@ const DATA = /*DATA*/null;
   narrow.addEventListener("change", modal);
 
   function render(v, keepFocus) {
+    if (v && v.type === "game") { const at = games.filter(passes).findIndex(g => g.id === v.id); if (at >= limit) { limit = Infinity; applyFilter(); } }
     const before = open, card = cardOf(v), hadFocus = panel.contains(document.activeElement);
     const top = card && card.getBoundingClientRect().top;
     open = v; closing = false;
@@ -1362,28 +1137,24 @@ const DATA = /*DATA*/null;
     if (game) {
       const g = games.find(x => x.id === v.id);
       $("panel-name").textContent = show(g.headline);
-      $("panel-sub").textContent = `${result(g)}, ${show(g.when)}, ${length(g)}`;
+      $("panel-sub").textContent = `${show(g.when)}, ${length(g)}`;
       document.title = `${show(g.headline)}, flex review`;
-      for (const [key] of TABS) { const t = $("tab-" + key); t.setAttribute("aria-selected", String(key === v.tab)); t.tabIndex = key === v.tab ? 0 : -1; }
-      body.replaceChildren(...{ overview, moments, players: gamePlayers, team, draft }[v.tab](g).filter(Boolean));
-      fill(body, { role: "tabpanel", "aria-labelledby": "tab-" + v.tab, tabindex: "0" }, []);
+      body.replaceChildren(...gamePage(g, v.who));
+      body.tabIndex = 0;
     } else {
       const p = players.find(x => x.name === v.name);
       $("panel-name").textContent = show(p.name);
       $("panel-sub").textContent = `${cap(p.role)}, ${plural(p.games, "game")}, mostly ${show(p.champ)}`;
       document.title = `${show(p.name)}, flex review`;
       body.replaceChildren(...playerPanel(p));
-      body.removeAttribute("role"); body.removeAttribute("aria-labelledby"); body.tabIndex = 0;
+      body.tabIndex = 0;
     }
-    tabsBox.hidden = !game;
     $("panel-top").classList.toggle("win", game && Boolean(games.find(x => x.id === v.id).win));
-    if (game) glide(tabsBox, "tabs");
-    const picker = body.querySelector(".picker");
-    if (picker) gliding(picker, "picker");
-    if (game) { const t = $("tab-" + v.tab); tabsBox.scrollLeft = t.offsetLeft + t.offsetWidth / 2 - tabsBox.clientWidth / 2; }  // only moves when the tabs are wider than the screen
     place();
     const samePlace = before && toHash({ ...before, who: null }) === toHash({ ...v, who: null });
     if (!samePlace) body.scrollTop = 0;
+    const shown = body.querySelector("details.person-row[open]");
+    if (shown && !samePlace) shown.scrollIntoView({ block: "start" });
 
     // Keep the card where it was while the grid changes width, then make sure it is in view.
     if (!narrow.matches) {
@@ -1406,8 +1177,6 @@ const DATA = /*DATA*/null;
   });
 
   try { history.scrollRestoration = "manual"; } catch { /* not allowed in some file viewers */ }
-  buildTabs();
-  gliding(tabsBox, "tabs");
   buildPage();
   const start = fromHash(location.hash);
   turnTo(viewOf(start));

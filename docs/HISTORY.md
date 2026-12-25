@@ -245,3 +245,13 @@ Both asked for by the owner.
   Three was chosen after counting: 30% of player-games reach it, 13% reach four. It describes one game. Entry 21 still stands: over all games, deaths don't bunch up more than chance explains.
 - **Where pros ward:** the ward times in the 1,768 pro timelines match Oracle's Elixir's official counts for every role. Riot saves no ward locations, so only wards placed within 3 seconds of a saved
   player position are used, about 1 in 10. The spots are where the player stood. Blue trinkets have no map, because they are thrown from far away.
+
+## 2026-12-25 · Entry 23: a simpler page
+
+The owner found the page confusing, with too many things to click and too many symbols. Changes, with no number recalculated:
+
+- A game is one page, not five tabs: the score, the moment that cost most, the win chance, then a line per player that opens for details.
+- One way to open things everywhere: a line with a plus. Patterns is now Habits, a list of questions with the answer beside each.
+- Colour alone marks good and bad, in place of colour, squares, words and arrows together. Arrows stay in the draft room only.
+- The question marks went from one per stat to one per section. The maps of players before dragon and Baron became a table by role.
+- Removed: the season strip, the player filter, the range of the overall champion strength and the cost of bad matchups on player pages, and the saved matchup points in a game's draft.
