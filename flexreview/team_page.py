@@ -253,6 +253,20 @@ def load(path: Path) -> dict:
     return got if isinstance(got, dict) else {}
 
 
+def outlines(bushes: list) -> list[str]:
+    """Each bush as an SVG path, one strip per row of its squares. The map is 297.4 by 299.6 squares, and SVG counts down from the top."""
+    out = []
+    for bush in bushes:
+        path = ""
+        for y in sorted({y for _, y in bush}):
+            xs = sorted(x for x, row in bush if row == y)
+            for x in (x for x in xs if x - 1 not in xs):
+                n = next(n for n in range(1, len(xs) + 1) if x + n not in xs)
+                path += f"M{x} {298.6 - y:.1f}h{n}v1h-{n}z"
+        out.append(path)
+    return out
+
+
 def optional(root: Path, champions: dict[str, str]) -> dict:
     """Mastery, draft checks and matchups, as far as they exist and passed. `champions` turns Riot's champion numbers into names."""
     out: dict = {}
@@ -268,7 +282,7 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
     room = load(root / "data" / "draft" / "room.json")
     if room.get("show") is True:  # only once its percentage passed: draft_room.judge_again
         out["room"] = room
-    out |= {"wards": load(root / "reports" / "results" / "pro_wards.json") or None, "farm": load(root / "data" / "farm.json") or None, "farm_test": load(root / "reports" / "results" / "farm.json") or None, "tilt": load(root / "data" / "tilt.json") or None}
+    out |= {"wards": wards(root), "farm": load(root / "data" / "farm.json") or None, "farm_test": load(root / "reports" / "results" / "farm.json") or None, "tilt": load(root / "data" / "tilt.json") or None}
     out["streak"] = streak.streak(load(root / "data" / "streak.json"))
     out["setup"] = load(root / "reports" / "results" / "pro_setup.json")
     m = load(root / "data" / "draft" / "matchups.json")
@@ -278,6 +292,12 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
     elif m:
         out["note"] = "Matchup numbers were tested and did not predict new games well enough, so they are left out."
     return out
+
+
+def wards(root: Path) -> dict | None:
+    """The pro ward numbers with the bush outlines. Both are needed: data/bushes.json is not shared, because the map is Riot's."""
+    found, bushes = load(root / "reports" / "results" / "pro_wards.json"), load(root / "data" / "bushes.json").get("bushes")
+    return {**found, "outlines": outlines(bushes)} if found and bushes else None
 
 
 def page(data: dict, template: str) -> str:

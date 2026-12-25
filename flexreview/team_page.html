@@ -236,14 +236,32 @@ td strong { font: 1.625rem/1 var(--big); }
 
 /* Pro wards */
 .ward-picks { display: flex; flex-wrap: wrap; gap: 12px; }
-.ward-picks .choices { max-width: 100%; }
-.ward-picks button[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: 600; }
-@container (max-width: 560px) { .ward-picks .choices { width: 100%; } .ward-picks .choices button { flex: 1 1 auto; min-width: 0; padding-inline: 4px; } }
-.ward-list li { padding: 10px 0; border-top: 1px solid var(--line); }
-.ward-list + p { margin-top: 10px; }
-.map.wards { max-width: 560px; }
-.map.wards .spot b { width: 32px; height: 32px; }
-.map.wards .ground { filter: grayscale(1) contrast(1.15) brightness(.5); }
+.ward-maps { padding-top: 16px; }
+.map.wards { aspect-ratio: 297.4 / 299.6; background: #000; }
+.map.wards .ground { object-fit: fill; filter: saturate(.5) brightness(.5); }
+.map.wards svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map.wards .h0 { stroke: #000; stroke-width: 2.5; paint-order: stroke; }
+.map.wards .used { stroke-width: 4; }
+.map.wards path:not(.h0) { stroke: var(--ward); stroke-width: 1; }
+.map.wards circle { stroke: #000; stroke-width: 1.5; }
+.map.wards path:not(.h0), .map.wards circle { fill: var(--ward); }
+.map.wards text { stroke: #000; stroke-width: 3.5; paint-order: stroke; font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+.map.wards text.normal { fill: #ffd84d; }
+.map.wards text.control { fill: #ff8fe0; }
+.ward-top { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+.ward-top i, .heat i { flex: none; display: inline-block; width: 14px; height: 14px; background: var(--ward); }
+.ward-top i { width: 10px; height: 10px; }
+.heat { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-block: 16px 12px; }
+.heat li { display: flex; align-items: center; gap: 10px; }
+.shades { display: flex; gap: 3px; }
+.heat i { width: 24px; }
+.h0 { fill: #4d6a43; }
+.normal.h1 { --ward: #806514; }
+.normal.h2 { --ward: #c99a1a; }
+.normal.h3 { --ward: #ffd84d; }
+.control.h1 { --ward: #84306d; }
+.control.h2 { --ward: #cc4aa8; }
+.control.h3 { --ward: #ff8fe0; }
 
 /* Tilt warning */
 .tilt-line { position: relative; height: 22px; margin-inline: 7px; }
@@ -472,7 +490,7 @@ const DATA = /*DATA*/null;
     record: `${OURS}. Only games with the team, so other games on the champion are not counted.`,
     mastery: `Riot's lifetime mastery points${DATA.mastery ? ", saved on " + DATA.mastery : ""}. An old main can still score high.`,
     room: `Side, champion strength, and the role, damage and tank checks added together. Learned from ${NEAR} It passed on a second try and names the winner about 56% of the time.`,
-    wards: DATA.wards ? `${count(DATA.wards.games)} pro games from 2026 (Leaguepedia). Riot saves when a ward is placed, but not where, so this uses the wards placed within 3 seconds of a saved player position. Blue trinkets are thrown from far away, so they have no map.` : "",
+    wards: DATA.wards ? `${count(DATA.wards.games)} pro games from 2026 (Leaguepedia). Riot saves when a ward is placed, but not where, so this uses the wards placed within 3 seconds of a saved player position. Each one counts for the nearest bush within placing range, which is a good guess, not a certainty. The bushes are the usual ones: some dragon types change them later in a game. Blue trinkets are thrown from far away, so they have no map.` : "",
     farm: `Usual numbers: ${NEAR} CS is compared at the last full minute. "The other three" are the lanes and the jungle, without the support. It is a sum, so it can't show who took which wave. Damage is to champions only: it misses towers, tanking and protecting others.`,
     tilt: `${OURS}. Each player's deaths are compared with the same number of deaths at random times in the same game, more often at minutes and win chances where players die more. "Again soon" is within 3 minutes of coming back.`,
     farmtest: DATA.farm ? `${count(DATA.farm.games)} Ranked Flex games near our rank, at minute ${DATA.farm.minute}, with gold, XP, towers, dragons and Baron held level for both teams. The line is the range the true number is likely in. A link, not proof.` : "",
@@ -735,26 +753,41 @@ const DATA = /*DATA*/null;
       h("p", null, "With the same total gold for the team, this is how our win chance changes when one player holds 5 more points of the team's farm than usual."),
       h("table", { class: "plain" }, h("tbody", null, all.map(([k, e]) => h("tr", null, h("th", { scope: "row" }, cap(k), small(e.pass ? "Clear" : "Could be luck")), h("td", { class: "nowrap" }, `${signed(e.points)} points`))))), source("farmtest"));
   }
+  // Bushes are the real shapes from the game's map, in squares of 50 units. Brighter means more of that kind of ward. A bush with both kinds is split down the middle.
+  const HEAT = [10, 5, 0], KINDS = [["normal", "Trinkets"], ["control", "Control wards"]];
+  const heat = (kind, share) => `${kind} h${3 - HEAT.findIndex(x => Math.round(share) >= x)}`, kindName = (kind, role) => kind === "normal" && role === "sup" ? "Trinkets and support item" : KINDS.find(k => k[0] === kind)[1];
+  function wardMap(w, maps, role, when) {
+    const svg = s("svg", { viewBox: "0 0 297.4 299.6", preserveAspectRatio: "none", "aria-hidden": "true" }), names = [], shapes = KINDS.filter(k => maps[k[0]]);
+    const strips = d => [...d.matchAll(/M(\d+) ([\d.]+)h(\d+)/g)].map(z => z.slice(1).map(Number)), draw = all => all.map(([x, y, n]) => `M${x} ${y}h${n}v1h-${n}z`).join("");
+    const label = (x, y, all) => all.filter(a => Math.round(a[1]) >= 10).forEach((a, i) => names.push(s("text", { x: within(x, 14, 283), y: within(y - 10 * i, 8, 292), class: a[0] }, Math.round(a[1]) + "%")));
+    w.outlines.forEach((d, i) => {
+      const got = shapes.map(([k]) => [k, maps[k].bushes[i]]).filter(a => a[1]), all = strips(d), low = Math.min(...all.map(z => z[0])), high = Math.max(...all.map(z => z[0] + z[2])), mid = Math.round((low + high) / 2);
+      svg.append(s("path", { d, class: "h0" + (got.length ? " used" : "") }));
+      if (got.length === 1) svg.append(s("path", { d, class: heat(...got[0]) }));
+      else if (got.length) [[low, mid], [mid, high]].forEach(([a, b], k) => svg.append(s("path", { d: draw(all.map(([x, y, n]) => [Math.max(x, a), y, Math.min(x + n, b) - Math.max(x, a)]).filter(z => z[2] > 0)), class: heat(...got[k]) })));
+      label(mid, Math.min(...all.map(z => z[1])) - 7, got);
+    });
+    shapes.forEach(([k], n) => maps[k].open.forEach(o => {  // two circles on nearly the same place go side by side
+      const near = shapes.length > 1 && maps[shapes[1 - n][0]].open.some(b => Math.hypot(b.x - o.x, b.y - o.y) < 4), x = o.x * 2.974 + (near ? (n ? 5 : -5) : 0), y = o.y * 2.996;
+      svg.append(s("circle", { cx: x, cy: y, r: 5, class: heat(k, o.share) }));
+      label(near ? x + (n ? 6 : -6) : x, y - 11, [[k, o.share]]);
+    }));
+    svg.append(...names);
+    const most = k => maps[k].top.map(t => t[0]).join("; ");
+    return [h("div", { class: "map wards", role: "img", "aria-label": `Ward map, ${when.toLowerCase()}. The most common places are listed below.` }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null, svg),
+      KINDS.map(([k]) => h("p", { class: "small ward-top" }, h("i", { class: k + " h3" }), h("span", null, h("strong", null, kindName(k, role) + ": "), maps[k] ? most(k) + "." : "rarely placed at this time.")))];
+  }
   function wardSection(w) {
-    const at = { side: "blue", role: "sup", kind: "control" }, box = h("div", { class: "maps" });
-    const each = h("p", null), pick = (what, label, all) => h("label", { class: "pick-one" }, label + " ", h("select", { "data-pick": what, on: { change(e) { at[what] = e.target.value; draw(); } } }, all.map(([k, text]) => h("option", { value: k, selected: at[what] === k || null }, text))));
-    const kinds = pick("kind", "Ward", [["control", "Control ward"], ["trinket", "Trinket"], ["item", "Support item"]]), kind = kinds.querySelector("select");
+    const at = { side: "blue", role: "sup" }, box = h("div", { class: "maps ward-maps" }), each = h("p", null), pick = (what, label, all) => h("label", { class: "pick-one" }, label + " ", h("select", { "data-pick": what, on: { change(e) { at[what] = e.target.value; draw(); } } }, all.map(([k, text]) => h("option", { value: k, selected: at[what] === k || null }, text))));
     function draw() {
-      const item = kind.querySelector('[value="item"]'); item.hidden = item.disabled = at.role !== "sup";
-      if (at.role !== "sup" && at.kind === "item") kind.value = at.kind = "control";
-      const role = SEATS_.find(r => r[0] === at.role)[1];
-      each.textContent = `A pro ${role} places ${w.each[`${at.role}|${at.kind}`] || 0} of these a game.`;
-      box.replaceChildren(...[["lane", "First 14 minutes"], ["later", "After 14 minutes"]].map(([time, title]) => {
-        const m = w.maps[[at.side, at.role, at.kind, time].join("|")];
-        return h("figure", null, h("figcaption", { class: "big" }, title), !m ? h("p", { class: "muted" }, "Pros rarely place one at this time.") : [
-          h("div", { class: "map pros wards", role: "img", "aria-label": "Map of the usual ward spots, listed below." }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null,
-            m.spots.slice(0, 4).map((x, i) => h("div", { class: "spot main", style: { left: within(x.x, 5, 95) + "%", top: within(x.y, 5, 95) + "%" } }, h("b", { class: "num" }, i + 1)))),
-          h("ol", { class: "ward-list" }, m.spots.slice(0, 4).map((x, i) => h("li", { class: "row" }, h("span", null, `${i + 1}. ${cap(x.name)}`), h("span", { class: "num" }, Math.round(x.share) + "%"))))]);
-      }));
+      const n = k => w.each[`${at.role}|${k}`] || 0;
+      each.textContent = `A pro ${SEATS_.find(r => r[0] === at.role)[1]} places ${n("control")} control wards and ${n("trinket")} yellow trinkets a game${at.role === "sup" ? `, plus ${n("item")} wards from the support item` : ""}.`;
+      box.replaceChildren(...[["lane", "First 14 minutes"], ["later", "After 14 minutes"]].map(([time, when]) => h("figure", null, h("figcaption", null, when), wardMap(w, Object.fromEntries(KINDS.map(([k]) => [k, w.maps[[at.side, at.role, k, time].join("|")]])), at.role, when))));
     }
     draw();
-    return fold("Where do pros ward?", "Pick your role and side", h("div", { class: "ward-picks" }, pick("role", "Role", SEATS_.map(([k, x]) => [k, cap(x)])), pick("side", "Side", [["blue", "Blue"], ["red", "Red"]]), kinds), each, box,
-      h("p", { class: "small muted" }, "The spots show where the player stood, so the ward is close by."), source("wards"));
+    return fold("Where do pros ward?", "Pick your role and side", h("div", { class: "ward-picks" }, pick("role", "Role", SEATS_.map(([k, x]) => [k, cap(x)])), pick("side", "Side", [["blue", "Blue"], ["red", "Red"]])), each,
+      h("ul", { class: "heat" }, KINDS.map(([k, name]) => h("li", null, h("span", { class: "shades" }, [1, 2, 3].map(n => h("i", { class: `${k} h${n}` }))), name))),
+      h("p", { class: "small muted" }, "Brighter means more often. Shapes are bushes, and circles are open ground. A bush in two colors gets both kinds, and a green one is rarely warded. Percentages are out of all wards of that color on the map."), box, source("wards"));
   }
   function patternSections() {
     const d = DATA.patterns || {}, all = list(d.sessions);

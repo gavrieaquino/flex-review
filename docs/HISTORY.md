@@ -264,3 +264,14 @@ It was getting about 75 drafts an hour, for two reasons. No results were looked 
   On its own this helped little.
 - **Most calls found nobody.** In a sample of 24 listed players, 1 had played flex in the last day. The others in a fresh game are active, so they are now followed up to three steps from the
   ranked list, not one, and nobody is asked twice. This changes which games are picked, so it is written into `docs/plans/draft.md` with what it costs.
+
+## 2026-12-25 · Entry 25: pro wards on the real bushes
+
+Asked for by the owner: control wards and trinkets on the same map, more than four spots, shades for how often, and the real map with its bushes.
+
+- **Bushes:** read from the installed game's walking map (`flexreview/research/bushes.py`), 39 in all. The file holds 13 versions of the map, and the one used is the most common. Some dragon types
+  change the bushes later in a game, which the maps don't show. The outlines stay in `data/`, because the map is Riot's.
+- **Which bush:** Riot doesn't save where a ward lands, only where the player stood within 3 seconds. Each ward counts for the nearest bush within 600 units, the placing range, so it is a good
+  guess and not a certainty. 64% of pro wards had a bush that close, against 42% for players' positions in general.
+- The rest are circles on open ground, shown from 3% of the wards on a map. Bushes are shaded from 1.5%.
+- Control wards are pink and trinkets yellow, on one map for each part of the game. The support item places the same kind of ward as a trinket, so for supports it counts as yellow.
