@@ -1,9 +1,9 @@
-"""Check E of docs/PLAN_decision_coach.md: 20 pairs of plays from our newest three games. A person says which play of each pair cost us more, without seeing prices.
+"""Check E of docs/plans/decision_coach.md: 20 pairs of plays from our newest three games. A person says which play of each pair cost us more, without seeing prices.
 
 The page and the coach's own answers go in reports/private/. Don't open the answers first.
 
-Run:  .venv/Scripts/python.exe -m flexreview.coach_quiz               makes the page
-      .venv/Scripts/python.exe -m flexreview.coach_quiz score ABBA..  compares 20 answers with the coach (S = can't say)
+Run:  .venv/Scripts/python.exe -m flexreview.research.coach_quiz               makes the page
+      .venv/Scripts/python.exe -m flexreview.research.coach_quiz score ABBA..  compares 20 answers with the coach (S = can't say)
 """
 
 from __future__ import annotations
@@ -13,10 +13,10 @@ import json
 import random
 import sys
 
-from flexreview.coach import KINDS, MODEL, RESULT, P, chance, plays
 from flexreview.moments import clock
 from flexreview.paths import ROOT
-from flexreview.prices import SMALLEST, price_plays
+from flexreview.research.coach import KINDS, MODEL, RESULT, P, chance, plays
+from flexreview.research.prices import SMALLEST, price_plays
 from flexreview.timeline import read
 
 PAGE, KEY = ROOT / "reports" / "private" / "coach_quiz.html", ROOT / "reports" / "private" / "coach_quiz_key.json"

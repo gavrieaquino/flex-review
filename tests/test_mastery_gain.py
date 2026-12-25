@@ -1,6 +1,6 @@
 """Checks on how much a win and a loss add to mastery, with made-up games."""
 
-from flexreview.mastery_gain import explain, measure
+from flexreview.research.mastery_gain import explain, measure
 
 
 def match(end: float, champion: int = 7, win: bool = True) -> dict:

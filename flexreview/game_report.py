@@ -78,7 +78,7 @@ def save_png(text: str, out: Path, width: int, height: int) -> None:
 def pro_game(gid: str, team: str) -> tuple[dict, dict]:
     import polars as pl
 
-    from flexreview.pro_levers import RAW
+    from flexreview.research.pro_levers import RAW
 
     row = next(r for r in json.loads((ROOT / "data" / "pro_index.json").read_text(encoding="utf-8")) if r["id"] == gid)
     ends = ("total cs", "visionscore", "controlwardsbought", "damagetochampions")
@@ -105,7 +105,7 @@ def stack_game(gid: str | None) -> tuple[dict, dict, str]:
 
 
 def main() -> None:
-    bench, pro_map, levers = (json.loads((ROOT / "reports" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
+    bench, pro_map, levers = (json.loads((ROOT / "reports" / "results" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
     if sys.argv[1:2] == ["--pro"]:
         gid = sys.argv[2]
         g, info = pro_game(gid, sys.argv[3])

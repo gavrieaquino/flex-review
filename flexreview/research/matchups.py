@@ -1,10 +1,10 @@
-"""Lane matchups (X into Y) and blind pick safety, from the ranked games. Plan: docs/PLAN_draft.md, "Matchups, blind picks and picking second".
+"""Lane matchups (X into Y) and blind pick safety, from the ranked games. Plan: docs/plans/draft.md, "Matchups, blind picks and picking second".
 
 The pull towards zero is chosen inside the oldest 16,000 games, and one test on the newest 4,000 decides whether any matchup is shown.
 For review and practice between games. Associations, not causes.
 
-Run:  .venv/Scripts/python.exe -m flexreview.matchups          the test itself. It refuses to run before all the games are saved
-      .venv/Scripts/python.exe -m flexreview.matchups power    made-up results on the real picks: how often the test would pass, and how honest the ranges are
+Run:  .venv/Scripts/python.exe -m flexreview.research.matchups          the test itself. It refuses to run before all the games are saved
+      .venv/Scripts/python.exe -m flexreview.research.matchups power    made-up results on the real picks: how often the test would pass, and how honest the ranges are
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import sys
 
 import numpy as np
 
-from flexreview.draft import CHECK, LEARN, PAIR, SEED, WIDE, better, error, key_of, one_hot, ranked, sigmoid, strength
 from flexreview.paths import ROOT
+from flexreview.research.draft import CHECK, LEARN, PAIR, SEED, WIDE, better, error, key_of, one_hot, ranked, sigmoid, strength
 
 PULLS = (50, 100, 200, 400, 800, 1600)  # games' worth of doubt to choose from
 SEATED, WORST = 100, 0.2  # games a champion needs in a role for blind pick safety, and the share of its games that counts as bad matchups
@@ -286,15 +286,15 @@ def main() -> None:
         return
     if sys.argv[1:]:
         raise SystemExit(__doc__)
-    if (ROOT / "reports" / "matchups.json").exists():
-        raise SystemExit("This test has already been run: reports/matchups.json. It runs once, so the answer can't be picked from several tries.")
+    if (ROOT / "reports" / "results" / "matchups.json").exists():
+        raise SystemExit("This test has already been run: reports/results/matchups.json. It runs once, so the answer can't be picked from several tries.")
     games = ranked()
     if len(games) < LEARN + CHECK:
         raise SystemExit(f"{len(games):,} games are saved; the plan needs {LEARN + CHECK:,}.")
     table, result = run(games)
     (ROOT / "data" / "draft").mkdir(parents=True, exist_ok=True)
     (ROOT / "data" / "draft" / "matchups.json").write_text(json.dumps(table), encoding="utf-8")
-    (ROOT / "reports" / "matchups.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    (ROOT / "reports" / "results" / "matchups.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     print(json.dumps(result, indent=1))
 
 

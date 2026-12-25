@@ -5,7 +5,7 @@
 2. For each measure, what the typical winning and the typical losing pro team did.
 3. The average pro in each role: the same numbers the report counts for the stack's players.
 
-Run:  .venv/Scripts/python.exe -m flexreview.pro_benchmarks      writes reports/pro_benchmarks.json
+Run:  .venv/Scripts/python.exe -m flexreview.research.pro_benchmarks      writes reports/results/pro_benchmarks.json
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ import polars as pl
 from flexreview.measure import MEASURES, measure, state
 from flexreview.paths import ROOT
 from flexreview.players import numbers
-from flexreview.pro_levers import RAW
-from flexreview.pro_map import load
+from flexreview.research.pro_levers import RAW
+from flexreview.research.pro_map import load
 from flexreview.timeline import ROLES
 
 
@@ -90,7 +90,7 @@ def main() -> None:
                         "all": [round(float(np.percentile(won + lost, q)), 2) for q in range(0, 101, 5)]}
     weights = fit(*rows(games, wins)[:2])
     out = {"games": len(games), "model": weights[:-1].tolist(), "blue_side": round(100 / (1 + float(np.exp(-weights[-1]))), 1), "check": check, "typical": typical, "players": pro_players(by_id)}
-    (ROOT / "reports" / "pro_benchmarks.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (ROOT / "reports" / "results" / "pro_benchmarks.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(check), "blue side when level:", out["blue_side"], "blue won", round(100 * float(wins.mean()), 1))
     print({k: (v["winners"], v["losers"]) for k, v in typical.items()})
 

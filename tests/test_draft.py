@@ -4,8 +4,8 @@ import time
 
 import numpy as np
 
-import flexreview.collect_draft as cd
-import flexreview.draft as d
+import flexreview.research.collect_draft as cd
+import flexreview.research.draft as d
 
 INFO = {f"c{i}": {"tank": i % 5 == 0, "control": i % 3} for i in range(40)}
 
@@ -120,8 +120,8 @@ def test_strength_is_tested_on_top_of_experience():
 def test_a_test_runs_once(tmp_path, monkeypatch):
     import pytest
 
-    (tmp_path / "reports").mkdir()
-    (tmp_path / "reports" / "draft_checks.json").write_text("{}")
+    (tmp_path / "reports" / "results").mkdir(parents=True)
+    (tmp_path / "reports" / "results" / "draft_checks.json").write_text("{}")
     monkeypatch.setattr(d, "ROOT", tmp_path)
     monkeypatch.setattr("sys.argv", ["draft", "checks"])
     with pytest.raises(SystemExit, match="already been run"):

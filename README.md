@@ -71,15 +71,19 @@ games with a sub.
 
 | Path | What it holds |
 |---|---|
-| `flexreview/` | All the code. Each file says what it does at the top |
-| `reports/` | Results from pro games, which your reports are compared with, and the sample |
-| `docs/` | [Project history](docs/HISTORY.md), and the plans for [practice and champions](docs/PLAN_loop_and_champions.md), the [decision coach](docs/PLAN_decision_coach.md) and the [draft review](docs/PLAN_draft.md) |
+| `flexreview/` | The code you run after games. Each file says what it does at the top |
+| `flexreview/research/` | The research behind it: downloads, one-time tests and models. Run one with `-m flexreview.research.NAME` |
+| `reports/results/` | Results from pro games and the one-time tests, which the reports read |
+| `reports/sample/` | The sample review and poster |
+| `docs/` | [Project history](docs/HISTORY.md), [what pro games say](docs/pro_findings.md), and the plans for [practice and champions](docs/plans/loop_and_champions.md), the [decision coach](docs/plans/decision_coach.md) and the [draft review](docs/plans/draft.md) |
 | `tests/` | Run with `.venv\Scripts\python.exe -m pytest` |
 
-The decision coach (`coach`, `prices`) is meant to put a win-chance price on each play. It is built but not trained, and no
-report uses it yet. It learns from games that `collect_ranked` downloads, which is set to the Singapore server.
+The decision coach (`research/coach`, `research/prices`) puts a win-chance price on some plays. It passed its final test, but no report
+uses it yet. It learned from games that `research/collect_ranked` downloads, which is set to the Singapore server.
 
-The draft room on the team page (`draft_room`) gives a draft win chance from both teams' champions, with several options for the next pick or ban. It is for planning between games. Champion experience (`draft`, `collect_draft`) is still being tested and is not in it yet.
+The draft room on the team page (`research/draft_room`) gives a draft win chance from both teams' champions, with several options
+for the next pick or ban. It is for planning between games. Champion experience (`research/draft`, `research/collect_draft`) is still being
+tested and is not in the win chance yet.
 
 ## Where the data comes from
 
@@ -88,14 +92,14 @@ The draft room on the team page (`draft_room`) gives a draft win chance from bot
 - **Pro timelines:** [Leaguepedia](https://lol.fandom.com). The LPL publishes none, so it is left out.
 - **Champion art and the map:** Riot's Data Dragon.
 
-The pro results are already in `reports/`, so you can review your own games without the pro data. To rebuild them, put the
+The pro results are already in `reports/results/`, so you can review your own games without the pro data. To rebuild them, put the
 2023 to 2026 Oracle's Elixir CSV files in `../lol-autoresearch/data/raw`, a folder next to this one. They are not included here.
-`pro_levers`, `pro_benchmarks`, `check_timelines` and `game_report --pro` need them. The last three, and `pro_map`, also need
+`pro_levers`, `pro_benchmarks`, `check_timelines` and `game_report --pro` need them. All but `game_report` are in `research`. The last three, and `pro_map`, also need
 the timelines that `fetch_pro` downloads.
 
 ## Limits
 
-- Pro habits go with winning. That doesn't prove copying them wins Gold games. See [what pro games say](reports/pro_findings.md).
+- Pro habits go with winning. That doesn't prove copying them wins Gold games. See [what pro games say](docs/pro_findings.md).
 - Player positions come once a minute, so map timings are good to about a minute.
 
 ## License

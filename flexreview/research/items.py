@@ -1,10 +1,10 @@
-"""General item rules: does one kind of item go with a better next five minutes than the usual alternative? Plan: docs/PLAN_items.md.
+"""General item rules: does one kind of item go with a better next five minutes than the usual alternative? Plan: docs/plans/items.md.
 
 Each rule compares two options for the same kind of buy, in the same situation. The measure is how the win chance moves from just before the
 buy to five minutes later. Associations, not causes. For review after a game only, and always shown as options.
 
-Run:  .venv/Scripts/python.exe -m flexreview.items power      how often each option is bought and the smallest effect each rule could detect. Drops the results on reading
-      .venv/Scripts/python.exe -m flexreview.items test       the real run. Needs the frozen rule list and 20,000 games, and runs once
+Run:  .venv/Scripts/python.exe -m flexreview.research.items power      how often each option is bought and the smallest effect each rule could detect. Drops the results on reading
+      .venv/Scripts/python.exe -m flexreview.research.items test       the real run. Needs the frozen rule list and 20,000 games, and runs once
 """
 
 from __future__ import annotations
@@ -20,12 +20,12 @@ from statistics import NormalDist
 
 import numpy as np
 
-from flexreview.coach import FIRST_MINUTE, calibration, even, fit_simple, moments, sigmoid, simple_inputs
-from flexreview.draft import key_of
 from flexreview.paths import ROOT
+from flexreview.research.coach import FIRST_MINUTE, calibration, even, fit_simple, moments, sigmoid, simple_inputs
+from flexreview.research.draft import key_of
 
 FROZEN = True  # the owner approved the rule list in the plan on 2026-12-24
-RAW, RESULT = ROOT / "data" / "ranked", ROOT / "reports" / "items_result.json"
+RAW, RESULT = ROOT / "data" / "ranked", ROOT / "reports" / "results" / "items_result.json"
 LEARN, CHECK, SEED = 16000, 4000, 20261224
 WINDOW, VISIT = 300, 30  # seconds after the buy; buys this close together are one shop visit
 FINISHED, PART = 2000, (700, 1300)  # gold: a finished item, and a mid-sized part
@@ -425,7 +425,7 @@ def power(source: Callable[[], Iterator[dict]], items: dict[str, dict[int, dict]
 
 def pro_weights() -> np.ndarray:
     """The win-chance formula from pro games in the coach's order of inputs. A stand-in for planning only."""
-    m = json.loads((ROOT / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))["model"]
+    m = json.loads((ROOT / "reports" / "results" / "pro_benchmarks.json").read_text(encoding="utf-8"))["model"]
     w = np.zeros(27)
     w[[0, 1, 2, 3, 6, 8, 11]] = m
     return w
@@ -454,7 +454,7 @@ def main() -> None:
     if what == "test" and RESULT.exists():
         raise SystemExit("The real run has already been done. It runs once.")
     if what == "test" and not FROZEN:
-        raise SystemExit("The rule list is not frozen yet. The owner approves it in docs/PLAN_items.md first.")
+        raise SystemExit("The rule list is not frozen yet. The owner approves it in docs/plans/items.md first.")
     source = saved(results=what == "test")
     patches = sorted({g["info"]["patch"] for g in saved(results=False)()})
     if what == "power":

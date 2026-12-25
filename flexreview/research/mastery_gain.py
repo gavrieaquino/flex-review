@@ -1,11 +1,11 @@
-"""How many mastery points does a win give, and a loss? Plan: docs/PLAN_draft.md.
+"""How many mastery points does a win give, and a loss? Plan: docs/plans/draft.md.
 
 Riot only shows points as they are after a game. If wins give more, the points hold a trace of the result, so the experience test has to take it off.
 This looks at our own seven players every few minutes. When someone's points on a champion rise and exactly one game explains it, the rise and the result are kept,
 without a name.
 
-Run:  .venv/Scripts/python.exe -m flexreview.mastery_gain [hours]     watches (default 48 hours)
-      .venv/Scripts/python.exe -m flexreview.mastery_gain show        what it has so far
+Run:  .venv/Scripts/python.exe -m flexreview.research.mastery_gain [hours]     watches (default 48 hours)
+      .venv/Scripts/python.exe -m flexreview.research.mastery_gain show        what it has so far
 """
 
 from __future__ import annotations

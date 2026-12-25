@@ -2,7 +2,7 @@
 
 Major leagues that publish timelines, 2026 season. The LPL publishes none. One request at a time, with a pause.
 
-Run:  .venv/Scripts/python.exe -m flexreview.fetch_pro
+Run:  .venv/Scripts/python.exe -m flexreview.research.fetch_pro
 """
 
 from __future__ import annotations

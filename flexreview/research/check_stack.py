@@ -19,7 +19,7 @@ def fit_slope(z: np.ndarray, y: np.ndarray) -> float:
 
 
 def main() -> None:
-    model = json.loads((ROOT / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))["model"]
+    model = json.loads((ROOT / "reports" / "results" / "pro_benchmarks.json").read_text(encoding="utf-8"))["model"]
     games = [read(f) for f in sorted((ROOT / "data" / "stack").glob("*.json.gz"))]
     zs = [np.array([np.log(p / (100 - p)) for p in win_chance(g, g["info"]["blue"], model)]) for g in games]
     ys = [float(g["info"]["win"]) for g in games]

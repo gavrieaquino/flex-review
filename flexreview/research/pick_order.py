@@ -1,6 +1,6 @@
 """Picking second in lane: does the laner whose champion was picked later than the opponent's have more gold at 15, and win more?
 
-Plan: docs/PLAN_draft.md, "Matchups, blind picks and picking second", item 3. Reads Oracle's Elixir as pro_levers.py does (read only; never copied here).
+Plan: docs/plans/draft.md, "Matchups, blind picks and picking second", item 3. Reads Oracle's Elixir as pro_levers.py does (read only; never copied here).
 Teams choose who gets to pick late, so this is an association, not a cause.
 
 Settled before any outcome was looked at:
@@ -9,8 +9,8 @@ Settled before any outcome was looked at:
   is every game of a league's season where more than 5% of games do. By chance it should be well under 1%.
 - Gold is fitted with a separate side advantage for each lane, so a lane that is often picked late on one side does not count as an effect of picking late.
 
-Run:  .venv/Scripts/python.exe -m flexreview.pick_order          writes reports/pick_order.json
-      .venv/Scripts/python.exe -m flexreview.pick_order order    only the checks on the draft order, no outcomes
+Run:  .venv/Scripts/python.exe -m flexreview.research.pick_order          writes reports/results/pick_order.json
+      .venv/Scripts/python.exe -m flexreview.research.pick_order order    only the checks on the draft order, no outcomes
 """
 
 from __future__ import annotations
@@ -21,9 +21,9 @@ import sys
 import numpy as np
 import polars as pl
 
-from flexreview.draft import WIDE
 from flexreview.paths import ROOT
-from flexreview.pro_levers import CHECK, FIT, RAW, ROLES, load, logit, pct
+from flexreview.research.draft import WIDE
+from flexreview.research.pro_levers import CHECK, FIT, RAW, ROLES, load, logit, pct
 
 LANES = ("top", "mid", "bot")
 PICKS, BANS = [f"pick{i}" for i in range(1, 6)], [f"ban{i}" for i in range(1, 6)]
@@ -190,8 +190,11 @@ def main() -> None:
     if sys.argv[1:] == ["order"]:
         print(json.dumps(order, indent=1))
         return
+    out = ROOT / "reports" / "results" / "pick_order.json"
+    if out.exists():
+        raise SystemExit(f"This test has already been run: {out}. It runs once, so the answer can't be picked from several tries.")
     r = study(load().join(lane_order(kept(usable(raw))), on="gameid"))
-    (ROOT / "reports" / "pick_order.json").write_text(json.dumps({"draft order": order, **r}, indent=1) + "\n", encoding="utf-8")
+    out.write_text(json.dumps({"draft order": order, **r}, indent=1) + "\n", encoding="utf-8")
     for y, o in order.items():
         print(f"{y}: {o['with the full order']:,} of {o['games']:,} games have the full draft order, {o['kept']:,} kept.")
     print(say(r))

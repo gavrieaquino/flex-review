@@ -133,7 +133,7 @@ def found(root, checks=None, matchups=None, facts=FACTS) -> dict:
     put(root / "data" / "mastery" / "1766400000.json", {"Ann#OLD": {"1": 1}})
     put(root / "data" / "mastery" / "1766500000.json", {"Ann#SECRET": {"1": 5000, "999": 7}, "Cat#A": {"2": 1}, "Cat#B": {"2": 2}})
     if checks:
-        put(root / "reports" / "draft_checks.json", {"checks": {k: {"pass": v} for k, v in checks.items()}})
+        put(root / "reports" / "results" / "draft_checks.json", {"checks": {k: {"pass": v} for k, v in checks.items()}})
         put(root / "data" / "draft" / "facts.json", facts)
     if matchups:
         put(root / "data" / "draft" / "matchups.json", matchups)

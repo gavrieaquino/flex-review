@@ -1,12 +1,12 @@
-"""Collect Ranked Flex games from Gold, Platinum and Emerald for the champion and item tests (docs/PLAN_loop_and_champions.md).
+"""Collect Ranked Flex games from Gold, Platinum and Emerald for the champion and item tests (docs/plans/loop_and_champions.md).
 
 Lists players by rank on the stack's server, reads up to eight recent games each, and keeps only games on the two newest
 patches. Saved: patch, rank, champions, items and when they were bought, gold, XP and CS each minute, kills, towers,
 objectives and the result. Never saved with a game: names or player ids. The list of players still to read sits in
 data/ranked/state.json while collecting and is removed when the target is reached. Everything stays in data/, which git ignores.
 
-Run:  .venv/Scripts/python.exe -m flexreview.collect_ranked [games]     (default 20000, about 18 hours; run again to resume)
-      .venv/Scripts/python.exe -m flexreview.collect_ranked status
+Run:  .venv/Scripts/python.exe -m flexreview.research.collect_ranked [games]     (default 20000, about 18 hours; run again to resume)
+      .venv/Scripts/python.exe -m flexreview.research.collect_ranked status
 """
 
 from __future__ import annotations

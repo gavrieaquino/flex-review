@@ -2,7 +2,7 @@
 
 Uses the timelines fetch_pro.py saved. Positions are once a minute, so timings are good to about a minute.
 
-Run:  .venv/Scripts/python.exe -m flexreview.pro_map      writes reports/pro_map.json
+Run:  .venv/Scripts/python.exe -m flexreview.research.pro_map      writes reports/results/pro_map.json
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import polars as pl
 
 from flexreview.measure import measure
 from flexreview.paths import ROOT
-from flexreview.pro_levers import elo, swing
+from flexreview.research.pro_levers import elo, swing
 from flexreview.timeline import ROLES, read, zone
 
 
@@ -84,7 +84,7 @@ def main() -> None:
             "lost_a_player_just_before": share([o for o in obs if o["lost_us"] and not o["lost_them"]]),
             "taker_had_near": round(float(np.mean([o["near_us"] for o in obs if o["ours"]])), 2),
             "loser_had_near": round(float(np.mean([o["near_us"] for o in obs if not o["ours"]])), 2)}
-    (ROOT / "reports" / "pro_map.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (ROOT / "reports" / "results" / "pro_map.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "where"}, indent=1))
     for r in ("mid", "bot", "sup"):
         print(r, {m: lanes[r][m] for m in (6, 10, 14, 16, 18, 22)})

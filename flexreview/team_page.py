@@ -1,6 +1,6 @@
 """One HTML page for the whole team: the practice goal, the players and every game, with the same numbers as the PDFs.
 
-This file works out the data (its shape is fixed in docs/PLAN_team_page.md) and puts it into team_page.html. Each game is judged
+This file works out the data (its shape is fixed in docs/plans/team_page.md) and puts it into team_page.html. Each game is judged
 with only the games played before it, so an old review doesn't change when new games come in. Subs are shown as "Sub", opponents
 by champion only, and games by a running number (1 is the oldest) instead of Riot's match ID.
 
@@ -18,13 +18,13 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from flexreview.draft import KNOWN, NEW, key_of, wrong
 from flexreview.game_report import prepare
 from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
 from flexreview.paths import ROOT
 from flexreview.players import FEWER, SHORT, arrow_count, game_rows
 from flexreview.poster import ROLE_NAMES, Art, headline, spread
 from flexreview.practice import current, sentence
+from flexreview.research.draft import KNOWN, NEW, key_of, wrong
 from flexreview.team_summary import COLUMNS, aim, compare, pattern
 from flexreview.timeline import read
 
@@ -244,7 +244,7 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
         names = Counter(who.split("#")[0] for who in points)  # games hold the name without its tag, so two people with one name can't be told apart
         out["mastery"] = {n: {champions[i]: p for i, p in got.items() if i in champions} for who, got in points.items() if names[n := who.split("#")[0]] == 1}
         out["mastery_day"] = day(dt.datetime.fromtimestamp(int(saves[-1].stem)))
-    passed = {k for k, v in load(root / "reports" / "draft_checks.json").get("checks", {}).items() if v.get("pass") is True}
+    passed = {k for k, v in load(root / "reports" / "results" / "draft_checks.json").get("checks", {}).items() if v.get("pass") is True}
     facts = load(root / "data" / "draft" / "facts.json")
     if passed and facts:
         out |= {"passed": passed, "facts": facts}
@@ -275,7 +275,7 @@ def main() -> None:
     games = [read(f) for f in sorted((ROOT / "data" / "stack").glob("*.json.gz"))]
     if not games:
         raise SystemExit("no games yet; run python -m flexreview.pull_stack first")
-    bench, pro_map, levers = (json.loads((ROOT / "reports" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
+    bench, pro_map, levers = (json.loads((ROOT / "reports" / "results" / f).read_text(encoding="utf-8")) for f in ("pro_benchmarks.json", "pro_map.json", "pro_levers.json"))
     art = Art()
     champions = {c["key"]: key_of(c["id"]) for c in json.loads((art.dir / "champion.json").read_text(encoding="utf-8"))["data"].values()}
     practice = current(sorted(games, key=lambda g: g["info"]["date"]))

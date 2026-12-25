@@ -1,6 +1,6 @@
 """A shareable PDF on how the stack is doing across all its games: record, one focus, when it wins, and each player.
 
-Each player is compared with the average pro in the role they play most (reports/pro_benchmarks.json, same code). The focus
+Each player is compared with the average pro in the role they play most (reports/results/pro_benchmarks.json, same code). The focus
 is the habit in practice.json; without one, the habit that costs us most against our own opponents.
 
 Run:  .venv/Scripts/python.exe -m flexreview.team_summary      writes reports/private/team_summary.pdf
@@ -183,8 +183,8 @@ def main() -> None:
     games = [read(f) for f in sorted((ROOT / "data" / "stack").glob("*.json.gz"))]
     if len(games) < 20:
         raise SystemExit(f"{len(games)} games found; run python -m flexreview.pull_stack first (20 or more needed)")
-    pro = json.loads((ROOT / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
-    bench = json.loads((ROOT / "reports" / "pro_benchmarks.json").read_text(encoding="utf-8"))
+    pro = json.loads((ROOT / "reports" / "results" / "pro_levers.json").read_text(encoding="utf-8"))
+    bench = json.loads((ROOT / "reports" / "results" / "pro_benchmarks.json").read_text(encoding="utf-8"))
     save_pdf(build(games, history(ROOT / "data" / "stack"), pro, bench["players"], Art(), current(games)), ROOT / "reports" / "private" / "team_summary.pdf")
 
 

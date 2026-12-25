@@ -3,8 +3,8 @@
 import numpy as np
 import polars as pl
 
-import flexreview.pick_order as p
-from flexreview.pro_levers import ROLES
+import flexreview.research.pick_order as p
+from flexreview.research.pro_levers import ROLES
 
 
 def teams(blue: tuple[str, ...], red: tuple[str, ...], first: str = "Blue", game: str = "g", league: str = "A") -> list[dict]:

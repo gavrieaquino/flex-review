@@ -1,10 +1,10 @@
-"""The draft room: the numbers behind the draft win chance and the pick and ban suggestions. Plan: docs/PLAN_draft.md.
+"""The draft room: the numbers behind the draft win chance and the pick and ban suggestions. Plan: docs/plans/draft.md.
 
 A win chance here is champion strength, plus the draft checks if they add to it. It is learned from ranked games near the stack's rank.
 
-Run:  .venv/Scripts/python.exe -m flexreview.draft_room test     do the checks add to champion strength, and is the percentage honest? (run, failed)
-      .venv/Scripts/python.exe -m flexreview.draft_room again    the second try, with smaller gaps, on the newest games (runs once)
-      .venv/Scripts/python.exe -m flexreview.draft_room build    fit the numbers the page uses on all collected games
+Run:  .venv/Scripts/python.exe -m flexreview.research.draft_room test     do the checks add to champion strength, and is the percentage honest? (run, failed)
+      .venv/Scripts/python.exe -m flexreview.research.draft_room again    the second try, with smaller gaps, on the newest games (runs once)
+      .venv/Scripts/python.exe -m flexreview.research.draft_room build    fit the numbers the page uses on all collected games
 """
 
 from __future__ import annotations
@@ -15,12 +15,12 @@ from collections import Counter
 
 import numpy as np
 
-from flexreview.draft import CHECK, KNOWN, OFF_ROLE, SEED, better, champions, error, fit, learn_facts, one_hot, one_sided, ranked, sigmoid, wrong
 from flexreview.paths import ROOT
+from flexreview.research.draft import CHECK, KNOWN, OFF_ROLE, SEED, better, champions, error, fit, learn_facts, one_hot, one_sided, ranked, sigmoid, wrong
 
-CHECKS = ("role", "damage mix", "front line")  # the ones that passed in reports/draft_checks.json
+CHECKS = ("role", "damage mix", "front line")  # the ones that passed in reports/results/draft_checks.json
 PENALTY = 100  # chosen inside the older games by draft.strength
-RESULT, SECOND, NUMBERS = ROOT / "reports" / "draft_room.json", ROOT / "reports" / "draft_room_2.json", ROOT / "data" / "draft" / "room.json"
+RESULT, SECOND, NUMBERS = ROOT / "reports" / "results" / "draft_room.json", ROOT / "reports" / "results" / "draft_room_2.json", ROOT / "data" / "draft" / "room.json"
 
 
 def table(games: list[dict], names: list[str], facts: dict, checks: tuple[str, ...]) -> np.ndarray:

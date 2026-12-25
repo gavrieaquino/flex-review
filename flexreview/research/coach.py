@@ -1,11 +1,11 @@
-"""The decision coach: a price in win chance for each play. Plan and pass marks: docs/PLAN_decision_coach.md.
+"""The decision coach: a price in win chance for each play. Plan and pass marks: docs/plans/decision_coach.md.
 
 A moment is the last minute frame plus every event since, so the models never see anything that hasn't happened yet. Both models
 answer from one team's side, and swapping the teams gives the opposite answer.
 
-Run:  .venv/Scripts/python.exe -m flexreview.coach prepare     turn collected games into numbers (repeat any time; only new files are read)
-      .venv/Scripts/python.exe -m flexreview.coach train       learn from the oldest 16,000 games and save both models
-      .venv/Scripts/python.exe -m flexreview.coach test        the final check on the newest 4,000. Runs once
+Run:  .venv/Scripts/python.exe -m flexreview.research.coach prepare     turn collected games into numbers (repeat any time; only new files are read)
+      .venv/Scripts/python.exe -m flexreview.research.coach train       learn from the oldest 16,000 games and save both models
+      .venv/Scripts/python.exe -m flexreview.research.coach test        the final check on the newest 4,000. Runs once
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import numpy as np
 
 from flexreview.paths import ROOT
 
-RAW, CACHE, MODEL, RESULT = ROOT / "data" / "ranked", ROOT / "data" / "coach", ROOT / "data" / "coach" / "model.pt", ROOT / "reports" / "coach_result.json"
+RAW, CACHE, MODEL, RESULT = ROOT / "data" / "ranked", ROOT / "data" / "coach", ROOT / "data" / "coach" / "model.pt", ROOT / "reports" / "results" / "coach_result.json"
 LEARN, TUNE, CHECK = 14000, 2000, 4000
 FIRST_MINUTE = 3  # nothing to judge before this
 

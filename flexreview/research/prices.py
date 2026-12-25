@@ -1,4 +1,4 @@
-"""Prices for the plays of one game, in points of win chance. Plan: docs/PLAN_decision_coach.md.
+"""Prices for the plays of one game, in points of win chance. Plan: docs/plans/decision_coach.md.
 
 A price is the win chance just after a play minus just before it. It shows what usually follows such a play, not what caused the result.
 Nothing here adds up a player's prices or ranks players: a death often starts with someone else's mistake, and a sum would hide that.
@@ -10,9 +10,9 @@ from collections.abc import Callable, Collection
 
 import numpy as np
 
-from flexreview.coach import plays
 from flexreview.moments import clock
 from flexreview.players import n_of
+from flexreview.research.coach import plays
 
 SMALLEST = 2.0  # points; smaller prices are not shown to a player
 

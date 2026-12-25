@@ -19,7 +19,7 @@
 
 - **Brief confirmed by the owner.** They also asked for a report on each game saying what went right and wrong, with pro games as
   the benchmark, as a PDF or something as easy to read. A shared website is a later idea, not planned yet.
-- **Map study:** 1,768 games. Results in `reports/pro_findings.md`. The owner's guess about the mid and bot swap holds (96% of
+- **Map study:** 1,768 games. Results in `docs/pro_findings.md`. The owner's guess about the mid and bot swap holds (96% of
   teams), but swapping sooner than the other team doesn't go with winning, so the report shows it without scoring it.
 - **Right and wrong are defined, not judged by taste** (`game_report.py`). A moment is a run of minutes in which the win chance kept
   moving one way. A measure is right if it is at least as good as the typical pro winner's, wrong if as bad as the typical pro
@@ -69,7 +69,7 @@
 - **Player by player** (`players.py`): each player gets what went well, up to two things to work on, and their numbers. Fixed rules pick
   them. The first version compared with the lane opponent. The owner asked for the pro average instead, and it shows more: opponents in
   Gold share the same habits, so that comparison hid them.
-- **The average pro in each role** comes from the same 1,768 games and code (`players` in `reports/pro_benchmarks.json`). Vision, control
+- **The average pro in each role** comes from the same 1,768 games and code (`players` in `reports/results/pro_benchmarks.json`). Vision, control
   wards and damage come from Oracle's Elixir. Advice goes to what is well short of pro level and slipped most from the player's usual.
 - **Arrows** show the distance to the average pro in pro standard deviations: a dash under 0.25, one chevron under 2 (slight), two stacked from 2 (urgent).
 - **What it shows:** the group is close to pros at getting to dragon and Baron, and furthest on early farm, vision and early deaths. These
@@ -82,7 +82,7 @@
 ## 2026-12-23 · Entry 7: collecting nearby-rank games
 
 - `collect_ranked.py` gathers Ranked Flex games from Gold, Platinum and Emerald for the champion and item tests in
-  `docs/PLAN_loop_and_champions.md`. The tests and their rules come after the data and are not built yet.
+  `docs/plans/loop_and_champions.md`. The tests and their rules come after the data and are not built yet.
 - **Correction to entry 5:** 20 games cannot settle the jungle gold habit. It swings by about 1,060 gold a game, so a clear change would
   need about 800. The team summary no longer says the next 20 games will tell.
 
@@ -100,7 +100,7 @@
 
 ## 2026-12-23 · Entry 9: plan for the decision coach
 
-- `docs/PLAN_decision_coach.md` sets the tests a neural network must pass before it prices plays in the reports. Written before any
+- `docs/plans/decision_coach.md` sets the tests a neural network must pass before it prices plays in the reports. Written before any
   of its results.
 - The collector now also keeps positions, inhibitors and the gold for each kill. The first 450 games were saved without them, so the coach skips those.
 - First look at those 450 games: the pro win-chance model scores 0.462 log loss and one refit on them scores 0.462, so refitting the same
@@ -121,11 +121,11 @@
 - **Reports now include the fight that ended the game**, when the losing side lost three or more in the last two minutes. The win chance is read once
   a minute, so it used to miss this. It never leads the poster: every loss ends at 0, so it isn't a fair comparison with the other swings.
 - **Mastery is saved at every pull** from today, so later drafts can be judged on what we knew before the game.
-- **Draft tests written before any result** (`docs/PLAN_draft.md`): champion strength, six checks and champion experience.
+- **Draft tests written before any result** (`docs/plans/draft.md`): champion strength, six checks and champion experience.
 
 ## 2026-12-24 · Entry 12: a page for the whole team
 
-- **`team_page` puts every game in one HTML file** the other players can open on a phone or PC (`docs/PLAN_team_page.md`). Details open in a side panel, so
+- **`team_page` puts every game in one HTML file** the other players can open on a phone or PC (`docs/plans/team_page.md`). Details open in a side panel, so
   nobody loses their place. The file holds names, so it stays in `reports/private/`. The look follows the posters: black and white, with champions in colour.
 - **Reviews now use only games played before the one reviewed.** Remaking an old PDF used to count later games in a player's usual numbers.
 
@@ -134,7 +134,7 @@
 - **Failed.** In 19,163 pro games from 2024 and 2025, the top, mid or bot laner picked after the opponent had 1 gold less at 15 minutes (range -12 to 11).
   Winning moved by -0.1 points for each extra lane picked second (-0.8 to 0.7). In 2026: 10 gold (-8 to 29) and 0.4 points (-0.7 to 1.6), over 8,861 games.
 - **Not planned, so not a pass:** with champion strength held equal, the gold edge was 20 (7 to 33), then 50 (29 to 72). Winning still showed nothing clear.
-- Some leagues list picks by role instead of draft order. Those games were dropped before looking at outcomes. Rules in `docs/PLAN_draft.md`.
+- Some leagues list picks by role instead of draft order. Those games were dropped before looking at outcomes. Rules in `docs/plans/draft.md`.
 - **The draft pass mark changed before any draft results**, with the owner's approval, and three questions about matchups were added.
 - **The team page now has a draft tab and each player's champions.** Draft numbers appear there only if their tests pass.
 
@@ -142,7 +142,7 @@
 
 - **A review of the test code before running it** found bugs, now fixed: a short outage could end the mastery download, missing mastery counted as 0, and eight abilities were misread.
 - **Three rules changed with the owner's approval, before any result:** the check without new players, taking a win's extra mastery off, and the mark for rare plays.
-- **Item rules approved and locked:** eight rules in `docs/PLAN_items.md`.
+- **Item rules approved and locked:** eight rules in `docs/plans/items.md`.
 - **Known beforehand:** the X into Y test is weak. A fail there means too few games.
 
 ## 2026-12-24 · Entry 15: draft, matchup and item results, and the coach's settings
@@ -203,3 +203,8 @@ The owner asked for a draft win chance from picks and bans, with suggestions, an
 champions with 10,000 or more mastery points, which is a low bar. Champions with 50,000 or more points now come first, marked green, and then win rate decides. Picks under 10,000 turn red,
 with a note that the percentage doesn't count it.
 This is a design choice, not a finding: whether experience goes with winning is still being tested.
+
+## 2026-12-25 · Entry 18: folders tidied
+
+No numbers changed. Research code moved to `flexreview/research/`, result files to `reports/results/`, plans to `docs/plans/` and the pro findings to `docs/`.
+What runs after a session kept its place and its commands. Older entries now show the new paths.

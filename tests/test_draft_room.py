@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from flexreview.draft_room import CHECKS, build, chance, honesty, judge_again, mark, shrink
+from flexreview.research.draft_room import CHECKS, build, chance, honesty, judge_again, mark, shrink
 
 NAMES = [f"c{i}" for i in range(20)]
 INFO = {c: {"tank": i % 5 == 0, "control": 1} for i, c in enumerate(NAMES)}

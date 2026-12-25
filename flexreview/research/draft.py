@@ -1,9 +1,9 @@
-"""The draft review: which draft checks go with winning, and a draft win chance from champion experience. Plan: docs/PLAN_draft.md.
+"""The draft review: which draft checks go with winning, and a draft win chance from champion experience. Plan: docs/plans/draft.md.
 
 Every cut-off below was written down before any result was looked at.
 
-Run:  .venv/Scripts/python.exe -m flexreview.draft checks        champion strength and five of the checks, on the collected ranked games
-      .venv/Scripts/python.exe -m flexreview.draft experience    champion experience and the comfort check, on the drafts with mastery
+Run:  .venv/Scripts/python.exe -m flexreview.research.draft checks        champion strength and five of the checks, on the collected ranked games
+      .venv/Scripts/python.exe -m flexreview.research.draft experience    champion experience and the comfort check, on the drafts with mastery
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
-from flexreview.mastery_gain import measure, saved
 from flexreview.paths import ROOT
+from flexreview.research.mastery_gain import measure, saved
 
 LEARN, CHECK, DRAFTS, SEED = 16000, 4000, 4000, 20261224
 WIDE = 2.773  # standard errors for a 95% range shared by nine questions (the six checks and the three in matchups.py and pick_order.py)
@@ -279,7 +279,7 @@ def run_experience(drafts: list[dict], gain: dict, power: dict[str, float] | Non
 
 def main() -> None:
     what = sys.argv[1] if len(sys.argv) > 1 else ""
-    out: Path = ROOT / "reports" / f"draft_{what}.json"
+    out: Path = ROOT / "reports" / "results" / f"draft_{what}.json"
     if out.exists():
         raise SystemExit(f"This test has already been run: {out}. It runs once, so the answer can't be picked from several tries.")
     if what == "checks":
@@ -297,7 +297,7 @@ def main() -> None:
             raise SystemExit(f"{len(drafts):,} drafts are saved; the plan needs {DRAFTS:,}.")
         gain = measure(saved())
         if not gain:
-            raise SystemExit("Not enough of our own games yet to know what a win and a loss add. See python -m flexreview.mastery_gain show")
+            raise SystemExit("Not enough of our own games yet to know what a win and a loss add. See python -m flexreview.research.mastery_gain show")
         facts = ROOT / "data" / "draft" / "facts.json"
         r = run_experience(drafts, gain, json.loads(facts.read_text(encoding="utf-8"))["power"] if facts.exists() else None)
         out.write_text(json.dumps(r, indent=1), encoding="utf-8")

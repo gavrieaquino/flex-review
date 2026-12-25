@@ -1,11 +1,11 @@
-"""Check D of docs/PLAN_decision_coach.md: how well the decision coach fits the stack's own games. 1.0 means it fits; below 1.0 means it is too sure of itself."""
+"""Check D of docs/plans/decision_coach.md: how well the decision coach fits the stack's own games. 1.0 means it fits; below 1.0 means it is too sure of itself."""
 
 import numpy as np
 import torch
 
-from flexreview.check_stack import fit_slope
-from flexreview.coach import FIRST_MINUTE, MODEL, chance, moments
 from flexreview.paths import ROOT
+from flexreview.research.check_stack import fit_slope
+from flexreview.research.coach import FIRST_MINUTE, MODEL, chance, moments
 from flexreview.timeline import read
 
 

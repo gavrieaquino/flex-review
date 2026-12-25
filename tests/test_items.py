@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pytest
 
-import flexreview.items as it
+import flexreview.research.items as it
 
 ARMOUR, HEALTH, VEST, CLOTH, BOOTS, STEEL, SWIFT, WARD, HEAL_CUT, SWORD = 3143, 3084, 1031, 1029, 1001, 3047, 3009, 2055, 3123, 1037
 

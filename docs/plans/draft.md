@@ -40,7 +40,7 @@ Ids are used to ask for mastery and then dropped. No names or ids are saved with
 Small models with few numbers in them, tested in five blocks by date. Each step must lower the error, with the whole 95% range below zero.
 1. Side and account levels only. This is the one to beat.
 2. Add champion experience: the team's average on a log scale, and its least experienced player.
-3. Add champion strength, only if the champion test in `PLAN_loop_and_champions.md` passes.
+3. Add champion strength, only if the champion test in `docs/plans/loop_and_champions.md` passes.
 
 Stated percentages are sorted into ten groups and compared with the real win rates. The average miss must be no larger than a perfect model would show 95% of
 the time through luck alone. (Changed with the owner's approval on 2026-12-24, before any results. The first mark was a flat 2 points, which a perfect
@@ -62,7 +62,7 @@ These six checks are the whole list. Each is tested on the ranked games for whet
 | Crowd control | Little to start or stop a fight |
 | Lane matchup | Our champion does worse than usual into theirs (common matchups only) |
 
-- **Cut-offs** (in `flexreview/draft.py`): comfort, a player under 10,000 mastery points. Role, a seat that holds under 5% of that champion's games.
+- **Cut-offs** (in `flexreview/research/draft.py`): comfort, a player under 10,000 mastery points. Role, a seat that holds under 5% of that champion's games.
   Damage mix, the most one-sided tenth of teams (about 72% physical or magic). Front line, nobody Riot tags as a tank. Crowd control, the lowest
   15% of teams (21% with the closest whole number) by abilities that stop someone, counted from Riot's ability texts, with eight misread ones corrected by hand. Lane matchup, 3 points or more below what both champions' strength says, for
   pairs with 50 or more games.

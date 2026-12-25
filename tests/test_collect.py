@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from flexreview import collect_ranked as c
 from flexreview.pull_stack import POSITIONS
+from flexreview.research import collect_ranked as c
 
 
 def match(version: str = "16.24.1.2", minutes: int = 25) -> dict:

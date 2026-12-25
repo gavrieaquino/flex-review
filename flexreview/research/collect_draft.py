@@ -1,10 +1,10 @@
-"""Collects drafts with how well all ten players knew their champion, for the draft win chance. Plan: docs/PLAN_draft.md.
+"""Collects drafts with how well all ten players knew their champion, for the draft win chance. Plan: docs/plans/draft.md.
 
 Riot only shows mastery as it is now, so only games that ended in the last day are used, and asked about right away. A game is
 kept as champions, points, account levels and the result. Player ids are used to ask and are not saved with a game.
 
-Run:  .venv/Scripts/python.exe -m flexreview.collect_draft [games]     (default 4000, about 15 hours; run again to resume)
-      .venv/Scripts/python.exe -m flexreview.collect_draft status
+Run:  .venv/Scripts/python.exe -m flexreview.research.collect_draft [games]     (default 4000, about 15 hours; run again to resume)
+      .venv/Scripts/python.exe -m flexreview.research.collect_draft status
 """
 
 from __future__ import annotations
@@ -13,9 +13,9 @@ import ctypes
 import sys
 import time
 
-from flexreview.collect_ranked import PART, PLATFORM, REGION, TRIES, Store, describe, ladder, patch_of
 from flexreview.paths import ROOT
 from flexreview.pull_stack import FLEX, by_order, champion_points, riot
+from flexreview.research.collect_ranked import PART, PLATFORM, REGION, TRIES, Store, describe, ladder, patch_of
 
 OUT = ROOT / "data" / "draft"
 DAY, EACH = 86400, 2  # seconds; games per player

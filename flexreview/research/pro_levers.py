@@ -4,7 +4,7 @@ Reads Oracle's Elixir files from the lol-autoresearch project (read only; never 
 checks the same numbers on 2026. Every estimate controls for team strength (Elo before the game), so it does not just
 say "good teams do good things". These are associations in pro games, not proof that copying them causes wins.
 
-Run:  .venv/Scripts/python.exe -m flexreview.pro_levers      writes reports/pro_levers.json
+Run:  .venv/Scripts/python.exe -m flexreview.research.pro_levers      writes reports/results/pro_levers.json
 """
 
 from __future__ import annotations
@@ -127,7 +127,7 @@ def main() -> None:
         for a, b in ((0, 1000), (1000, 2000), (2000, 3000), (3000, 5000), (5000, 99999)):
             x = d.filter(pl.col(at).abs().is_between(a, b, closed="left"))
             out["leads"][at].append({"from": a, "to": b, "n": x.height, "held": round(100 * x["held"].mean(), 1)})
-    (ROOT / "reports" / "pro_levers.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "reports" / "results" / "pro_levers.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     for k, r in out["levers"].items():
         print(k, [(s, r[s]["win"], r[s]["low"], r[s]["high"]) for s in sets], {s: v["win"] for s, v in r.get("beyond_gold", {}).items()})
     print(json.dumps({k: out[k] for k in ("games", "roles", "leads", "whole_game")}))

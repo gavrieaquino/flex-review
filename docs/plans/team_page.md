@@ -34,13 +34,13 @@ session. The same file can later sit on a private website without changes. It st
 Added 2026-12-24. For review after a game, never during champion select.
 - **Champions**, in each player's panel: every champion they had with the team, by role, as wins and losses. Never a percentage, because the counts are too small.
 - **Draft**, a tab in each game's panel: both teams by role, earlier games on the champion with the team, and mastery points where the game saved them.
-- **Only what passed its test is shown.** The optional files are `reports/draft_checks.json` with `data/draft/facts.json` (right and wrong), and
+- **Only what passed its test is shown.** The optional files are `reports/results/draft_checks.json` with `data/draft/facts.json` (right and wrong), and
   `data/draft/matchups.json` (matchups, and the "Overall" and "Bad matchups cost" columns). A missing file or a failed test shows no number, and `draft_note` says which it is.
 - A check is left out of a game when the ranked games don't cover all five of our champions.
 
 ## Draft room
 
-Added 2026-12-25, rules in `PLAN_draft.md`. A section on the page: type in both teams' picks and bans, see our win chance, and get up to eight options for our next pick or
+Added 2026-12-25, rules in `docs/plans/draft.md`. A section on the page: type in both teams' picks and bans, see our win chance, and get up to eight options for our next pick or
 ban. Each game's Draft tab shows that draft's win chance and can open it in the draft room. `room` is null unless the percentage passed, and then the section is gone.
 The page does the same sums as `draft_room.chance`.
 

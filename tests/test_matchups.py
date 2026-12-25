@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-import flexreview.draft as d
-import flexreview.matchups as m
+import flexreview.research.draft as d
+import flexreview.research.matchups as m
 
 
 def games(n: int, rule, seed: int = 0) -> list[dict]:

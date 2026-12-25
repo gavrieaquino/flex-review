@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import torch
 
-from flexreview import coach as c
+from flexreview.research import coach as c
 
 torch.set_num_threads(1)  # small networks run faster without sharing work out
 

@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from flexreview import coach_quiz as q
+from flexreview.research import coach_quiz as q
 
 
 def play(price: float, sec: float = 600) -> dict:

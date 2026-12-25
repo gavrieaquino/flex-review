@@ -2,8 +2,8 @@
 
 import polars as pl
 
-from flexreview.pro_levers import FIRSTS, load
-from flexreview.pro_map import load as load_map
+from flexreview.research.pro_levers import FIRSTS, load
+from flexreview.research.pro_map import load as load_map
 from flexreview.timeline import ROLES
 
 g, ms, _ = load_map()

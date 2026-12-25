@@ -1,6 +1,6 @@
 # Plan: general item rules
 
-Written 2026-12-24, before any results. The owner approved the rule list the same day, so it no longer changes. Code: `flexreview/items.py`.
+Written 2026-12-24, before any results. The owner approved the rule list the same day, so it no longer changes. Code: `flexreview/research/items.py`.
 
 **Goal.** Find out which general item choices go with a better next five minutes, for review after a game. Results are associations, not causes. They are always
 shown as options with their range, never as one answer. No live help and no builds for single champions.
@@ -96,8 +96,8 @@ It then lists options from both groups. A rule that fails is left out, not repla
 ## Running it
 
 ```
-.venv/Scripts/python.exe -m flexreview.items power     # counts and detectable effects, without results
-.venv/Scripts/python.exe -m flexreview.items test      # the real run, once
+.venv/Scripts/python.exe -m flexreview.research.items power     # counts and detectable effects, without results
+.venv/Scripts/python.exe -m flexreview.research.items test      # the real run, once
 ```
 
 About 4 minutes and 1 GB for 20,000 games, going by a timed run on 15,880 games with coin flips as results (3 minutes, 0.8 GB).

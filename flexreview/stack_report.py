@@ -138,8 +138,8 @@ def main() -> None:
     files = sorted((ROOT / "data" / "stack").glob("*.json.gz"))
     if len(files) < 10:
         raise SystemExit(f"{len(files)} games found; run python -m flexreview.pull_stack first (10 or more needed)")
-    pro = json.loads((ROOT / "reports" / "pro_levers.json").read_text(encoding="utf-8"))
-    pro_map = json.loads((ROOT / "reports" / "pro_map.json").read_text(encoding="utf-8"))
+    pro = json.loads((ROOT / "reports" / "results" / "pro_levers.json").read_text(encoding="utf-8"))
+    pro_map = json.loads((ROOT / "reports" / "results" / "pro_map.json").read_text(encoding="utf-8"))
     games = [read(f) for f in files]
     full = [g for g in games if g["info"].get("together", 5) == 5]
     out = ROOT / "reports" / "private"

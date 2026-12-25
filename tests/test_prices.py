@@ -4,8 +4,8 @@
 import numpy as np
 import pytest
 
-from flexreview import prices as pr
-from flexreview.coach import KINDS, P, T
+from flexreview.research import prices as pr
+from flexreview.research.coach import KINDS, P, T
 
 
 def game(kills: tuple = (), towers: tuple = (), monsters: tuple = ()) -> dict:
