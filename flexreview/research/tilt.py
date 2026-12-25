@@ -99,7 +99,7 @@ def gap(found: list[tuple]) -> dict:
     d = x[np.random.default_rng(1).integers(0, len(x), (REDRAWS, len(x)))].sum(1)
     low, high = np.percentile(100 * (d[:, 1] - d[:, 2]) / np.maximum(1, d[:, 0]), (2.5, 97.5))
     n, real, exp = x.sum(0)
-    return {"deaths": int(n), "real": round(100 * real / max(1, n), 1), "expected": round(100 * exp / max(1, n), 1), "gap": round(100 * (real - exp) / max(1, n), 1), "low": round(low, 1), "high": round(high, 1)}
+    return {"deaths": int(n), "real": round(100 * real / max(1, n), 1), "expected": round(100 * exp / max(1, n), 1), "gap": round(100 * (real - exp) / max(1, n), 1), "low": round(float(low), 1), "high": round(float(high), 1)}
 
 
 def after_loss(runs: list[list[dict]], seed: int = 1) -> dict:
@@ -146,20 +146,21 @@ def main() -> None:
     usual = {k: usuals([r for g in games if (r := rows(g, k))]) for k in ("deaths15", "cs15")}
     each = [{"win": bool(g["info"]["win"]), **{k: change(r, usual[k]) if (r := rows(g, k)) else float("nan") for k in usual}} for g in games]
     us_gap = gap(found)
-    out = {"games": len(games), "us": us_gap, "them": gap(count(theirs, weights)), "pros": gap(count(pros, rates(pros))), "pass": us_gap["low"] > 0, "alone": [round(100 * float(np.mean(x)), 1) for x in (chained, other)],
+    out = {"games": len(games), "us": us_gap, "them": gap(count(theirs, weights)), "pros": gap(count(pros, rates(pros))), "pass": bool(us_gap["low"] > 0), "alone": [round(100 * float(np.mean(x)), 1) for x in (chained, other)],
            "dead too soon": early, "next": after_loss([[each[i] for i in r] for r in sessions([{"info": g["info"]} for g in games])])}
     who: dict[str, list] = {}
     for r in found:
         info = games[r[0]]["info"]
         if info["roster"][r[1]]:
             who.setdefault(info["names"][r[1]], []).append(r)
+    text = json.dumps(out, indent=1)  # before anything is written, so a run is either complete or not there
     lines = ["# Death chains by player (private)", "", "How often a death was followed by another within 3 minutes of coming back, against the same deaths at random times.",
              "The range is what matters: if it includes 0, there is no clear sign either way. One player's numbers are small. Please pass these on one to one, not in the group.", "",
              "| Player | Deaths | Real | Expected | Gap | 95% range |", "|---|---|---|---|---|---|"]
     lines += [f"| {n} | {x['deaths']} | {x['real']}% | {x['expected']}% | {x['gap']:+} | {x['low']:+} to {x['high']:+} |" for n in sorted(who) if (x := gap(who[n]))["deaths"] >= 50]
     (ROOT / "reports" / "private" / "tilt_players.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out, indent=1))
+    OUT.write_text(text, encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
