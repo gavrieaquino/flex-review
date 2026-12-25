@@ -49,7 +49,7 @@ LOOP = {"name": "CS at 15 minutes", "now": 102.21, "target": 107.92, "level": No
 
 def test_the_shape_is_the_one_in_the_plan():
     d = data([game(n, blue=n % 3 > 0) for n in range(9)], LOOP)
-    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room"}
+    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room", "pro"}
     assert d["made"] == "24 December 2026, 03:20" and d["record"] == {"games": 9, "wins": 5, "losses": 4, "last": [5, 9]}
     assert set(d["practice"]) == {"name", "sentence", "start", "target", "level", "played", "of", "verdict", "tip"} and d["practice"]["start"] == 102
     assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions"))}

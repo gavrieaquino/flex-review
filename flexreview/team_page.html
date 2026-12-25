@@ -260,6 +260,13 @@ figcaption { margin-top: 6px; }
 .nowrap { white-space: nowrap; }
 .note { margin-top: 8px; }
 
+/* A small ? that says where a number comes from */
+.why { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px; padding: 0; vertical-align: 2px; background: none; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font: 600 11px/1 var(--font); text-transform: none; letter-spacing: 0; }
+.why::after { content: ""; position: absolute; inset: -15px; }  /* easier to hit with a thumb */
+.why:hover, .why[aria-expanded="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+h2 .why, h3 .why { vertical-align: middle; }
+.tip { position: fixed; z-index: 5; left: 0; top: 0; max-width: min(320px, calc(100vw - 24px)); padding: 10px 12px; background: #fff; color: #000; border: 1px solid #000; outline: 1px solid #fff; font: var(--small-size)/1.45 var(--font); pointer-events: none; }
+
 /* Draft room */
 #draft-room { scroll-margin-top: 20px; }
 #draft-room:focus { outline: none; }
@@ -405,6 +412,71 @@ const DATA = /*DATA*/null;
   const result = g => g.win ? "Win" : "Loss";
   const tryLine = tip => tip ? h("p", { class: "muted" }, /^try\b/i.test(tip) ? tip : "Try: " + tip) : null;
   const section = (title, ...kids) => h("section", null, h("h3", null, title), ...kids);
+
+  /* Where the numbers come from. Each one names the source, then how it is counted. */
+  const proN = DATA.pro && DATA.pro.games, evenN = DATA.pro && DATA.pro.even, D = DATA.room;
+  const PRO = `${proN ? count(proN) + " p" : "P"}ro games from 2026 (LCK, LEC, LCP, CBLOL and LCS)`, OURS = "Riot's match data for our own Ranked Flex games";
+  const NEAR = D ? `${count(D.games)} Ranked Flex games on our server, Gold to Emerald, up to ${D.until}. Our own games are not in them.` : "Ranked Flex games near our rank";
+  const SOURCES = {
+    games: `${OURS}. A game counts when at least four of us played on the same team.`,
+    headline: "\"Won from 12%\" means our win chance fell to 12% at its lowest. It is shown when we won from under 30% or lost from over 70%. Otherwise you see the length of the game.",
+    practice: `${OURS}. Start is our average over the 40 games before the goal was set, and now is our average since. The target was fixed at the start, as the smallest change that 20 games can show.`,
+    score: `${OURS}.`,
+    chance: `Gold, XP, towers, dragons and Baron each minute from our match, compared with ${PRO}: how often a team in that position went on to win. 50% is level.`,
+    firsts: `Who got it: Riot's match data. The percentage: ${evenN ? count(evenN) + " p" : "P"}ro games from 2026 (Oracle's Elixir), between teams of equal strength.`,
+    moment: `The biggest swings in our win chance. That chance comes from ${PRO}. Times, kills and places are from Riot's match data.`,
+    player: `${OURS}. Gold at 15 is this player's gold minus their lane opponent's.`,
+    work: `This player's numbers next to the average pro in the same role, and next to their own usual. Being well short of the pro average, or slipping from their usual, puts a number under what to work on. Pro numbers: ${PRO}.`,
+    pro: `The average for this role in ${PRO}, counted the same way as ours. Sources: Leaguepedia and Oracle's Elixir.`,
+    usual: "This player's average in this role over our games before this one. It shows after five games in the role.",
+    habits: `Us and them: Riot's match data. Typical pro winners: the middle value among winning teams in ${PRO}.`,
+    swap: `Player positions once a minute from Riot's match data, so it is good to about a minute. Pro timing: ${PRO}.`,
+    draftgame: `The champions in this game, scored with ${NEAR}`,
+    ours: `Earlier games: our own games. Mastery: Riot's lifetime mastery points for that player and champion.`,
+    checks: `Our five champions against patterns in ${NEAR} Tank is Riot's own class tag. Damage type is what each champion usually deals.`,
+    record: `${OURS}. Only games with the team, so other games on the champion are not counted.`,
+    mastery: `Riot's lifetime mastery points${DATA.mastery ? ", saved on " + DATA.mastery : ""}. An old main can still score high.`,
+    overall: `How often the champion wins next to an average one, from ${NEAR}`,
+    room: `Side, champion strength, and the role, damage and tank checks added together. Learned from ${NEAR} It passed on a second try and names the winner about 56% of the time.`,
+    side: `How often each side won in ${NEAR}`,
+    strength: `How much each champion adds or costs, ours minus theirs, from ${NEAR} An empty seat counts as the usual pick there.`,
+    make: "Three team checks that go with losing: someone outside their champion's usual roles, nearly all one damage type, and no tank. From the same games. Until a team is full, the last two count as usual.",
+    rate: `How often the champion wins for everyone, from ${NEAR} Evened out for side and team mates, and small samples are pulled towards 50%.`,
+    bans: `How strong the champion is and how often it is picked in the roles they have open, from ${NEAR}`,
+    cs15: "Minions and monsters killed by 15 minutes.", late: "Minions and monsters killed per minute after 15 minutes.", early: "Deaths in the first 15 minutes.",
+    alone: "Deaths with no team mate within 3,000 units, about a fifth of the map's width. Positions are saved once a minute, so it is approximate.", share: "Share of the team's kills this player got or assisted.",
+    setup: "Players near the pit at the last position saved at least 15 seconds before each dragon or Baron fell.", there: "The share of dragons and Barons this player was near, at the last position saved at least 15 seconds before it fell.", gold: "This player's gold at 15 minutes.",
+    vision: "Riot's vision score per minute.", pinks: "Control wards bought in the game.", damage: "Damage to champions per minute.", deaths: "Deaths in the game."
+  };
+  const KINDS = [[/alone/i, "alone"], [/CS.*after|after.*CS/i, "late"], [/CS/i, "cs15"], [/early death|death.*15/i, "early"], [/death/i, "deaths"], [/^players there/i, "setup"], [/dragon|baron/i, "there"], [/gold/i, "gold"], [/control ward/i, "pinks"], [/vision/i, "vision"], [/damage/i, "damage"], [/kill|fight/i, "share"]];
+  const kindOf = label => (KINDS.find(k => k[0].test(label)) || [])[1];
+  const tip = h("div", { class: "tip", role: "tooltip", id: "tip", hidden: true });
+  document.body.append(tip);
+  let asked = null, held = false;
+  function hideTip() { if (!asked) return; asked.setAttribute("aria-expanded", "false"); asked.removeAttribute("aria-describedby"); asked = null; held = false; tip.hidden = true; }
+  function showTip(button, text) {
+    if (asked !== button) hideTip();
+    asked = button;
+    button.setAttribute("aria-expanded", "true"); button.setAttribute("aria-describedby", "tip");
+    tip.textContent = text; tip.hidden = false;
+    const b = button.getBoundingClientRect(), t = tip.getBoundingClientRect(), wide = root.clientWidth;
+    tip.style.left = Math.max(12, Math.min(wide - t.width - 12, b.left + b.width / 2 - t.width / 2)) + "px";
+    tip.style.top = (b.bottom + 8 + t.height > innerHeight ? Math.max(8, b.top - t.height - 8) : b.bottom + 8) + "px";
+  }
+  function why(key) {
+    const text = SOURCES[key];
+    if (!text) return null;
+    return h("button", { type: "button", class: "why", "aria-label": "Where this comes from", "aria-expanded": "false", on: {
+      pointerenter(e) { if (e.pointerType === "mouse" && !held) showTip(e.currentTarget, text); },
+      pointerleave(e) { if (e.pointerType === "mouse" && !held) hideTip(); },
+      focus(e) { if (e.currentTarget.matches(":focus-visible")) showTip(e.currentTarget, text); },
+      blur: hideTip,
+      click(e) { e.preventDefault(); e.stopPropagation(); if (held && asked === e.currentTarget) hideTip(); else { showTip(e.currentTarget, text); held = true; } } } }, "?");
+  }
+  document.addEventListener("click", hideTip);
+  addEventListener("scroll", hideTip, true);
+  addEventListener("resize", hideTip);
+  addEventListener("keydown", e => { if (e.key === "Escape" && asked) { e.preventDefault(); e.stopImmediatePropagation(); hideTip(); } });
 
   function face(champ, hidden) {
     const src = Object.hasOwn(faces, champ) ? faces[champ] : null;
@@ -582,10 +654,10 @@ const DATA = /*DATA*/null;
     page.replaceChildren(...[
       h("header", null, h("div", { class: "top" }, h("h1", { id: "top", tabindex: "-1" }, "Flex review"), h("nav", { class: "pages", "aria-label": "Pages" }, VIEWS.map(([key, label]) => h("a", { id: "to-" + key, href: "#" + key }, label))), DATA.made ? h("p", { class: "small muted" }, `Updated ${DATA.made}`) : null)),
       h("div", { class: "view", id: "view-overview" }, hero(),
-      h("section", null, h("h2", null, "Record"), h("p", { class: "record num" }, h("span", { class: "big" }, `${count(r.wins)}\u2013${count(r.losses)}`), h("span", null, `${plural(r.wins, "win")} and ${plural(r.losses, "loss", "losses")}.`, last.length === 2 && last[1] ? ` ${last[0]} wins in the last ${last[1]} games.` : ""))),
-      h("section", null, h("h2", null, "Practice goal"), practiceBox(DATA.practice)),
+      h("section", null, h("h2", null, "Record", why("games")), h("p", { class: "record num" }, h("span", { class: "big" }, `${count(r.wins)}\u2013${count(r.losses)}`), h("span", null, `${plural(r.wins, "win")} and ${plural(r.losses, "loss", "losses")}.`, last.length === 2 && last[1] ? ` ${last[0]} wins in the last ${last[1]} games.` : ""))),
+      h("section", null, h("h2", null, "Practice goal", why("practice")), practiceBox(DATA.practice)),
       h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet."))),
-      h("div", { class: "view", id: "view-games" }, h("section", null, h("h2", null, "Games"), strip(),
+      h("div", { class: "view", id: "view-games" }, h("section", null, h("h2", null, "Games", why("headline")), strip(),
         h("div", { class: "filters" },
           h("div", { class: "choices glide", role: "group", "aria-label": "Show games by result" }, choice("all", "All"), choice("wins", "Wins"), choice("losses", "Losses")),
           players.length ? h("select", { "aria-label": "Show games by player", on: { change(e) { person = e.target.value; applyFilter(); } } },
@@ -656,10 +728,10 @@ const DATA = /*DATA*/null;
   function overview(g) {
     const swings = inOrder(g), firsts = list(g.firsts);
     return [
-      section("Score", !list(g.score).length ? h("p", { class: "muted" }, "There is no score for this game.") : h("table", { class: "score" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Count")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
+      section(["Score", why("score")], !list(g.score).length ? h("p", { class: "muted" }, "There is no score for this game.") : h("table", { class: "score" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Count")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
         h("tbody", null, list(g.score).map(r => h("tr", null, h("th", { scope: "row" }, show(r[0])), h("td", null, show(r[1])), h("td", null, show(r[2])))))),
         list(g.against).length ? h("div", { class: "row", style: { "margin-top": "12px" } }, h("span", { class: "small muted" }, "Against"), h("div", { class: "faces" }, g.against.map(c => face(c)))) : null),
-      section("Our win chance", chart(g),
+      section(["Our win chance", why("chance")], chart(g),
         swings.length ? h("div", { style: { "margin-top": "8px" } }, swings.map(({ x, i, number }) => h("button", { type: "button", class: "jump", on: { click() {
           go({ ...open, tab: "moments" }, true);
           const m = $("moment-" + i);
@@ -667,7 +739,7 @@ const DATA = /*DATA*/null;
           m.querySelector("h4").focus({ preventScroll: true });
         } } }, h("strong", { class: "badge " + (x.good ? "good" : "bad") }, number), h("span", null, show(x.title)), h("span", { class: "num small muted" }, `${percent(x.before)} to ${percent(x.after)}`))))
           : h("p", { class: "muted" }, "There were no big swings.")),
-      section("Who got there first", firsts.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Objective")), h("th", { scope: "col" }, "This game"), h("th", { scope: "col" }, "Pro teams that get it win"))),
+      section(["Who got there first", why("firsts")], firsts.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Objective")), h("th", { scope: "col" }, "This game"), h("th", { scope: "col" }, "Pro teams that get it win"))),
         h("tbody", null, firsts.map(f => h("tr", null, h("th", { scope: "row" }, show(f.label)), h("td", null, f.us == null ? "Nobody" : h("span", { class: "tag " + (f.us ? "good" : "bad") }, f.us ? "Us" : "Them")), h("td", null, percent(f.pro)))))) : h("p", { class: "muted" }, "Nothing to show for this game."))
     ];
   }
@@ -702,7 +774,7 @@ const DATA = /*DATA*/null;
     const all = inOrder(g);
     if (!all.length) return [h("p", null, "There were no big swings in this game.")];
     const lead = isNum(g.first) ? all.find(o => o.i === g.first) : null, rest = all.filter(o => o !== lead);
-    return [lead ? section("Watch this first", moment(lead, 0)) : null,
+    return [lead ? section(["Watch this first", why("moment")], moment(lead, 0)) : null,
       rest.length ? section(lead ? "The other swings, in game order" : "Swings, in game order", rest.map((o, n) => moment(o, lead ? n + 1 : n))) : null];
   }
 
@@ -711,7 +783,7 @@ const DATA = /*DATA*/null;
   function statLine(t) {
     const spot = (cls, x) => h("i", { class: cls, style: { left: within(x, 0, 100) + "%" } });
     return h("li", { class: "stat" },
-      h("div", { class: "row" }, h("span", null, show(t.label)), h("span", { class: tone(t.shade) }, shadeWord(t.shade) ? h("span", { class: "small tag " + tone(t.shade) }, shadeWord(t.shade) + " ") : null, h("b", { class: "num" }, show(t.you)), mark(t.far))),
+      h("div", { class: "row" }, h("span", null, show(t.label), why(kindOf(t.label))), h("span", { class: tone(t.shade) }, shadeWord(t.shade) ? h("span", { class: "small tag " + tone(t.shade) }, shadeWord(t.shade) + " ") : null, h("b", { class: "num" }, show(t.you)), mark(t.far))),
       h("div", { class: "track " + (tone(t.shade) || ""), "aria-hidden": "true" }, h("i", { class: "rule" }), spot("pro-mark", 50), isNum(t.usual_at) ? spot("usual-mark", t.usual_at) : null, isNum(t.at) ? spot("you-mark", t.at) : null),
       h("div", { class: "row small muted num" }, h("span", null, `Average pro ${show(t.pro)}`), h("span", null, t.usual == null ? "No usual yet" : `Their usual ${show(t.usual)}`)));
   }
@@ -738,10 +810,10 @@ const DATA = /*DATA*/null;
       h("section", { class: "stack" }, h("h3", { style: { "font-size": "2.5rem" } }, show(p.name)),
         h("p", null, `${cap(p.role)}, ${show(p.champ)}`),
         h("p", { class: "num" }, list(p.kda).length === 3 ? `${p.kda[0]} kills, ${p.kda[1]} deaths, ${p.kda[2]} assists. ` : "",
-          p.gold15 == null ? "" : isNum(p.gold15) ? `Gold against their opponent at 15 minutes: ${p.gold15 > 0 ? "+" : ""}${Math.round(p.gold15).toLocaleString("en")}.` : `Gold against their opponent at 15 minutes: ${p.gold15}.`)),
-      section("Went well", good.length ? h("ul", { class: "bullets" }, good.map(x => h("li", null, cap(x)))) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
-      section("What to work on", work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
-      section("Every stat", stats.length ? [h("div", { class: "key small muted" }, h("span", null, h("i", { class: "you-mark" }), "This game"), h("span", null, h("i", { class: "pro-mark" }), "Average pro"), h("span", null, h("i", { class: "usual-mark" }), "Their usual")), h("ul", null, stats.map(statLine))] : h("p", { class: "muted" }, "No stats for this player."))
+          p.gold15 == null ? "" : isNum(p.gold15) ? `Gold against their opponent at 15 minutes: ${p.gold15 > 0 ? "+" : ""}${Math.round(p.gold15).toLocaleString("en")}.` : `Gold against their opponent at 15 minutes: ${p.gold15}.`, why("player"))),
+      section(["Went well", why("work")], good.length ? h("ul", { class: "bullets" }, good.map(x => h("li", null, cap(x)))) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
+      section(["What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
+      section(["Every stat", why("score")], stats.length ? [h("div", { class: "key small muted" }, h("span", null, h("i", { class: "you-mark" }), "This game"), h("span", null, h("i", { class: "pro-mark" }), "Average pro", why("pro")), h("span", null, h("i", { class: "usual-mark" }), "Their usual", why("usual"))), h("ul", null, stats.map(statLine))] : h("p", { class: "muted" }, "No stats for this player."))
     ];
   }
 
@@ -758,9 +830,9 @@ const DATA = /*DATA*/null;
   function team(g) {
     const habits = list(g.habits);
     return [
-      section("Team habits", habits.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Habit")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"), h("th", { scope: "col" }, "Typical pro winners"))),
-        h("tbody", null, habits.map(x => h("tr", null, h("th", { scope: "row" }, show(x.label)), h("td", { class: tone(x.shade) }, h("strong", null, show(x.us)), shadeWord(x.shade) ? h("span", { class: "word " + tone(x.shade) }, shadeWord(x.shade)) : null), h("td", null, show(x.them)), h("td", null, show(x.typical)))))) : h("p", { class: "muted" }, "No team habits for this game.")),
-      g.swap ? section("Lane swap", h("p", null, g.swap)) : null,
+      section(["Team habits", why("habits")], habits.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Habit")), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"), h("th", { scope: "col" }, "Typical pro winners"))),
+        h("tbody", null, habits.map(x => h("tr", null, h("th", { scope: "row" }, show(x.label), why(kindOf(x.label))), h("td", { class: tone(x.shade) }, h("strong", null, show(x.us)), shadeWord(x.shade) ? h("span", { class: "word " + tone(x.shade) }, shadeWord(x.shade)) : null), h("td", null, show(x.them)), h("td", null, show(x.typical)))))) : h("p", { class: "muted" }, "No team habits for this game.")),
+      g.swap ? section(["Lane swap", why("swap")], h("p", null, g.swap)) : null,
       howToRead()
     ];
   }
@@ -777,10 +849,10 @@ const DATA = /*DATA*/null;
     const saved = ours.some(o => o.mastery != null), against = i => list(g.against)[i];
     const ids = room ? [list(g.team).map(p => byName.get(p.champ)), list(g.against).map(c => byName.get(c))] : null, whole = ids && ids.flat().length === 10 && ids.flat().every(Boolean) && typeof d.blue === "boolean";
     return [
-      whole ? section("Win chance from the draft", h("p", { class: "big num", style: { "font-size": "4rem", "line-height": ".9" } }, percentOf(totalOf(ids[0], ids[1], d.blue))),
+      whole ? section(["Win chance from the draft", why("draftgame")], h("p", { class: "big num", style: { "font-size": "4rem", "line-height": ".9" } }, percentOf(totalOf(ids[0], ids[1], d.blue))),
         h("p", { class: "note" }, `We were ${d.blue ? "blue" : "red"} side. This is from the champions only, not who played them, and it does not say the draft decided the game.`),
         h("button", { type: "button", class: "button note", on: { click: () => loadDraft(g) } }, "Try changes in the draft room")) : null,
-      section("Both teams", h("table", { class: "draft" },
+      section(["Both teams", why("ours")], h("table", { class: "draft" },
         h("thead", null, h("tr", null, h("th", { scope: "col" }, "Role"), h("th", { scope: "col" }, "Us"), h("th", { scope: "col" }, "Them"))),
         h("tbody", null, list(g.team).map((p, i) => {
           const o = ours[i] || {};
@@ -791,7 +863,7 @@ const DATA = /*DATA*/null;
         }))),
         note("Earlier games are the saved games that player had on that champion with the team before this one."),
         note(saved ? "Mastery is in points. They were saved within a day after the game, so they include it." : "Mastery points: not saved for this game.")),
-      checks.length ? section("Right and wrong", h("ul", { class: "points" }, checks.map(c => h("li", null, h("h4", null, `${show(c.label)}: `, h("span", { class: "tag " + (c.good ? "good" : "bad") }, c.good ? "right" : "wrong")), h("p", null, show(c.text))))),
+      checks.length ? section(["Right and wrong", why("checks")], h("ul", { class: "points" }, checks.map(c => h("li", null, h("h4", null, `${show(c.label)}: `, h("span", { class: "tag " + (c.good ? "good" : "bad") }, c.good ? "right" : "wrong")), h("p", null, show(c.text))))),
         note("In ranked games near our rank, a wrong mark here goes with losing more often. It does not say the draft decided this game.")) : null,
       pairs ? section("Matchups", h("table", null,
         h("thead", null, h("tr", null, h("th", { scope: "col" }, "Lane"), h("th", { scope: "col" }, "Points of win chance"))),
@@ -911,8 +983,8 @@ const DATA = /*DATA*/null;
       h("h3", null, `${ours ? "Our" : "Their"} ${ban ? "ban" : SEATS[i].toLowerCase()}`),
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
-        h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? h("span", { class: "mastery-key" }, h("span", null, h("i"), `${p.name} knows it well, ${thousands(WELL)}+`), h("span", null, h("i", { class: "low" }), `Barely, under ${thousands(room.known)}`)) : "Strongest first, whoever plays it. Choose a player to see what they know best."),
-        options.length && !ban ? h("p", { class: "option-head small muted", "aria-hidden": "true" }, h("span", null, "Champion"), h("span", { class: "rate" }, "Win rate")) : null,
+        h("p", { class: "small muted" }, ban ? ["Bans that would save us the most, given the roles they still have open.", why("bans")] : p ? h("span", { class: "mastery-key" }, h("span", null, h("i"), `${p.name} knows it well, ${thousands(WELL)}+`), h("span", null, h("i", { class: "low" }), `Barely, under ${thousands(room.known)}`, why("mastery"))) : "Strongest first, whoever plays it. Choose a player to see what they know best."),
+        options.length && !ban ? h("p", { class: "option-head small muted" }, h("span", null, "Champion"), h("span", { class: "rate" }, "Win rate", why("rate"))) : null,
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option" + (p && tier(p, o.c.id) === "well" ? " well" : ""), on: { click: () => put(o.c.id) } }, portrait(o.c),
           h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
           ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, "for them")) : [
@@ -927,15 +999,15 @@ const DATA = /*DATA*/null;
     const { us, them, blue } = table_, z = totalOf(us, them, blue), filled = [...us, ...them].filter(Boolean).length;
     const words = { role: ["on a champion outside its usual roles", "someone"], "damage mix": ["nearly all one damage type", ""], "front line": ["no tank", ""] };
     const flags = (team, who) => Object.keys(room.checks).filter(k => wrongness(k, team) === 1).map(k => k === "role" ? `${who}: someone outside their champion's usual roles` : `${who}: ${words[k][0]}`);
-    const why = [`${blue ? "Blue" : "Red"} side ${plus(points(sideOf(blue)))}`, `Champions ${plus(points(strengthOf(us) - strengthOf(them)))}`, `Role, damage and tank checks ${plus(points(checksOf(us) - checksOf(them)))}`];
+    const parts = [`${blue ? "Blue" : "Red"} side ${plus(points(sideOf(blue)))}`, `Champions ${plus(points(strengthOf(us) - strengthOf(them)))}`, `Role, damage and tank checks ${plus(points(checksOf(us) - checksOf(them)))}`];
     const choice = (on, label) => h("button", { type: "button", "aria-pressed": String(blue === on), on: { click() { table_.blue = on; drawRoom(); $("room").querySelector('.room-controls [aria-pressed="true"]').focus({ preventScroll: true }); } } }, label);
     box.replaceChildren(
       h("div", { class: "room-top" },
-        h("div", { role: "status" }, h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "Our win chance from the draft, if everyone knows their champion" : `Our win chance so far, with ${filled} of 10 picked`)),
+        h("div", { role: "status" }, h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "Our win chance from the draft, if everyone knows their champion" : `Our win chance so far, with ${filled} of 10 picked`, why("room"))),
         h("div", { class: "room-controls" }, h("div", { class: "choices glide", role: "group", "aria-label": "Our side" }, choice(true, "We are blue"), choice(false, "We are red")),
           h("button", { type: "button", class: "button", on: { click() { table_ = { ...table_, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0] }; drawRoom(); } } }, "Clear"))),
       h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),
-      h("p", { class: "room-why small num" }, why.map(t => h("span", null, t))),
+      h("p", { class: "room-why small num" }, parts.map((t, i) => h("span", null, t, why(["side", "strength", "make"][i])))),
       ...[...flags(us, "Us"), ...flags(them, "Them")].map(t => h("p", { class: "small" }, h("span", { class: "tag " + (t.startsWith("Us") ? "bad" : "good") }), t)),
       [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small" }, h("span", { class: "tag bad" }), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : "",
       h("div", { class: "room" }, side_("us", "Us"), picker_(), side_("them", "Them")));
@@ -970,8 +1042,8 @@ const DATA = /*DATA*/null;
     } } }, `Show all ${all.length}`) : null;
     return section("Champions",
       h("p", { class: "small muted", style: { "margin-bottom": "12px" } }, "Games with the team only. These counts are too small to judge a champion by: a few wins or losses are mostly luck."),
-      h("table", { class: "champions" + (overall || cost ? " full" : "") }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Champion"), h("th", { scope: "col" }, "Record"),
-        mastery ? h("th", { scope: "col" }, "Mastery points") : null, overall ? h("th", { scope: "col" }, "Overall") : null, cost ? h("th", { scope: "col" }, "Bad matchups cost") : null)), h("tbody", null, rows)),
+      h("table", { class: "champions" + (overall || cost ? " full" : "") }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Champion"), h("th", { scope: "col" }, "Record", why("record")),
+        mastery ? h("th", { scope: "col" }, "Mastery points", why("mastery")) : null, overall ? h("th", { scope: "col" }, "Overall", why("overall")) : null, cost ? h("th", { scope: "col" }, "Bad matchups cost") : null)), h("tbody", null, rows)),
       more,
       mastery && DATA.mastery ? note(`Mastery points are from ${DATA.mastery}.`) : null,
       overall ? note("Overall is the champion's strength in any role next to an average champion, with its range and its games in this role.") : null,
@@ -982,9 +1054,9 @@ const DATA = /*DATA*/null;
   function playerPanel(p) {
     const stats = list(p.stats), work = list(p.work), theirs = games.filter(g => plays(g, p.name));
     return [
-      section("Next to the average pro", stats.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Stat")), h("th", { scope: "col" }, "This player"), h("th", { scope: "col" }, "Average pro"))),
-        h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label)), h("td", { class: tone(t.shade) }, h("strong", null, show(t.you)), mark(t.far), shadeWord(t.shade) ? h("span", { class: "word " + tone(t.shade) }, shadeWord(t.shade)) : null), h("td", null, show(t.pro)))))) : h("p", { class: "muted" }, "No stats yet.")),
-      section("What to work on", work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
+      section(["Next to the average pro", why("pro")], stats.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Stat")), h("th", { scope: "col" }, "This player"), h("th", { scope: "col" }, "Average pro"))),
+        h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label), why(kindOf(t.label))), h("td", { class: tone(t.shade) }, h("strong", null, show(t.you)), mark(t.far), shadeWord(t.shade) ? h("span", { class: "word " + tone(t.shade) }, shadeWord(t.shade)) : null), h("td", null, show(t.pro)))))) : h("p", { class: "muted" }, "No stats yet.")),
+      section(["What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
       champions(p),
       section("Recent games", theirs.length ? h("ul", { class: "games-list" }, theirs.slice(0, 10).map(g => {
         const v = { type: "game", id: g.id, tab: "players", who: Math.max(0, list(g.players).findIndex(q => q.name === p.name)) };
