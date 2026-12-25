@@ -220,3 +220,8 @@ The rules were written in `docs/plans/patterns.md` and committed before anything
 - **Before Baron:** we have 1.8, our opponents 1.2 and pros 2.0. Our mid is there 30% of the time (pros 40%) and our bot laner 27% (pros 35%). That is 125 Barons, and nothing was tested.
 - Pro numbers come from the new `reports/results/pro_setup.json`. Its counts and take rates match `pro_map.json`.
 - The heat maps and three-column tables were hard to read, so the same day they became maps with the number of players in each place, and simple bars for us against pros.
+
+## 2026-12-25 · Entry 20: the win streak
+
+The overview now leads with the team's win streak. It counts Ranked Flex games (queue 440) with at least 3 of the roster on the same team, without remakes. A loss sets it to zero.
+These games are kept apart in `data/streak.json`. Everything else still uses games with at least 4 of us, so the practice goal and its baseline are untouched.

@@ -18,7 +18,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from flexreview import patterns
+from flexreview import patterns, streak
 from flexreview.game_report import prepare
 from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
 from flexreview.paths import ROOT
@@ -185,6 +185,11 @@ def practice_data(p: dict | None) -> dict | None:
             "verdict": p["verdict"], "tip": p["tip"]}
 
 
+def streak_data(s: dict | None) -> dict | None:
+    """The win streak for the headline, with its date in words."""
+    return {"now": s["now"], "best": s["best"], "games": s["games"], "until": day(dt.datetime.fromtimestamp(s["date"] / 1000)), "together": streak.TOGETHER} if s else None
+
+
 def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Art, practice: dict | None = None, now: dt.datetime | None = None, tests: dict | None = None) -> dict:
     """Everything the page reads, from all saved games. `tests` is what `optional` found."""
     tests = tests or {}
@@ -206,7 +211,7 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": patterns.collect(ready, done, tests.get("setup"), practice), "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
+            "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": patterns.collect(ready, done, tests.get("setup"), practice), "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
 
 
 def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
@@ -253,6 +258,7 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
     room = load(root / "data" / "draft" / "room.json")
     if room.get("show") is True:  # only once its percentage passed: draft_room.judge_again
         out["room"] = room
+    out["streak"] = streak.streak(load(root / "data" / "streak.json"))
     out["setup"] = load(root / "reports" / "results" / "pro_setup.json")
     m = load(root / "data" / "draft" / "matchups.json")
     out |= {"blind": m.get("blind", {}), "show_overall": m.get("pass_strength") is True, "show_cost": m.get("pass_matchups") is True}

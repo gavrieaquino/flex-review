@@ -18,6 +18,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from flexreview import streak
 from flexreview.paths import ROOT
 from flexreview.timeline import compact, extras, read, save
 
@@ -167,6 +168,8 @@ def main() -> None:
         saved = read(path)
         if "draft" not in saved and time.time() - saved["info"]["date"] / 1000 < DAY and (match := riot(cfg["match_region"], f"/lol/match/v5/matches/{m}", key)):
             add_draft(path, match, key)
+    together = sorted((m for m, n in seen.items() if n >= streak.TOGETHER), key=lambda m: int(m.split("_")[1]), reverse=True)
+    streak.update(together, set(puuids), lambda m: riot(cfg["match_region"], f"/lol/match/v5/matches/{m}", key))
     print(f"{got} games ready. Next: python -m flexreview.stack_report")
 
 

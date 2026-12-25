@@ -84,12 +84,12 @@ section > h2 { margin-bottom: 20px; }
 .hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 22%; filter: brightness(.78); }
 .hero-title { display: block; position: relative; margin-top: -.92em; padding-inline: calc(var(--gutter) - .03em); font-size: clamp(72px, 15cqw, 230px); line-height: .88; letter-spacing: -.01em; }
 .hero-title span { display: block; }
-.hero-title span + span { margin-left: 16.666cqw; }
+.hero-title span + span { margin-left: 10cqw; }
 @container (max-width: 700px) { .hero-title { font-size: 20.5cqw; } .hero-title span + span { margin-left: 25cqw; } }
 .hero:focus-visible { outline-offset: -6px; }
 .hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px var(--gutter) 0; }
 
-@container (min-width: 900px) { .hero-foot { position: relative; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 110px; margin-top: -110px; padding-top: 0; margin-left: 50%; } }
+@container (min-width: 1100px) { .hero-foot { position: relative; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 110px; margin-top: -110px; padding-top: 0; margin-left: 50%; } }
 
 .record { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
 .record .big { font-size: clamp(5rem, 15cqw, 11rem); line-height: .86; }
@@ -455,6 +455,7 @@ const DATA = /*DATA*/null;
   const NEAR = D ? `${count(D.games)} Ranked Flex games on our server, Gold to Emerald, up to ${D.until}. Our own games are not in them.` : "Ranked Flex games near our rank";
   const SOURCES = {
     games: `${OURS}. A game counts when at least four of us played on the same team.`,
+    streak: DATA.streak ? `Ranked Flex games only, with at least ${DATA.streak.together} of our regulars on the same team. Solo/duo and remakes don't count. A loss sets it back to zero. Based on ${count(DATA.streak.games)} games up to ${DATA.streak.until}.` : "",
     headline: "\"Won from 12%\" means our win chance fell to 12% at its lowest. It is shown when we won from under 30% or lost from over 70%. Otherwise you see the length of the game.",
     practice: `${OURS}. Start is our average over the 40 games before the goal was set, and now is our average since. The target was fixed at the start, as the smallest change that 20 games can show.`,
     score: `${OURS}.`,
@@ -654,12 +655,12 @@ const DATA = /*DATA*/null;
   function hero() {
     const g = games[0];
     if (!g) return null;
-    const words = show(g.headline).match(/^(\S+ \S+) (.+)$/), v = () => ({ type: "game", id: g.id, tab: "overview", who: null });
+    const k = DATA.streak, v = () => ({ type: "game", id: g.id, tab: "overview", who: null });
     const kills = list(g.score).find(r => /kill/i.test(r[0]));
     return [h("a", { class: "hero", href: toHash(v()), on: opens(v) },
       h("div", { class: "hero-art" }, isImage(DATA.hero) ? h("img", { src: DATA.hero, alt: "" }) : null),
-      h("span", { class: "hero-title big" }, words ? [h("span", null, words[1] + " "), h("span", null, words[2])] : h("span", null, show(g.headline)))),
-    h("div", { class: "hero-foot" }, h("p", { class: "num" }, `Newest game, ${show(g.when)}. ${length(g)}`, kills ? `, ${show(kills[1])} to ${show(kills[2])} kills.` : "."),
+      h("span", { class: "hero-title big" }, k ? [h("span", null, count(k.now) + "-win "), h("span", null, "streak")] : h("span", null, show(g.headline)))),
+    h("div", { class: "hero-foot" }, h("p", { class: "num" }, k ? [h("strong", null, k.now && k.now === k.best ? "Our longest win streak so far." : `Longest win streak: ${count(k.best)}.`), why("streak"), h("br")] : null, `Newest game, ${show(g.when)}. ${length(g)}`, kills ? `, ${show(kills[1])} to ${show(kills[2])} kills.` : "."),
       h("a", { class: "button main", href: toHash({ ...v(), tab: "moments" }), on: opens(() => ({ ...v(), tab: "moments" })) }, "See what decided it"))];
   }
 
