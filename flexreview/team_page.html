@@ -20,6 +20,7 @@
   --line: #3a3a3a;
   --good: #4c7dff;          /* the same blue and red as the posters */
   --bad: #ff4a3d;
+  --well: #3ddc84;          /* mastery only: a champion the player knows well */
   --dim: #6e6e6e;           /* losses in the season strip */
   --big: Impact, "HelveticaNeue-CondensedBlack", "AvenirNextCondensed-Heavy", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", sans-serif;
   --font: Bahnschrift, "Avenir Next", Roboto, system-ui, "Segoe UI", sans-serif;
@@ -280,17 +281,26 @@ figcaption { margin-top: 6px; }
 .seats select { width: 100%; margin-top: -1px; border-color: var(--line); font-size: var(--small-size); }
 .pick-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .pick-tools input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--dim); border-radius: 0; }
-.option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 4px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; }
+.option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 8px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; }
 .option .face { width: 42px; height: 42px; }
 .option .what { flex: 1; min-width: 0; }
 .option b { font: 1.5rem/1 var(--big); }
 .option .gain { text-align: right; }
-.option .skill { flex: none; width: 74px; text-align: right; }
-.option .skill b { font-size: 2rem; }
-.option .everyone { flex: none; width: 62px; text-align: right; }
-.option .meter { display: block; height: 8px; margin: 5px 0 3px; background: var(--line); }
-.option .meter i { display: block; height: 100%; background: var(--text); }
-.slot .what .bad { font-size: var(--small-size); }
+.option .mastery, .option-head .mastery { flex: none; width: 68px; text-align: right; }
+.option .rate, .option-head .rate { flex: none; width: 84px; text-align: right; }
+.option .rate { font: 2rem/1 var(--big); }
+.option-head { display: flex; gap: 12px; padding: 0 8px 6px; border-bottom: 1px solid var(--line); }
+.option-head span:first-child { flex: 1; }
+/* Green: the player knows it well. Red: they barely know it. Used for mastery only. */
+.option.well, .slot.well { background: #0c3a22; }
+.slot.barely { background: #4a1512; }
+.well .mastery { color: var(--well); font-weight: 600; }
+.all button.well .face { outline: 3px solid var(--well); outline-offset: -3px; }
+.mastery-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.mastery-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; background: var(--well); }
+.mastery-key .low { background: var(--bad); }
+.slot .what .mastery { font-size: var(--small-size); }
+.slot.barely .mastery { color: #ff9a90; font-weight: 600; }
 .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; max-height: 420px; overflow-y: auto; margin-top: 12px; padding: 4px; }
 .all button { padding: 0; border: 0; background: none; aspect-ratio: 1; }
 .all .face { width: 100%; height: 100%; }
@@ -787,10 +797,10 @@ const DATA = /*DATA*/null;
   const plus = (v, digits = 1) => { const x = Number(v.toFixed(digits)); return (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(digits); };
 
   // How often a champion wins for everyone near our rank, evened out for side, team mates and small samples.
-  const everyone = c => `${Math.round(50 + points(c.power))}%`;
+  const everyone = c => `${(50 + points(c.power)).toFixed(1)}%`;
   const thousands = n => `${Math.round(n / 1000)}K`;
-  const best = p => Math.max(1, ...Object.values(known(p)));
-  const barely = i => { const p = playerAt(i), id = table_.us[i]; return Boolean(p && id && Object.keys(p.pool).length && !p.pool[id]); };
+  const WELL = 50000, tier = (p, id) => !p || !id || !Object.keys(p.pool).length ? null : !p.pool[id] ? "barely" : p.pool[id] >= WELL ? "well" : "some";
+  const barely = i => { const p = playerAt(i), id = table_.us[i]; return tier(p, id) === "barely"; };
 
   const usedNow = () => new Set([...table_.us, ...table_.them, ...table_.usBans, ...table_.themBans].filter(Boolean));
   const playerAt = i => room.roster.find(p => p.name === table_.who[i]);
@@ -801,8 +811,8 @@ const DATA = /*DATA*/null;
     return room.champs.filter(c => (!used.has(c.id) || table_.us[i] === c.id) && c.seats.includes(i) && (!p || known(p)[c.id])).map(c => {
       const us = without.map((x, k) => k === i ? c.id : x), z = totalOf(us, table_.them, table_.blue);
       const warn = us.includes(null) ? [] : [["damage mix", "nearly all one damage type"], ["front line", "no tank"]].filter(([k]) => k in room.checks && wrongness(k, us)).map(x => x[1]);
-      return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, known: p ? known(p)[c.id] : 0, about: [p && p.played[c.id] ? plural(p.played[c.id], "game") + " with the team" : null, ...warn].filter(Boolean).join(", ") };
-    }).sort((a, b) => b.known - a.known || b.z - a.z).slice(0, 8);  // what they know best comes first: strength must not push someone onto a champion they barely play
+      return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, known: p ? known(p)[c.id] : 0, about: warn.join(", ") };
+    }).sort((a, b) => (b.known >= WELL) - (a.known >= WELL) || b.c.power - a.c.power).slice(0, 8);  // what they know well comes first, so strength never pushes someone onto a champion they barely play
   }
   function banOptions() {
     const used = usedNow(), open_ = [0, 1, 2, 3, 4].filter(i => !table_.them[i]);
@@ -834,9 +844,9 @@ const DATA = /*DATA*/null;
   function slotButton(group, i, ban) {
     const id = table_[group][i], c = id && champ.get(id), at = table_.at[0] === group && table_.at[1] === i;
     const label = `${group.startsWith("us") ? "Our" : "Their"} ${ban ? "ban " + (i + 1) : SEATS[i].toLowerCase()}: ${c ? c.name : "empty"}`;
-    return h("button", { type: "button", class: "slot", "aria-pressed": String(at), "aria-label": label, on: { click() { table_.at = [group, i]; drawRoom(); const b = $("room").querySelector('.slot[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); if (narrow.matches) $("room").querySelector(".pick").scrollIntoView({ block: "start" }); } } },
+    return h("button", { type: "button", class: "slot" + (group === "us" && c ? " " + (tier(playerAt(i), id) || "") : ""), "aria-pressed": String(at), "aria-label": label, on: { click() { table_.at = [group, i]; drawRoom(); const b = $("room").querySelector('.slot[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); if (narrow.matches) $("room").querySelector(".pick").scrollIntoView({ block: "start" }); } } },
       c ? portrait(c) : h("span", { class: "face", "aria-hidden": "true" }),
-      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i]), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "bad" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "small" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null));
+      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i]), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "mastery" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "mastery" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null));
   }
   const portrait = c => face(c.name, true);
 
@@ -855,7 +865,7 @@ const DATA = /*DATA*/null;
     const options = !ours ? [] : ban ? banOptions() : pickOptions(i);
     const grid = h("div", { class: "all", role: "group", "aria-label": "All champions" }), find = h("input", { type: "search", placeholder: "Find a champion", "aria-label": "Find a champion", autocomplete: "off" });
     const matching = () => { const q = find.value.toLowerCase().replace(/[^a-z0-9]/g, ""); return room.champs.filter(c => c.name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)); };
-    const show_ = () => { const found = matching(); grid.replaceChildren(...(found.length ? found.map(c => h("button", { type: "button", "aria-label": c.name, title: c.name, disabled: used.has(c.id), on: { click: () => put(c.id) } }, portrait(c))) : [h("p", { class: "small muted", style: { "grid-column": "1 / -1" } }, "No champion by that name.")])); };
+    const show_ = () => { const found = matching(); grid.replaceChildren(...(found.length ? found.map(c => h("button", { type: "button", "aria-label": c.name + (p && tier(p, c.id) === "well" ? `, ${p.name} knows it well` : ""), class: p && tier(p, c.id) === "well" ? "well" : null, title: c.name, disabled: used.has(c.id), on: { click: () => put(c.id) } }, portrait(c))) : [h("p", { class: "small muted", style: { "grid-column": "1 / -1" } }, "No champion by that name.")])); };
     find.addEventListener("input", show_);
     find.addEventListener("keydown", e => { if (e.key === "Enter") { const c = matching().find(x => !used.has(x.id)); if (c && find.value.trim()) { e.preventDefault(); put(c.id); } } });
     show_();
@@ -863,13 +873,13 @@ const DATA = /*DATA*/null;
       h("h3", null, `${ours ? "Our" : "Their"} ${ban ? "ban" : SEATS[i].toLowerCase()}`),
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
-        h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? `What ${p.name} knows best comes first. The bar compares each champion with their most played one.` : "Strongest first, whoever plays it. Choose a player to see what they know best."),
-        options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option", on: { click: () => put(o.c.id) } }, portrait(o.c),
-          h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), p ? h("span", { class: "meter", "aria-hidden": "true" }, h("i", { style: { width: 100 * o.known / best(p) + "%" } })) : null, o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
+        h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? h("span", { class: "mastery-key" }, h("span", null, h("i"), `${p.name} knows it well, ${thousands(WELL)}+`), h("span", null, h("i", { class: "low" }), `Barely, under ${thousands(room.known)}`)) : "Strongest first, whoever plays it. Choose a player to see what they know best."),
+        options.length && !ban ? h("p", { class: "option-head small muted", "aria-hidden": "true" }, h("span", null, "Champion"), p ? h("span", { class: "mastery" }, "Mastery") : null, h("span", { class: "rate" }, "Win rate")) : null,
+        options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option" + (p && tier(p, o.c.id) === "well" ? " well" : ""), on: { click: () => put(o.c.id) } }, portrait(o.c),
+          h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
           ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, "for them")) : [
-            p ? h("span", { class: "skill num" }, h("b", null, thousands(o.known)), h("span", { class: "small muted word" }, "mastery")) : null,
-            h("span", { class: "everyone num" }, h("span", null, everyone(o.c)), h("span", { class: "small muted word" }, "everyone"))])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
-        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "\"Everyone\" is how often the champion wins for all players near our rank, evened out for side, team mates and small samples. It says nothing about how well one of us plays it.")],
+            p ? h("span", { class: "mastery num" }, thousands(o.known)) : null, h("span", { class: "rate num" }, everyone(o.c))])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
+        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "Win rate is for everyone near our rank, evened out for side, team mates and small samples. Gaps under about 2 points are too close to call.")],
       grid);
   }
 

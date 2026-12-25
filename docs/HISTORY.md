@@ -200,5 +200,6 @@ The owner asked for a draft win chance from picks and bans, with suggestions, an
 **Rules.** It is typed in by hand, for planning between games. It always lists several options, reads nothing from the game and looks nobody up.
 
 **Changed the same day.** The owner reported that following the draft's win chance onto champions they didn't know well cost them a game. Picks were sorted by win chance among
-champions with 10,000 or more mastery points, which is a low bar. They are now sorted by mastery, and the page says the percentage assumes everyone knows their champion.
+champions with 10,000 or more mastery points, which is a low bar. Champions with 50,000 or more points now come first, marked green, and then win rate decides. Picks under 10,000 turn red,
+with a note that the percentage doesn't count it.
 This is a design choice, not a finding: whether experience goes with winning is still being tested.
