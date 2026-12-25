@@ -248,5 +248,6 @@ def test_the_draft_room_needs_a_passed_percentage(tmp_path, show):
         return
     ann = next(p for p in d["room"]["roster"] if p["name"] == "Ann")
     assert ann["pool"] == {"c3": 25000}  # her 5,000 points on another champion are too few
+    assert ann["played"] and all(n > 0 for n in ann["played"].values())
     assert len(d["room"]["champs"]) == 10 and all(c["name"] in d["faces"] for c in d["room"]["champs"])
     assert SUB not in str(d["room"]) and "SECRET" not in str(d)

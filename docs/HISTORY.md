@@ -198,3 +198,7 @@ The owner asked for a draft win chance from picks and bans, with suggestions, an
 - Our own 109 games, looked at once and not a test: we won 62% of the half with better drafts and 44% of the other half. That is too few games to rely on.
 
 **Rules.** It is typed in by hand, for planning between games. It always lists several options, reads nothing from the game and looks nobody up.
+
+**Changed the same day.** The owner reported that following the draft's win chance onto champions they didn't know well cost them a game. Picks were sorted by win chance among
+champions with 10,000 or more mastery points, which is a low bar. They are now sorted by mastery, and the page says the percentage assumes everyone knows their champion.
+This is a design choice, not a finding: whether experience goes with winning is still being tested.

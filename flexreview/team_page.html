@@ -789,8 +789,8 @@ const DATA = /*DATA*/null;
     return room.champs.filter(c => (!used.has(c.id) || table_.us[i] === c.id) && c.seats.includes(i) && (!p || known(p)[c.id])).map(c => {
       const us = without.map((x, k) => k === i ? c.id : x), z = totalOf(us, table_.them, table_.blue);
       const warn = us.includes(null) ? [] : [["damage mix", "nearly all one damage type"], ["front line", "no tank"]].filter(([k]) => k in room.checks && wrongness(k, us)).map(x => x[1]);
-      return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, about: [p ? `Mastery ${count(known(p)[c.id])}` : null, ...warn].filter(Boolean).join(", ") };
-    }).sort((a, b) => b.z - a.z).slice(0, 8);
+      return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, known: p ? known(p)[c.id] : 0, about: [p ? `Mastery ${count(known(p)[c.id])}` : null, p && p.played[c.id] ? plural(p.played[c.id], "game") + " with the team" : null, ...warn].filter(Boolean).join(", ") };
+    }).sort((a, b) => b.known - a.known || b.z - a.z).slice(0, 8);  // what they know best comes first: strength must not push someone onto a champion they barely play
   }
   function banOptions() {
     const used = usedNow(), open_ = [0, 1, 2, 3, 4].filter(i => !table_.them[i]);
@@ -851,11 +851,11 @@ const DATA = /*DATA*/null;
       h("h3", null, `${ours ? "Our" : "Their"} ${ban ? "ban" : SEATS[i].toLowerCase()}`),
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
-        h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? `Champions ${p.name} has ${count(room.known)} or more mastery points on.` : "Every champion usually played here. Choose a player to see only theirs."),
+        h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? `What ${p.name} knows best comes first, by mastery points. The number on the right is champion strength only.` : "Strongest first, whoever plays it. Choose a player to see what they know best."),
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option", on: { click: () => put(o.c.id) } }, portrait(o.c),
           h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
           h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, ban ? "for them" : `to ${percentOf(o.z)}`)))))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
-        note("Points of win chance against the usual pick. Gaps under about 2 points are too close to call.")],
+        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "Points of win chance against the usual pick, if the player knows both equally well. It is not a reason to pick a champion they barely play.")],
       grid);
   }
 
@@ -869,7 +869,7 @@ const DATA = /*DATA*/null;
     const choice = (on, label) => h("button", { type: "button", "aria-pressed": String(blue === on), on: { click() { table_.blue = on; drawRoom(); $("room").querySelector('.room-controls [aria-pressed="true"]').focus({ preventScroll: true }); } } }, label);
     box.replaceChildren(
       h("div", { class: "room-top" },
-        h("div", { role: "status" }, h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "Our win chance from the draft" : `Our win chance so far, with ${filled} of 10 picked`)),
+        h("div", { role: "status" }, h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "Our win chance from the draft, if everyone knows their champion" : `Our win chance so far, with ${filled} of 10 picked`)),
         h("div", { class: "room-controls" }, h("div", { class: "choices glide", role: "group", "aria-label": "Our side" }, choice(true, "We are blue"), choice(false, "We are red")),
           h("button", { type: "button", class: "button", on: { click() { table_ = { ...table_, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0] }; drawRoom(); } } }, "Clear"))),
       h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),

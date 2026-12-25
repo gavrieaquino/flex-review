@@ -213,10 +213,18 @@ def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
     if not room:
         return None
     champs = [{"id": c, "name": art.name(c), **{k: v[k] for k in ("power", "games", "seats", "picked", "dealt", "tank")}} for c, v in room["champs"].items()]
-    pools = tests.get("mastery", {})
+    pools, ids = tests.get("mastery", {}), {key_of(c["name"]): c["id"] for c in champs}
+
+    def played(p: dict) -> dict[str, int]:
+        n: Counter = Counter()
+        for c in p["champions"]:
+            if key_of(c["champ"]) in ids:
+                n[ids[key_of(c["champ"])]] += c["games"]
+        return dict(n)
+
     return {"champs": sorted(champs, key=lambda c: c["name"]), "side": room["side"], "usual": room["usual"], "mix": room["mix"], "checks": room["checks"], "games": room["games"],
             "until": day(dt.datetime.fromtimestamp(room["until"] / 1000)), "known": NEW,
-            "roster": [{"name": p["name"], "seat": ROLE_NAMES.index(p["role"]), "pool": {c: n for c, n in pools.get(p["name"], {}).items() if n >= NEW and c in room["champs"]}} for p in people]}
+            "roster": [{"name": p["name"], "seat": ROLE_NAMES.index(p["role"]), "pool": {c: n for c, n in pools.get(p["name"], {}).items() if n >= NEW and c in room["champs"]}, "played": played(p)} for p in people]}
 
 
 def load(path: Path) -> dict:
