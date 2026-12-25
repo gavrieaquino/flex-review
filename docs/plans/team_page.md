@@ -92,3 +92,6 @@ The page does the same sums as `draft_room.chance`.
 - A share is a bar with a white line where pros are, not a table.
 - Under 1,100 pixels a game or player covers the page. Above that it opens at the side.
 - A game has one map, the replay, and pressing a big moment plays it there.
+
+**Draft room, 26 December 2026.** The owner asked to fill it in from a screenshot, so it can now be used in champion select as well as after a game. It still shows several choices and never one answer,
+and it reads champions only, never names, because Riot hides some of those. The picture is read inside the page and is not sent or saved.

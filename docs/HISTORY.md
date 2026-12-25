@@ -296,3 +296,10 @@ The owner still found the page clunky, so it was checked against published guida
 - **What was wrong:** headings, numbers and text were all equally loud, sections were only held apart by lines, shares were in tables, and a game had two maps squeezed into half the window.
 - **What changed:** each heading on Habits is now the finding itself, on a tile with its proof. Shares are bars with a white line for pros. A game opens on the moment that cost the most, with the
   other big moments beside the map. On smaller windows a game covers the page. The rules are in `docs/plans/team_page.md`.
+
+## 2026-12-26 · Entry 28: screenshots in the draft room, and a page that keeps itself up to date
+
+- **Screenshots:** paste, drop or choose a picture of champion select and both teams are filled in. The page compares the portraits down each edge with its own, so nothing is sent anywhere.
+  On 16 made-up pictures it read 122 of 124 champions, got none of those wrong, and once saw a champion in an empty picture. It has not been tried on a real screenshot yet. Roles are a guess from where each champion is usually played.
+- **Easier to fill in by hand:** a champion on their team goes to its usual open role, a role can be changed with one press, and the lists show five choices instead of eight.
+- **Auto refresh:** an open copy of the page on the website loads itself again after 30 minutes, unless a game, a player or the draft room is open. The owner's PC checks for new games and rebuilds the page.

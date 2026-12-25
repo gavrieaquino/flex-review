@@ -392,31 +392,42 @@ h2 .why, h3 .why { vertical-align: middle; }
 /* Draft room */
 #draft-room { scroll-margin-top: 20px; }
 #draft-room:focus { outline: none; }
-.room-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
-.room-top .big { font-size: clamp(5rem, 14cqw, 9rem); line-height: .86; }
+.room-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.room-top .big { font-size: clamp(3.5rem, 9cqw, 5.5rem); line-height: .9; }
+.room-top .result { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 14px; }
+.room-top > .balance, .room-top > .small { flex-basis: 100%; }
+.room-top .start { font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.room-top .said { color: var(--muted); }
+.room-top .said:empty { display: none; }
+.move { margin-top: 12px; }
+.move .choices { margin-top: 6px; }
+.move button { flex: 1 1 auto; min-width: 0; padding-inline: 6px; font-size: var(--small-size); }
+.move [aria-pressed="true"] { background: var(--text); color: #000; font-weight: 600; }
 .room-controls { display: flex; flex-wrap: wrap; gap: 12px; }
-.balance { display: flex; height: 18px; margin-top: 16px; background: var(--bad); }
+.balance { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bad); }
 .balance i { background: var(--good); border-right: 3px solid var(--bg); transition: width 220ms var(--curve); }
-.room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "us pick them"; gap: 24px; margin-top: 24px; align-items: start; }
+.room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "us pick them"; gap: 16px; margin-top: 16px; align-items: start; }
+.room > div { padding: 20px; background: var(--surface); border-radius: 10px; }
 .room .ours { grid-area: us; } .room .theirs { grid-area: them; } .room .pick { grid-area: pick; }
-.room h3 { padding-bottom: 8px; border-bottom: 5px solid var(--good); }
-.room .theirs h3 { border-color: var(--bad); }
-.room .pick h3 { border-color: var(--text); }
+.room .ours h3 { color: var(--good); }
+.room .theirs h3 { color: var(--bad); }
 .bans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0; }
-.slot { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 6px; background: none; border: 1px solid var(--line); text-align: left; }
-.slot[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
+.slot { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 6px; background: var(--raised); border: 0; border-radius: 6px; text-align: left; }
+.slot.empty { color: var(--muted); }
+.slot.empty[aria-pressed="true"] { color: var(--text); }
+.slot.empty .face { background: var(--line); }
+.slot[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--text); }
 .slot .face { width: 46px; height: 46px; font-size: 13px; }
 .slot .what { flex: 1; min-width: 0; }
 .slot .what span { display: block; }
 .bans .slot { min-height: 0; aspect-ratio: 1; padding: 3px; justify-content: center; }
 .bans .slot .face { width: 100%; height: 100%; max-width: 46px; max-height: 46px; }
-.slot span.face { background: none; }
 .bans .face:is(img) { filter: grayscale(1) brightness(.7); }
 .seats { margin-top: 12px; }
 .seats > li + li { margin-top: 6px; }
 .seats select { width: 100%; margin-top: -1px; border-color: var(--line); font-size: var(--small-size); }
 .pick-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.pick-tools input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--dim); border-radius: 0; }
+.pick-tools input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--raised); border: 0; border-radius: 6px; }
 .option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 8px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; }
 .option .face { width: 42px; height: 42px; }
 .option .what { flex: 1; min-width: 0; }
@@ -445,7 +456,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 @container (max-width: 1000px) {
   .room { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "us them" "pick pick"; gap: 24px 12px; }
 }
-@container (max-width: 560px) { .slot .arrows { width: 18px; } .slot .arrows .mark { width: 16px; height: 18px; } .slot { gap: 6px; } .slot .face { width: 36px; height: 36px; } .bans { gap: 2px; } .bans .slot { padding: 1px; aspect-ratio: auto; height: 44px; } .bans .slot .face { height: auto; aspect-ratio: 1; } .room select { padding: 8px 4px; } }
+@container (max-width: 560px) { .room > div { padding: 12px; } .room-controls > * { flex: 1 1 auto; } .room-controls .choices button { flex: 1; } .slot .arrows { width: 18px; } .slot .arrows .mark { width: 16px; height: 18px; } .slot { gap: 6px; } .slot .face { width: 36px; height: 36px; } .bans { gap: 2px; } .bans .slot { padding: 1px; aspect-ratio: auto; height: 44px; } .bans .slot .face { height: auto; aspect-ratio: 1; } .room select { padding: 8px 4px; } }
 
 .games-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .games-list .word { white-space: normal; }
@@ -481,6 +492,7 @@ const DATA = /*DATA*/null;
 (() => {
   const $ = id => document.getElementById(id);
   const page = $("page"), panel = $("panel"), body = $("panel-body"), root = document.documentElement;
+  const phone = matchMedia("(max-width: 700px)");
   const narrow = matchMedia("(max-width: 1099.98px)");
 
   // Every piece of text goes in as a text node, so names can never become markup.
@@ -1084,7 +1096,7 @@ const DATA = /*DATA*/null;
   const room = DATA.room, SEATS = ["Top", "Jungle", "Mid", "Bot", "Support"], five = () => [null, null, null, null, null];
   const champ = room ? new Map(room.champs.map(c => [c.id, c])) : new Map(), byName = new Map([...champ.values()].map(c => [c.name, c.id]));
   const chanceOf = z => 1 / (1 + Math.exp(-z)), points = z => 100 * (chanceOf(z) - .5);
-  let table_ = { blue: true, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0], who: null, bans: false, all: false };
+  let table_ = { blue: true, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0], who: null, bans: false, all: false, said: "" };
 
   // The same sums as draft_room.chance and draft_room.mark.
   function wrongness(check, team) {
@@ -1125,7 +1137,7 @@ const DATA = /*DATA*/null;
       const us = without.map((x, k) => k === i ? c.id : x), z = totalOf(us, table_.them, table_.blue);
       const warn = us.includes(null) ? [] : [["damage mix", "nearly all one damage type"], ["front line", "no tank"]].filter(([k]) => k in room.checks && wrongness(k, us)).map(x => x[1]);
       return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, known: p ? known(p)[c.id] : 0, about: warn.join(", ") };
-    }).sort((a, b) => (b.known >= WELL) - (a.known >= WELL) || b.c.power - a.c.power).slice(0, 8);  // what they know well comes first, so strength never pushes someone onto a champion they barely play
+    }).sort((a, b) => (b.known >= WELL) - (a.known >= WELL) || b.c.power - a.c.power).slice(0, 5);  // what they know well comes first, so strength never pushes someone onto a champion they barely play
   }
   function banOptions() {
     const used = usedNow(), open_ = [0, 1, 2, 3, 4].filter(i => !table_.them[i]);
@@ -1133,21 +1145,141 @@ const DATA = /*DATA*/null;
       const often = open_.reduce((sum, i) => sum + c.picked[i], 0), cost = open_.reduce((sum, i) => sum + c.picked[i] * (c.power - room.usual[i]), 0);
       const ours = table_.who.filter((n, i) => n && !table_.us[i] && known(playerAt(i))[c.id]);
       return { c, cost, gain: often ? points(cost / often) : 0, about: `Picked in ${often < .01 ? "under 1" : Math.round(100 * often)}% of drafts` + (ours.length ? `. ${ours.join(" and ")} can play it too` : "") };
-    }).filter(o => o.cost > 0).sort((a, b) => b.cost - a.cost).slice(0, 8);
+    }).filter(o => o.cost > 0).sort((a, b) => b.cost - a.cost).slice(0, 5);
   }
 
-  function put(id) {
-    const [group, i] = table_.at;
-    table_[group][i] = id;
-    const next = id ? [1, 2, 3, 4].map(k => (i + k) % 5).find(k => !table_[group][k]) : i;
-    if (next != null) table_.at = [group, next];
-    drawRoom();
-    const slot = $("room").querySelector('.slot[aria-pressed="true"]');
-    if (slot) slot.focus({ preventScroll: true });
+  // Which seat each champion usually plays, best for the team as a whole. Empty places stay empty.
+  function seated(ids) {
+    let best = null, most = -Infinity;
+    const place_ = (left, seats, sum) => {
+      if (!left.length) { if (sum > most) { most = sum; best = seats.slice(); } return; }
+      for (let i = 0; i < 5; i++) if (!seats[i]) { seats[i] = left[0]; place_(left.slice(1), seats, sum + Math.log(champ.get(left[0]).picked[i] + 1e-5) + (champ.get(left[0]).seats.includes(i) ? 3 : 0)); seats[i] = null; }
+    };
+    place_(ids.filter(Boolean).slice(0, 5), five(), 0);
+    return best || five();
   }
+  function focusSlot() { const slot = $("room").querySelector('.slot[aria-pressed="true"]'); if (slot) slot.focus({ preventScroll: true }); }
+  function put(id) {
+    let [group, i] = table_.at;
+    // We often don't know who plays what on their team, so a new champion there goes to its usual open role.
+    if (id && group === "them" && !table_.them[i] && !table_.exact) i = seated([...table_.them.filter(Boolean), id]).indexOf(id), i = table_.them[i] ? table_.them.indexOf(null) : i;
+    table_[group][i] = id;
+    table_.exact = false;
+    const next = id ? [1, 2, 3, 4].map(k => (i + k) % 5).find(k => !table_[group][k]) : i;
+    table_.at = next != null ? [group, next] : group === "us" && table_.them.includes(null) ? ["them", table_.them.indexOf(null)] : [group, i];
+    drawRoom();
+    focusSlot();
+  }
+  function moveTo(k) {
+    const [group, i] = table_.at, team = table_[group];
+    [team[i], team[k]] = [team[k], team[i]];
+    table_.at = [group, k];
+    drawRoom();
+    focusSlot();
+  }
+
+  /* Read champions from a picture of champion select. It looks for the portraits down the left and right edges and compares them with
+     the ones on this page. It all happens here: the picture is not sent or kept, and no names are read. */
+  const Q = { icon: 10, core: 6, fine: 30, fineCore: 20 };
+  let portraits_ = null;
+  const pixels = (img, w, h_) => { const c = document.createElement("canvas"); c.width = w; c.height = h_; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, w, h_); return x.getImageData(0, 0, w, h_); };
+  // The middle of a portrait as numbers with mean 0 and length 1, so a darker or paler picture still matches. Null if it is nearly flat.
+  function patch(d, x0, y0, n) {
+    const v = new Float32Array(n * n * 3);
+    let sum = 0, sq = 0, k = 0;
+    for (let y = y0; y < y0 + n; y++) for (let x = x0, at = 4 * (y * d.width + x0); x < x0 + n; x++, at += 4) for (let c = 0; c < 3; c++) { const p = d.data[at + c]; v[k++] = p; sum += p; sq += p * p; }
+    const mean = sum / k, len = Math.sqrt(Math.max(0, sq - k * mean * mean));
+    if (len < 9 * Math.sqrt(k)) return null;
+    for (let i = 0; i < k; i++) v[i] = (v[i] - mean) / len;
+    return v;
+  }
+  const dot = (a, b) => { let s_ = 0; for (let i = 0; i < a.length; i++) s_ += a[i] * b[i]; return s_; };
+  const loadImage = src => new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = src; });
+  async function portraitKeys() {
+    if (!portraits_) portraits_ = (await Promise.all(room.champs.filter(c => isImage(faces[c.name])).map(async c => {
+      const img = await loadImage(faces[c.name]), a = (Q.icon - Q.core) / 2, b = (Q.fine - Q.fineCore) / 2;
+      return { id: c.id, key: patch(pixels(img, Q.icon, Q.icon), a, a, Q.core), fine: patch(pixels(img, Q.fine, Q.fine), b, b, Q.fineCore) };
+    }))).filter(p => p.key && p.fine);
+    return portraits_;
+  }
+  async function readPicture(src) {
+    const img = await loadImage(src), all = await portraitKeys(), H = img.naturalHeight, W = img.naturalWidth, EDGE = .24;
+    let best = { value: 0 };
+    for (let part = .05; part < .15; part *= 1.09) {  // portrait height as a part of the picture
+      await new Promise(ok => setTimeout(ok));
+      const scale = Q.icon / (part * H), d = pixels(img, Math.round(W * scale), Math.round(H * scale)), pad = (Q.icon - Q.core) / 2, sides = [];
+      for (const right of [false, true]) {
+        const from = right ? Math.floor(d.width * (1 - EDGE)) : 0, to = Math.min(d.width - Q.core, right ? d.width : Math.floor(d.width * EDGE)), hits = [];
+        for (let y = 0; y < d.height - Q.core; y++) for (let x = from; x < to; x++) {
+          const v = patch(d, x, y, Q.core);
+          if (!v) continue;
+          let score = 0;
+          for (const p of all) { const s_ = dot(v, p.key); if (s_ > score) score = s_; }
+          if (score > .68) hits.push({ x, y, score, v });
+        }
+        hits.sort((a, b) => b.score - a.score);
+        let column = { value: 0, hits: [] };
+        for (const top of hits.slice(0, 12)) {  // up to five in one straight column
+          const got = [];
+          for (const o of hits) if (Math.abs(o.x - top.x) <= 2 && got.length < 5 && got.every(g => Math.abs(g.y - o.y) >= Q.icon * .95)) got.push(o);
+          const value = got.reduce((a, o) => a + o.score - .6, 0);
+          if (value > column.value) column = { value, hits: got };
+        }
+        sides.push(column.hits.map(o => ({ x: (o.x - pad) / scale, y: (o.y - pad) / scale, v: o.v })));
+        sides.value = (sides.value || 0) + column.value;
+      }
+      if (sides.value > best.value) best = { value: sides.value, sides, size: part * H };
+    }
+    if (!best.sides) return [[], []];
+    // Look again up close: a few sizes and places around each portrait, against the likeliest champions.
+    const teams = best.sides.map(side => side.map(o => {
+      const likely = all.map(p => ({ p, s: dot(o.v, p.key) })).sort((a, b) => b.s - a.s).slice(0, 12);
+      let win = { score: 0 }, second = 0;
+      const top = new Map();
+      for (const grow of [.92, 1, 1.08, 1.17]) {
+        const size = best.size * grow, c = document.createElement("canvas"), n = Q.fine + 10;
+        c.width = c.height = n;
+        const x = c.getContext("2d", { willReadFrequently: true }), k = size / Q.fine;
+        x.imageSmoothingQuality = "high";
+        x.drawImage(img, o.x + (best.size - size) / 2 - 5 * k, o.y + (best.size - size) / 2 - 5 * k, n * k, n * k, 0, 0, n, n);
+        const d = x.getImageData(0, 0, n, n);
+        for (let dy = 0; dy <= 10; dy++) for (let dx = 0; dx <= 10; dx++) { const v = patch(d, dx + 5, dy + 5, Q.fineCore); if (v) for (const { p } of likely) { const s_ = dot(v, p.fine); if (s_ > (top.get(p.id) || 0)) top.set(p.id, s_); } }
+      }
+      for (const [id, score] of top) if (score > win.score) { second = win.score; win = { id, score }; } else if (score > second) second = score;
+      return win.score > .8 && win.score - second > .08 ? { id: win.id, y: o.y } : null;
+    }).filter(Boolean).sort((a, b) => a.y - b.y).map(o => o.id));
+    return teams.map((team, i) => [...new Set(team)].filter(id => !i || !teams[0].includes(id)));
+  }
+  let reading = false;
+  async function usePicture(file) {
+    if (reading) return;
+    const say = text => { table_.said = text; const p = $("room").querySelector(".said"); if (p) p.textContent = text; };
+    if (!file || !/^image\//.test(file.type)) { say("That isn't a picture. Try a screenshot."); return; }
+    reading = true;
+    say("Reading the screenshot\u2026");
+    try {
+      const src = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(file); });
+      const [us, them] = await readPicture(src);
+      if (!us.length && !them.length) say("No champions found. Use a picture of only the League window: click on it, press Alt + Print Screen, then paste here.");
+      else {
+        table_ = { ...table_, us: seated(us), them: seated(them), usBans: five(), themBans: five(), exact: false };
+        const [group, team] = table_.us.includes(null) || !table_.them.includes(null) ? ["us", table_.us] : ["them", table_.them];
+        table_.at = [group, Math.max(0, team.indexOf(null))];
+        table_.said = `Found ${us.length} of ours and ${them.length} of theirs. Roles are a guess, so check them. Tap a champion to move it.`;
+        drawRoom();
+      }
+    } catch { say("That picture couldn't be read. Try another one."); }
+    reading = false;
+  }
+  document.addEventListener("paste", e => {
+    if (view !== "draft" || open || !room) return;
+    const file = [...(e.clipboardData ? e.clipboardData.files : [])].find(f => /^image\//.test(f.type));
+    if (file) { e.preventDefault(); usePicture(file); }
+  });
+
   function loadDraft(g) {
     const ids = names => names.map(n => byName.get(n) || null);
-    table_ = { ...table_, blue: Boolean(g.draft.blue), us: ids(list(g.team).map(p => p.champ)), them: ids(list(g.against)), usBans: five(), themBans: five(), at: ["us", 0],
+    table_ = { ...table_, blue: Boolean(g.draft.blue), us: ids(list(g.team).map(p => p.champ)), them: ids(list(g.against)), usBans: five(), themBans: five(), at: ["us", 0], exact: false, said: `The draft from ${show(g.when)}. Change anything to see what it does.`,
       who: list(g.team).map(p => p.mine && room.roster.some(r => r.name === p.name) ? p.name : null) };
     drawRoom();
     render(null);
@@ -1159,9 +1291,9 @@ const DATA = /*DATA*/null;
   function slotButton(group, i, ban) {
     const id = table_[group][i], c = id && champ.get(id), at = table_.at[0] === group && table_.at[1] === i;
     const label = `${group.startsWith("us") ? "Our" : "Their"} ${ban ? "ban " + (i + 1) : SEATS[i].toLowerCase()}: ${c ? c.name : "empty"}`;
-    return h("button", { type: "button", class: "slot" + (group === "us" && c ? " " + (tier(playerAt(i), id) || "") : ""), "aria-pressed": String(at), "aria-label": label, on: { click() { table_.at = [group, i]; drawRoom(); const b = $("room").querySelector('.slot[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); if (narrow.matches) $("room").querySelector(".pick").scrollIntoView({ block: "start" }); } } },
+    return h("button", { type: "button", class: "slot" + (c ? "" : " empty") + (group === "us" && c ? " " + (tier(playerAt(i), id) || "") : ""), "aria-pressed": String(at), "aria-label": label, on: { click() { table_.at = [group, i]; table_.exact = true; drawRoom(); const b = $("room").querySelector('.slot[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); if (phone.matches) $("room").querySelector(".pick").scrollIntoView({ block: "start" }); } } },
       c ? portrait(c) : h("span", { class: "face", "aria-hidden": "true" }),
-      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i] + (group === "us" && table_.who[i] ? `, ${table_.who[i]}` : "")), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "mastery" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "mastery" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null),
+      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i] + (group === "us" && table_.who[i] ? `, ${table_.who[i]}` : "")), h("span", null, c ? c.name : at ? "Picking now" : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "mastery" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "mastery" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null),
       !ban && group === "us" && c ? arrows(playerAt(i), c) : null);
   }
   const portrait = c => face(c.name, true);
@@ -1184,18 +1316,18 @@ const DATA = /*DATA*/null;
     show_();
     return h("div", { class: "pick" },
       h("h3", null, `${ours ? "Our" : "Their"} ${ban ? "ban" : SEATS[i].toLowerCase()}`),
+      filled && !ban ? h("div", { class: "move" }, h("span", { class: "small muted" }, "Role"), h("div", { class: "choices", role: "group", "aria-label": `Move ${champ.get(filled).name} to another role` }, SEATS.map((name, k) => h("button", { type: "button", "aria-pressed": String(k === i), on: { click: () => { if (k !== i) moveTo(k); } } }, name)))) : null,
       ours && !ban ? h("label", { class: "pick-one note" }, "Played by ", h("select", { on: { change(e) { const name = e.target.value || null; table_.who = table_.who.map((n, k) => k === i ? name : n === name ? null : n); table_.at = ["us", i]; drawRoom(); } } },
           h("option", { value: "" }, "Anyone"), room.roster.map(p => h("option", { value: p.name, selected: table_.who[i] === p.name }, p.name)))) : null,
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
-        h("p", { class: "small muted" }, ban ? ["Bans that would save us the most, given the roles they still have open.", why("bans")] : p ? [`Green is a champion ${p.name} knows well.`, why("mastery")] : "Strongest first, whoever plays it. Choose a player to see what they know best."),
-        options.length && !ban ? h("p", { class: "option-head small muted" }, h("span", null, "Champion"), h("span", { class: "rate" }, "Win rate", why("rate"))) : null,
+        h("p", { class: "option-head small muted" }, h("span", null, ban ? ["Worth banning", why("bans")] : p ? [`Best for ${p.name}`, why("mastery")] : "Strongest first"), !options.length ? null : h("span", { class: "rate" }, ban ? "For them" : ["Win rate", ban ? null : why("rate")])),
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option" + (p && tier(p, o.c.id) === "well" ? " well" : ""), on: { click: () => put(o.c.id) } }, portrait(o.c),
           h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
-          ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, "for them")) : [
+          ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain))) : [
             arrows(p, o.c), h("span", { class: "rate num" }, h("b", null, everyone(o.c)), p ? h("span", { class: "mastery" }, thousands(o.known) + " mastery") : null)])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
-        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "Two arrows up: they know it well and it wins a lot. One arrow: only one of those. Down is the opposite."),
-        table_.all || options.length === 0 ? null : h("button", { type: "button", class: "button older", on: { click() { table_.all = true; drawRoom(); $("room").querySelector(".all button:not(:disabled)").focus({ preventScroll: true }); } } }, "Show every champion")],
+        note(ban ? "Points of win chance over the usual pick. Under about 2 is too close to call." : p ? "Green: they know it well. Two arrows: they know it well and it wins a lot." : "Choose who plays it to see what they know best."),
+        table_.all || options.length === 0 ? null : h("button", { type: "button", class: "button older", on: { click() { table_.all = true; drawRoom(); $("room").querySelector(".all button:not(:disabled)").focus({ preventScroll: true }); } } }, "Show all champions")],
       grid);
   }
 
@@ -1206,26 +1338,32 @@ const DATA = /*DATA*/null;
     const words = { role: ["on a champion outside its usual roles", "someone"], "damage mix": ["nearly all one damage type", ""], "front line": ["no tank", ""] };
     const flags = (team, who) => Object.keys(room.checks).filter(k => wrongness(k, team) === 1).map(k => k === "role" ? `${who}: someone outside their champion's usual roles` : `${who}: ${words[k][0]}`);
     const choice = (on, label) => h("button", { type: "button", "aria-pressed": String(blue === on), on: { click() { table_.blue = on; drawRoom(); $("room").querySelector('.room-controls [aria-pressed="true"]').focus({ preventScroll: true }); } } }, label);
+    const last = games.find(g => g.draft && typeof g.draft.blue === "boolean"), input = h("input", { type: "file", accept: "image/*", class: "sr", tabindex: "-1", "aria-hidden": "true", on: { change(e) { usePicture(e.target.files[0]); e.target.value = ""; } } });
     box.replaceChildren(
-      h("div", { class: "room-top" },
-        h("div", { role: "status" }, h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "Our win chance from the draft, if everyone knows their champion" : `Our win chance so far, with ${filled} of 10 picked`, why("room"))),
-        h("div", { class: "room-controls" }, h("div", { class: "choices glide", role: "group", "aria-label": "Our side" }, choice(true, "We are blue"), choice(false, "We are red")),
+      h("div", { class: "tile room-top" },
+        h("div", { class: "result", role: "status" }, !filled ? h("p", { class: "start" }, "Fill in the draft to see our chance to win") : [h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "chance to win from the draft alone" : `chance to win so far, ${filled} of 10 picked`, why("room"))]),
+        h("div", { class: "room-controls" }, input,
+          h("button", { type: "button", class: "button" + (filled ? "" : " main"), on: { click: () => input.click() } }, "Read a screenshot"),
+          !filled && last ? h("button", { type: "button", class: "button", on: { click: () => loadDraft(last) } }, "Use our last game") : null,
+          h("div", { class: "choices glide", role: "group", "aria-label": "Our side" }, choice(true, "We are blue"), choice(false, "We are red")),
           h("button", { type: "button", class: "button", "aria-expanded": String(table_.bans), on: { click(e) { table_.bans = !table_.bans; if (!table_.bans && table_.at[0].endsWith("Bans")) table_.at = ["us", 0]; drawRoom(); $("room").querySelector("[aria-expanded]").focus({ preventScroll: true }); } } }, table_.bans ? "Hide bans" : "Add bans"),
-          h("button", { type: "button", class: "button", on: { click() { table_ = { ...table_, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0] }; drawRoom(); } } }, "Clear"))),
-      h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),
-      ...[...flags(us, "Us"), ...flags(them, "Them")].map(t => h("p", { class: "small" }, h("span", { class: "tag " + (t.startsWith("Us") ? "bad" : "good") }), t)),
-      [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small" }, h("span", { class: "tag bad" }), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : "",
+          filled ? h("button", { type: "button", class: "button", on: { click() { table_ = { ...table_, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0], exact: false, said: "" }; drawRoom(); } } }, "Clear") : null),
+        !filled ? null : h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),
+        h("p", { class: "small said", role: "status" }, table_.said || (filled ? "" : "In champion select, press Alt + Print Screen, then Ctrl + V here. You can also drop a picture, or tap a role below.")),
+      flags(us, "").length + flags(them, "").length ? h("p", { class: "small" }, [...flags(us, "Us"), ...flags(them, "Them")].join(". ") + ".") : null,
+      [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small" }, h("span", { class: "tag bad" }), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : ""),
       h("div", { class: "room" }, side_("us", "Us"), picker_(), side_("them", "Them")));
     gliding(box.querySelector(".choices"), "room-side");
   }
   function roomSection() {
     if (!room) return null;
+    const drop = { dragover(e) { e.preventDefault(); }, drop(e) { e.preventDefault(); if (e.dataTransfer.files[0]) usePicture(e.dataTransfer.files[0]); } };
     table_.who = [0, 1, 2, 3, 4].map(i => (room.roster.find(p => p.seat === i) || { name: null }).name);
     const blueWins = Math.round(100 * chanceOf(room.side));
-    return h("section", null, h("h2", { id: "draft-room", tabindex: "-1" }, "Draft room"), h("div", { id: "room" }),
+    return h("section", null, h("h2", { id: "draft-room", class: "sr", tabindex: "-1" }, "Draft room"), h("div", { id: "room", on: drop }),
       h("div", { class: "stack small muted", style: { "max-width": "90ch", "margin-top": "24px" } },
         h("p", null, `Learned from ${count(room.games)} flex games near our rank, up to ${room.until}. It knows how strong champions are, not how well anyone plays them. Blue side won ${blueWins}% of those games.`),
-        h("p", null, "For planning between games. Nothing is looked up for you.")));
+        h("p", null, "A screenshot is read inside this page. It isn't sent anywhere, and no player names are read.")));
   }
 
   /* Player panel */
@@ -1355,6 +1493,13 @@ const DATA = /*DATA*/null;
   });
 
   try { history.scrollRestoration = "manual"; } catch { /* not allowed in some file viewers */ }
+  // New games come in by themselves, so an old copy loads itself again. Never while a game, a player or the draft room is open.
+  const loaded = Date.now(), OLD = 30 * 60_000;
+  let touched = Date.now();
+  for (const e of ["pointerdown", "keydown", "scroll"]) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
+  const again = () => { if (/^http/.test(location.protocol) && !open && view !== "draft" && !document.hidden && navigator.onLine && Date.now() - loaded > OLD) location.reload(); };
+  document.addEventListener("visibilitychange", again);
+  setInterval(() => { if (Date.now() - touched > OLD) again(); }, 60_000);
   buildPage();
   const start = fromHash(location.hash);
   turnTo(viewOf(start));
