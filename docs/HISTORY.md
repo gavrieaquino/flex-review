@@ -304,5 +304,6 @@ The owner still found the page clunky, so it was checked against published guida
 - **Easier to fill in by hand:** a champion on their team goes to its usual open role, a role can be changed with one press, and the lists show five choices instead of eight.
 - **Auto refresh:** the owner's PC looks for new games every 2 minutes, then rebuilds and uploads the page. An open copy on the website checks a small version file once a minute and loads the
   new page by itself. It waits while someone is using it. The Update button checks at once, then every 5 seconds for 5 minutes. This is the only thing the page asks a server for, and only its own.
-- **Habits page:** a short list instead of open charts, one finding and one number a row. Four side facts were dropped from the page: the lead chart for teams we play, how often we took a dragon or Baron with more players there,
+- **Habits page:** a card for each finding with one number, opening at the side like a game, instead of five open charts. Four side facts were dropped from the page: the lead chart for teams we play, how often we took a dragon or Baron with more players there,
   being caught alone by role, and the blue bars. The numbers behind them have not changed.
+- **One look:** Habits and the draft room now match Home and Games. A red "!" marks what needs attention.

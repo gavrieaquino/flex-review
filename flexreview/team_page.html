@@ -95,7 +95,7 @@ section > h2 { margin-bottom: 20px; }
 .record .big { font-size: clamp(5rem, 15cqw, 11rem); line-height: .86; }
 
 /* Practice goal */
-.practice { padding: clamp(20px, 3cqw, 32px); background: var(--surface); border-radius: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px 48px; align-items: start; }
+.practice { padding: clamp(20px, 3cqw, 32px); box-shadow: 0 0 0 1px var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px 48px; align-items: start; }
 .practice p { max-width: 60ch; }
 .facts { display: flex; gap: 0 28px; align-items: flex-end; }
 .facts dt { color: var(--muted); font-size: var(--small-size); }
@@ -115,7 +115,7 @@ section > h2 { margin-bottom: 20px; }
 .card:focus-visible { outline-offset: -8px; }
 .card[aria-current] { box-shadow: inset 0 0 0 5px var(--text); }
 .card.win[aria-current] { box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 9px var(--text); }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; }
 
 .people { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .card.person { container-type: inline-size; position: relative; padding: 0; gap: 0; overflow: hidden; }
@@ -141,9 +141,9 @@ span.face { display: inline-flex; align-items: center; justify-content: center; 
 .glide > button[aria-pressed="true"], .glide > button[aria-selected="true"] { color: var(--bg); font-weight: 600; }
 
 .filters { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 20px; }
-.choices { display: flex; overflow: hidden; background: var(--raised); border-radius: 6px; }
+.choices { display: flex; overflow: hidden; background: var(--raised); }
 .choices button { min-height: 44px; min-width: 64px; padding: 8px 16px; background: none; border: 0; }
-.button, select { min-height: 44px; padding: 8px 16px; background: var(--raised); border: 0; border-radius: 6px; }
+.button, select { min-height: 44px; padding: 8px 16px; background: var(--raised); border: 0; }
 .button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: transform 160ms var(--curve); }
 .button.main { background: var(--text); color: #000; font-weight: 600; }
 select { max-width: 100%; }
@@ -199,19 +199,19 @@ tbody th { font-weight: 400; }
 .chart .number { font-weight: 600; }
 .readout { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
 .readout .big { font-size: 2.5rem; line-height: 1; }
-.jump { border-radius: 0; display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
+.jump { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 10px 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
 .jump span:nth-child(2) { flex: 1; }
 
 /* The replay, with its moments beside it when there is room */
 .watch { display: grid; gap: 28px 40px; }
 @container (min-width: 720px) { .watch { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-.moments li + li { margin-top: 8px; }
-.moment { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 14px 16px; background: var(--surface); border: 0; border-radius: 6px; text-align: left; }
+.moments li + li { margin-top: -1px; }
+.moment { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 14px 16px; background: none; border: 1px solid var(--line); text-align: left; }
 .moment .what > span { display: block; }
 .moment .story { margin-top: 4px; }
 .moment .tag { color: var(--muted); font-size: var(--small-size); }
 @media (hover: hover) { .moment:hover, .watch-one:hover { background: var(--raised); } }
-.map { border-radius: 6px; position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; overflow: hidden; background: #111; }
+.map { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; overflow: hidden; background: #111; }
 .map > .ground { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(.5); }
 .map .pin { position: absolute; transform: translate(-50%, -50%); }
 .map .pin .face { width: 24px; height: 24px; font-size: 8px; }
@@ -289,7 +289,7 @@ td strong { font: 1.625rem/1 var(--big); }
 .fold-title { font-weight: 600; }
 .fold-title > .small { display: block; font-weight: 400; }
 .fold-answer { color: var(--muted); }
-.fold-answer > span { display: block; }
+.fold-answer > span:not(.warn) { display: block; }
 .fold-answer .bad { color: var(--bad); }
 .fold-body { padding: 4px 0 28px; }
 .fold-body > * + * { margin-top: 18px; }
@@ -317,64 +317,58 @@ dl.score dd { font-size: 1.75rem; line-height: 1.1; }
 @container (max-width: 800px) { .columns, .columns.two { grid-template-columns: minmax(0, 1fr); } .maps { max-width: 480px; } }
 @container (max-width: 560px) { .maps { grid-template-columns: minmax(0, 1fr); } }
 
-/* Habits: a short list. Each row says the finding and one number. The proof is inside, for whoever wants it. */
-.habits { display: grid; gap: 12px; }
-.habits + .habits { margin-top: 40px; }
-.tile { padding: clamp(20px, 3cqw, 32px); background: var(--surface); border-radius: 10px; }
-.habit { background: var(--surface); border-radius: 10px; }
-.habit > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; gap: 4px 24px; align-items: center; min-height: 124px; padding: 20px 32px; border-radius: 10px; cursor: pointer; list-style: none; }
-.habit > summary::-webkit-details-marker { display: none; }
-.habit > summary::after { content: "+"; justify-self: end; font: 400 1.75rem/1 var(--font); color: var(--muted); }
-.habit[open] > summary::after { content: "\2212"; }
-.habit h2 { margin: 0; font-size: clamp(1.25rem, 2.6cqw, 1.75rem); }
-.habit .fact { text-align: right; }
-.habit .fact .big { display: block; font-size: 3.25rem; line-height: 1; }
-.habit .proof { padding: 4px 32px 32px; }
-.habits.quiet > .habit > summary { min-height: 64px; padding-block: 12px; }
-.habits.quiet h2 { font-size: 1rem; }
-@media (hover: hover) { .habit > summary:hover h2 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; } }
-.proof > * + * { margin-top: 24px; }
+/* Habits: cards like the players', and each opens at the side like a game. */
+.cards.habits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards + .cards { margin-top: 24px; }
+.card.habit { position: relative; padding: 0; gap: 0; overflow: hidden; }
+.habit .art { height: clamp(200px, 24cqw, 340px); overflow: hidden; background: #1a1a1a; }
+.habit .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; transform: scale(1.1); filter: brightness(.7); transition: filter 160ms var(--curve); }
+.card.habit[aria-current]::after { content: ""; position: absolute; inset: 0; border: 5px solid var(--text); }
+.habit .say { position: relative; margin-top: -2.4rem; padding: 0 16px 20px; }
+.habit .say .big { display: block; font-size: clamp(3.5rem, 7cqw, 5.5rem); line-height: .9; }
+.habit .say strong { display: block; margin-top: 12px; font-size: 1.25rem; line-height: 1.25; text-wrap: balance; }
+.habit .say .small { display: block; margin-top: 4px; }
+@media (hover: hover) { .habit:hover .art img { filter: brightness(.95); } }
+/* The one warning mark: red, only where something is clearly wrong. */
+.bang { display: inline-grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; background: var(--bad); color: #000; font: 400 1.125rem/1 var(--big); }
+.habit > .bang { position: absolute; z-index: 1; top: 16px; right: 16px; width: 2.5rem; height: 2.5rem; font-size: 1.875rem; }
+.warn { display: flex; gap: 10px; align-items: flex-start; color: var(--bad); font-weight: 600; }
+.side { display: inline-flex; gap: 8px; align-items: center; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; }
-.proof h3 { margin-bottom: 12px; }
 .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
 .bars li + li { margin-top: 14px; }
 .bars .num { font-weight: 600; }
 .bars .num .muted { font-weight: 400; }
-.bar { position: relative; grid-column: 1 / -1; height: 8px; background: var(--raised); border-radius: 4px; }
-.bar i { display: block; height: 100%; background: #8a8a90; border-radius: 4px; }
-.bar b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 2px var(--surface); }
+.bar { position: relative; grid-column: 1 / -1; height: 8px; background: var(--raised); }
+.bar i { display: block; height: 100%; background: #8a8a90; }
+.bar b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 2px var(--bg); }
 .bars .us i { background: var(--text); }
 .bars .bad i { background: var(--bad); }
 .bars .good i { background: var(--good); }
 .bars .bad, .bars .good { color: inherit; font-weight: 400; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: var(--small-size); }
 .key span { display: inline-flex; align-items: center; gap: 8px; }
-.key i { width: 12px; height: 12px; border-radius: 2px; }
-.key .tick { width: 3px; height: 14px; background: #fff; border-radius: 0; }
-.watch-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-.watch-one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; height: 100%; padding: 14px 16px; background: var(--raised); border-radius: 6px; text-decoration: none; }
+.key i { width: 12px; height: 12px; }
+.key .tick { width: 3px; height: 14px; background: #fff; }
+.watch-list li + li { margin-top: -1px; }
+.watch-one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; height: 100%; padding: 14px 16px; border: 1px solid var(--line); text-decoration: none; }
 .watch-one .small { grid-column: 1; }
 .watch-one svg { grid-column: 2; grid-row: 1 / span 2; width: 14px; height: 16px; }
-@media (hover: hover) { .habit .watch-one:hover { background: #2f2f33; } }
 .map-picks { display: flex; flex-wrap: wrap; gap: 12px; }
-.habit .maps { max-width: 880px; padding-top: 0; }
-.habit .maps figcaption { margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
+.panel .maps { padding-top: 0; }
+.panel .maps figcaption { margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
 .map.wards.deaths path { stroke: none; }
 .map.wards.deaths path.more { fill: var(--bad); fill-opacity: .5; }
 .map.wards.deaths path.fewer { fill: var(--good); fill-opacity: .5; }
 .map.wards.deaths text.us { fill: #fff; font-size: 17px; }
 .map.wards.deaths text.pros { fill: #fff; font-size: 11px; }
 .under { margin-top: 8px; }
-.tile-foot { margin-top: 24px; }
 #recap .columns { margin-top: 0; }
 #recap h4 { color: var(--muted); font-size: var(--small-size); font-weight: 400; }
-.habit .points li { padding: 0; border: 0; }
-.habit .points li + li { margin-top: 12px; }
-.habit .jump { min-height: 44px; padding: 0; border: 0; }
-.habit .jump + .jump { margin-top: 8px; }
 .tilt-facts > div + div { margin-top: 18px; }
 .tilt-facts dd { font-size: 2.25rem; line-height: 1; }
-@container (max-width: 620px) { .habit > summary { column-gap: 14px; min-height: 104px; padding: 16px; } .habit .fact .big { font-size: 2.25rem; } .habit .fact { max-width: 8.5rem; } .habits.quiet .fact { max-width: none; } .habit .proof { padding: 4px 16px 20px; } .pair { grid-template-columns: minmax(0, 1fr); } .map-picks .choices { width: 100%; } .map-picks button { flex: 1 1 auto; min-width: 0; padding-inline: 4px; font-size: var(--small-size); white-space: nowrap; } }
+@container (max-width: 700px) { .cards.habits { grid-template-columns: minmax(0, 1fr); } .habit .art { height: 180px; } }
+@container (max-width: 620px) { .pair { grid-template-columns: minmax(0, 1fr); } .map-picks .choices { width: 100%; } .map-picks button { flex: 1 1 auto; min-width: 0; padding-inline: 4px; font-size: var(--small-size); white-space: nowrap; } }
 
 /* Replay */
 #replay { scroll-margin-top: 0; }
@@ -400,7 +394,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 /* Draft room */
 #draft-room { scroll-margin-top: 20px; }
 #draft-room:focus { outline: none; }
-.room-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.room-top { padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .room-top .big { font-size: clamp(3.5rem, 9cqw, 5.5rem); line-height: .9; }
 .room-top .result { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 14px; }
 .room-top > .balance, .room-top > .small { flex-basis: 100%; }
@@ -412,15 +406,15 @@ h2 .why, h3 .why { vertical-align: middle; }
 .move button { flex: 1 1 auto; min-width: 0; padding-inline: 6px; font-size: var(--small-size); }
 .move [aria-pressed="true"] { background: var(--text); color: #000; font-weight: 600; }
 .room-controls { display: flex; flex-wrap: wrap; gap: 12px; }
-.balance { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bad); }
+.balance { display: flex; height: 10px; overflow: hidden; background: var(--bad); }
 .balance i { background: var(--good); border-right: 3px solid var(--bg); transition: width 220ms var(--curve); }
-.room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "us pick them"; gap: 16px; margin-top: 16px; align-items: start; }
-.room > div { padding: 20px; background: var(--surface); border-radius: 10px; }
+.room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "us pick them"; gap: 1px; margin-top: 24px; padding: 1px; }
+.room > div { padding: 16px; box-shadow: 0 0 0 1px var(--line); }
 .room .ours { grid-area: us; } .room .theirs { grid-area: them; } .room .pick { grid-area: pick; }
 .room .ours h3 { color: var(--good); }
 .room .theirs h3 { color: var(--bad); }
 .bans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0; }
-.slot { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 6px; background: var(--raised); border: 0; border-radius: 6px; text-align: left; }
+.slot { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 6px; background: var(--raised); border: 0; text-align: left; }
 .slot.empty { color: var(--muted); }
 .slot.empty[aria-pressed="true"] { color: var(--text); }
 .slot.empty .face { background: var(--line); }
@@ -435,7 +429,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 .seats > li + li { margin-top: 6px; }
 .seats select { width: 100%; margin-top: -1px; border-color: var(--line); font-size: var(--small-size); }
 .pick-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.pick-tools input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--raised); border: 0; border-radius: 6px; }
+.pick-tools input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; color: inherit; background: var(--raised); border: 0; }
 .option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 8px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; }
 .option .face { width: 42px; height: 42px; }
 .option .what { flex: 1; min-width: 0; }
@@ -620,6 +614,8 @@ const DATA = /*DATA*/null;
     return h("span", { class: "face", title: name, role: hidden ? null : "img", "aria-label": hidden ? null : name, "aria-hidden": hidden ? "true" : null }, name.slice(0, 3));
   }
 
+  const bang = (words = "Needs attention") => h("span", { class: "bang", role: "img", "aria-label": words, title: words }, "!");
+
   // One chevron is a slight gap, two stacked a big one, a dash about equal.
 
   /* Links and history */
@@ -631,12 +627,13 @@ const DATA = /*DATA*/null;
     return s("svg", { class: "mark", viewBox: "0 0 14 16", role: "img", "aria-label": words || label }, s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2.5 }));
   }
 
-  let open = null;       // {type: "game", id, who} or {type: "player", name}
+  let open = null;       // {type: "game", id, who}, {type: "player", name} or {type: "habit", key}
   let wanted = null;     // the player last opened, who stays open when moving between games
   const FIRST = 12;
   let result_ = "all", limit = FIRST;
 
   function toHash(v) {
+    if (v.type === "habit") return "#habit-" + v.key;
     if (v.type === "player") return "#player-" + encodeURIComponent(v.name);
     return "#game-" + encodeURIComponent(v.id) + (v.who != null ? "/players/" + (v.who + 1) : "");
   }
@@ -647,6 +644,8 @@ const DATA = /*DATA*/null;
         const name = decodeURIComponent(m[1]);
         return players.some(p => p.name === name) ? { type: "player", name } : null;
       }
+      m = hash.match(/^#habit-([a-z]+)$/);
+      if (m) return habits_.some(x => x.key === m[1]) ? { type: "habit", key: m[1] } : null;
       m = hash.match(/^#game-([^/]+)(?:\/([a-z]+))?(?:\/(\d+))?$/);
       const g = m && games.find(x => String(x.id) === decodeURIComponent(m[1]));
       if (!g) return null;
@@ -674,7 +673,7 @@ const DATA = /*DATA*/null;
   // Three pages in one file. A game or player opens over the page you are on; a link to one also picks the page it belongs to.
   let view = "overview";
   const VIEWS = [["overview", "Home"], ["games", "Games"], ["patterns", "Habits"], ...(DATA.room ? [["draft", "Draft room"]] : [])];
-  function viewOf(v) { return v ? (v.type === "game" ? "games" : "overview") : (VIEWS.find(x => "#" + x[0] === location.hash) || VIEWS[0])[0]; }
+  function viewOf(v) { return v ? { game: "games", habit: "patterns" }[v.type] || "overview" : (VIEWS.find(x => "#" + x[0] === location.hash) || VIEWS[0])[0]; }
   function turnTo(name) {
     const changed = name !== view;
     view = name;
@@ -698,10 +697,11 @@ const DATA = /*DATA*/null;
   /* Page */
   const gameCards = new Map(), playerCards = new Map();
 
+  const threw = g => !g.win && /^lost from/i.test(show(g.headline));
   function gameCard(g) {
     const v = () => ({ type: "game", id: g.id, who: null });
     const a = h("a", { class: "card game" + (g.win ? " win" : ""), href: toHash(v()), on: opens(v) },
-      h("div", { class: "row" }, h("strong", null, result(g)), h("span", { class: "small muted" }, show(g.when))),
+      h("div", { class: "row" }, h("span", { class: "side" }, h("strong", null, result(g)), threw(g) ? bang("We threw a big lead") : null), h("span", { class: "small muted" }, show(g.when))),
       h("span", { class: "title big" }, show(g.headline)),
       h("div", { class: "faces foot" }, list(g.team).map(p => face(p.champ))));
     gameCards.set(g.id, a);
@@ -792,13 +792,23 @@ const DATA = /*DATA*/null;
         null),
       part("Rewatch these", list(x.watch).length ? x.watch.map(w => h("button", { type: "button", class: "jump", on: { click: () => toMoment(w.id, w.swing) } }, h("span", null, `${show(w.at)} ${show(w.title).charAt(0).toLowerCase() + show(w.title).slice(1)}`, h("span", { class: "word small muted" }, `In "${show((games.find(g => g.id === w.id) || {}).headline)}"`)))) : none("There were no big drops.")));
   }
-  // Every habit is a row: the finding, then one number and what it is next to. Pressing it shows the proof, one at a time.
-  const habit = (title, value, label, key, ...kids) => h("details", { class: "habit", name: "habit" }, h("summary", null, h("h2", null, title), h("div", { class: "fact" }, value ? h("span", { class: "big num" }, value) : null, label ? h("span", { class: "small muted" }, label) : null)),
-    h("div", { class: "proof" }, ...kids, key ? h("p", { class: "small muted" }, "Where this comes from", why(key)) : null));
+  // A habit is a card with one number. `body` makes what opens at the side. `alert` is for a gap to pros that is clear, and not luck.
+  const habits_ = [], habitCards = new Map();
+  const habit = (key, x) => { habits_.push({ key, ...x }); };
+  const mainOf = role => { const p = players.find(x => x.role === role); return p && art[p.champ]; };
+  function habitCard(x) {
+    const v = { type: "habit", key: x.key }, a = h("a", { class: "card " + (x.value ? "habit" : "game"), href: toHash(v), on: opens(() => v) }, ...(x.value ? [
+      x.alert ? bang("Clearly worse than pros") : null, h("div", { class: "art" }, isImage(x.art) ? h("img", { src: x.art, alt: "" }) : null),
+      h("div", { class: "say" }, h("span", { class: "big num" + (x.alert ? " bad" : "") }, x.value), h("strong", null, x.title), h("span", { class: "small muted" }, x.label))] : [
+      h("div", { class: "row" }, h("strong", null, x.title), h("span", { class: "small muted" }, x.when || "")), h("span", { class: "title big" }, x.label)]));
+    habitCards.set(x.key, a);
+    return h("li", null, a);
+  }
+  const from_ = key => h("p", { class: "small muted" }, "Where this comes from", why(key));
   function sessionSection(all) {
     const box = h("div", { id: "recap" }), draw = i => box.replaceChildren(recap(all[i])), result = x => `${plural(x.wins, "win")}, ${plural(x.ids.length - x.wins, "loss", "losses")}`;
     draw(0);
-    return habit("Last session", null, result(all[0]), "session", box, h("label", { class: "pick-one small muted" }, "Another session ", h("select", { on: { change: e => draw(+e.target.value) } }, all.map((y, i) => h("option", { value: i }, `${show(y.when)}: ${result(y)}`)))));
+    habit("session", { title: "Last session", when: show(all[0].when), label: result(all[0]), body: () => [box, h("label", { class: "pick-one small muted" }, "Another session ", h("select", { on: { change: e => draw(+e.target.value) } }, all.map((y, i) => h("option", { value: i }, `${show(y.when)}: ${result(y)}`)))), from_("session")] });
   }
   // Bars in percent. `mark` puts a white line where pros are.
   const bars = rows => h("ul", { class: "bars" }, rows.map(({ label, share, mark, cls }) => h("li", { class: cls }, h("span", null, label), h("span", { class: "num" }, share + "%", mark == null ? null : h("span", { class: "muted small" }, `  pros ${mark}%`)),
@@ -806,15 +816,14 @@ const DATA = /*DATA*/null;
   const playIcon = () => s("svg", { viewBox: "0 0 14 16", "aria-hidden": "true" }, s("path", { d: "M1 1L13 8L1 15Z", fill: "currentColor" }));
   function throwSection(x, losses) {
     const { us, pro } = x.rate, sorted = x.starts.filter(k => k.count).sort((a, b) => b.count - a.count), lost = losses.reduce((a, l) => a + l.count, 0), latest = x.starts.flatMap(k => list(k.games).map(o => ({ ...o, title: k.title }))).sort((a, b) => b.id - a.id).slice(0, 3);
-    return habit("We throw games we're winning", `${x.thrown} of ${lost}`, "losses had a 70% chance to win", "throws",
+    habit("throws", { title: "We throw games we're winning", value: `${x.thrown} of ${lost}`, label: "losses had a 70% chance to win", alert: x.clear, art: mainOf("jungle"), body: () => [
       h("p", null, `We win ${us.share}% of games once we have a lead like that. Pros win ${pro.share}%.${x.clear ? "" : " That gap could be luck."}`),
-      h("div", null, h("h3", null, "How the throw starts"), bars(sorted.slice(0, 3).map(k => ({ label: show(k.title), share: k.share, mark: k.pro, cls: "us" })))),
-      h("h3", null, "Watch the latest throws"),
-      h("ul", { class: "watch-list" }, latest.map(o => { const g = games.find(y => y.id === o.id); return g ? h("li", null, h("a", { class: "watch-one", href: toHash({ type: "game", id: g.id, who: null }), on: opens2(() => { go({ type: "game", id: g.id, who: null }); if (playing) playing.show(o.t - 45, o.t + 75); }) }, h("strong", null, show(o.title)), h("span", { class: "small muted" }, show(o.text).split(". ")[0] + ", " + show(g.when).replace(/ \d{4}$/, "")), playIcon())) : null; })));
+      section("How the throw starts", bars(sorted.slice(0, 3).map(k => ({ label: show(k.title), share: k.share, mark: k.pro, cls: "us" })))),
+      section("Watch the latest throws", h("ul", { class: "watch-list" }, latest.map(o => { const g = games.find(y => y.id === o.id); return g ? h("li", null, h("a", { class: "watch-one", href: toHash({ type: "game", id: g.id, who: null }), on: opens2(() => { go({ type: "game", id: g.id, who: null }); if (playing) playing.show(o.t - 45, o.t + 75); }) }, h("strong", null, show(o.title)), h("span", { class: "small muted" }, show(o.text).split(". ")[0] + ", " + show(g.when).replace(/ \d{4}$/, "")), playIcon())) : null; }))), from_("throws")] });
   }
   function setupBlock(o) {
     const name = o.name === "Baron" ? "Baron" : "dragon", us = o.us, pro = o.pro;
-    return h("div", null, h("h3", null, `There before ${name}`),
+    return section(`There before ${name}`,
       bars(SEATS_.map(([k, label]) => ({ label: cap(label), share: us.there[k], mark: pro.there[k], cls: us.there[k] - pro.there[k] <= -5 ? "bad" : "us" }))));
   }
   const SEATS_ = [["top", "top laner"], ["jng", "jungler"], ["mid", "mid laner"], ["bot", "bot laner"], ["sup", "support"]];
@@ -822,19 +831,19 @@ const DATA = /*DATA*/null;
   function setupSection(all) {
     const late = all.map(o => [o.name, lowSeat(o)]).filter(x => x[1].gap <= -5).sort((a, b) => a[1].gap - b[1].gap)[0];
     const pit = late && (late[0] === "Baron" ? "Baron" : "dragon");
-    return habit(late ? `We're late to ${pit}` : "We get to dragon and Baron about as often as pros", late ? late[1].us + "%" : null, late ? `${late[1].label} there in time, pros ${late[1].pro}%` : null, "setups",
-      h("div", { class: "pair" }, all.slice().sort((a, b) => late ? (b.name === late[0]) - (a.name === late[0]) : 0).map(setupBlock)), h("p", { class: "key" }, h("span", null, h("i", { class: "tick" }), "Pros"), h("span", null, h("i", { style: { background: "var(--bad)" } }), "Less often than pros")));
+    habit("setups", { title: late ? `We're late to ${pit}` : "We're on time", value: late ? late[1].us + "%" : null, label: late ? `${late[1].label} there in time, pros ${late[1].pro}%` : "Dragon and Baron", alert: Boolean(late), art: late && mainOf({ jungler: "jungle", support: "support" }[late[1].label] || late[1].label.split(" ")[0]), body: () => [
+      ...all.slice().sort((a, b) => late ? (b.name === late[0]) - (a.name === late[0]) : 0).map(setupBlock), h("p", { class: "key" }, h("span", null, h("i", { class: "tick" }), "Pros"), h("span", null, h("i", { style: { background: "var(--bad)" } }), "Less often than pros")), from_("setups")] });
   }
   function tiltSection(t) {
     const n = t.next, share = ([a, b]) => `${a} of ${b}`;
-    return habit("Do we tilt?", null, t.pass ? "A little" : "No clear sign", "tilt",
-      h("dl", { class: "tilt-facts" }, [[`${share(n.after_win)}`, "won right after a win"], [`${share(n.after_loss)}`, "won right after a loss"], [`${share(n.after_two)}`, "won after two losses in a row"]].map(([v, label]) => h("div", null, h("dd", { class: "big num" }, v), h("dt", { class: "small muted" }, label)))));
+    habit("tilt", { title: "Do we tilt?", label: t.pass ? "A little" : "No clear sign", body: () => [
+      h("dl", { class: "tilt-facts" }, [[`${share(n.after_win)}`, "won right after a win"], [`${share(n.after_loss)}`, "won right after a loss"], [`${share(n.after_two)}`, "won after two losses in a row"]].map(([v, label]) => h("div", null, h("dd", { class: "big num" }, v), h("dt", { class: "small muted" }, label)))), from_("tilt")] });
   }
   function farmTestSection(f) {
     const all = Object.entries(f.effects), sure = all.filter(([, e]) => e.pass);
-    return habit("Does extra farm help?", null, sure.length ? cap(sure.map(([k, e]) => `${k}, ${e.points > 0 ? "yes" : "no"}`).join("; ")) : "No clear difference", "farmtest",
+    habit("farm", { title: "Does extra farm help?", label: sure.length ? cap(sure.map(([k, e]) => `${k}, ${e.points > 0 ? "yes" : "no"}`).join("; ")) : "No clear difference", body: () => [
       h("p", null, "With the same total gold for the team, this is how our win chance changes when one player holds 5 more points of the team's farm than usual."),
-      h("table", { class: "plain" }, h("tbody", null, all.map(([k, e]) => h("tr", null, h("th", { scope: "row" }, cap(k), small(e.pass ? "Clear" : "Could be luck")), h("td", { class: "nowrap" }, `${signed(e.points)} points`))))));
+      h("table", { class: "plain" }, h("tbody", null, all.map(([k, e]) => h("tr", null, h("th", { scope: "row" }, cap(k), small(e.pass ? "Clear" : "Could be luck")), h("td", { class: "nowrap" }, `${signed(e.points)} points`))))), from_("farmtest")] });
   }
   // Bushes are the real shapes from the game's map, in squares of 50 units. Brighter means more of that kind of ward. A bush with both kinds is split down the middle.
   const HEAT = [10, 5, 0], KINDS = [["normal", "Trinkets"], ["control", "Control wards"]];
@@ -896,15 +905,24 @@ const DATA = /*DATA*/null;
     }
     draw();
     const picked = h("div", { class: "map-picks" }, picks("Role", kind + "-role", SEATS_.map(([k]) => [k, { top: "Top", jng: "Jungle", mid: "Mid", bot: "Bot", sup: "Support" }[k]]), at.role, k => { at.role = k; draw(); }), wards_ ? sides : null);
-    if (wards_) return habit("Where do pros ward?", null, "Maps by role", null, picked, words, box);
+    if (wards_) return habit("wards", { title: "Pro wards", label: "Where they ward", body: () => [picked, words, box] });
     const top = deep.length && deep.reduce((a, b) => worst(b) > worst(a) ? b : a), far = top && d.maps[top + "|lane"].marks.find(a => a.us > a.pro && / lane, their half$/.test(a.name));
-    return habit(far ? "We die on the enemy's half of the lane" : "We die in about the same places as pros", far ? far.us + "%" : null, far ? `of early ${SEATS_.find(x => x[0] === top)[1]} deaths, pros ${far.pro}%` : null, "deaths", picked, words, box);
+    const role = far && SEATS_.find(x => x[0] === top);
+    habit("deaths", { title: far ? "We die on the enemy's half of the lane" : "Where we die", value: far ? far.us + "%" : null, label: far ? `of early ${role[1]} deaths, pros ${far.pro}%` : "Same places as pros", alert: Boolean(far), art: far && mainOf(top === "jng" ? "jungle" : top === "sup" ? "support" : top), body: () => [picked, words, box, from_("deaths")] });
   }
   function patternSections() {
     const d = DATA.patterns || {}, all = list(d.sessions);
-    return !all.length ? h("section", null, h("h2", null, "Our habits"), h("p", { class: "muted" }, "No games yet.")) : h("section", null, h("h2", { class: "sr" }, "Our habits"),
-      h("div", { class: "habits" }, d.throws ? throwSection(d.throws, list(d.losses)) : null, d.deaths ? mapSection("deaths", d.deaths, null) : null, list(d.setups).length ? setupSection(d.setups) : null),
-      h("div", { class: "habits quiet" }, sessionSection(all), DATA.wards ? mapSection("wards", null, DATA.wards) : null, DATA.tilt ? tiltSection(DATA.tilt) : null, DATA.farm ? farmTestSection(DATA.farm) : null));
+    if (!all.length) return h("section", null, h("h2", null, "Habits"), h("p", { class: "muted" }, "No games yet."));
+    if (d.throws) throwSection(d.throws, list(d.losses));
+    if (d.deaths) mapSection("deaths", d.deaths, null);
+    if (list(d.setups).length) setupSection(d.setups);
+    sessionSection(all);
+    if (DATA.wards) mapSection("wards", null, DATA.wards);
+    if (DATA.tilt) tiltSection(DATA.tilt);
+    if (DATA.farm) farmTestSection(DATA.farm);
+    const big = habits_.filter(x => x.value), rest = habits_.filter(x => !x.value);
+    habits_.splice(0, Infinity, ...big, ...rest);  // the arrows in the panel follow the cards
+    return h("section", null, h("h2", null, "Habits"), big.length ? h("ul", { class: "cards habits" }, big.map(habitCard)) : null, h("ul", { class: "cards habits" }, rest.map(habitCard)));
   }
 
   /* Win chance chart */
@@ -1026,9 +1044,9 @@ const DATA = /*DATA*/null;
     const work = list(p.work), good = list(p.good), stats = list(p.stats), t = p.tilt || {}, k = list(p.kda), tried = work[0] && (work[0].title || "").replace(/^Next step: /, "");
     const row = h("details", { class: "fold person-row", open: shown || null }, h("summary", null, face(p.champ, true),
       h("span", { class: "fold-title" }, show(p.name), h("span", { class: "small muted num" }, `${show(p.champ)}, ${k.join(" / ")}`)),
-      h("span", { class: "fold-answer small" }, t.warn ? h("span", { class: "bad" }, `${t.worst} deaths in a row`) : null, tried ? h("span", null, tried) : good.length ? h("span", null, "Good game") : null)),
+      h("span", { class: "fold-answer small" }, t.warn ? h("span", { class: "warn" }, bang("Tilt warning"), `${t.worst} deaths in a row`) : null, tried ? h("span", null, tried) : good.length ? h("span", null, "Good game") : null)),
       h("div", { class: "fold-body" },
-        t.warn ? h("p", { class: "bad" }, `Tilt warning: ${t.worst} deaths in a row from ${t.from} to ${t.to}, with no kill or assist in between.`) : null,
+        t.warn ? h("p", { class: "warn" }, bang("Tilt warning"), `Tilt warning: ${t.worst} deaths in a row from ${t.from} to ${t.to}, with no kill or assist in between.`) : null,
         work.length ? h("div", null, h("h4", null, "Work on"), workList(work)) : null,
         good.length ? h("div", null, h("h4", null, "Went well"), good.map(x => h("p", null, cap(x) + "."))) : null,
         farmSection(p), t.deaths ? deathLine(g, p) : null,
@@ -1348,7 +1366,7 @@ const DATA = /*DATA*/null;
     const choice = (on, label) => h("button", { type: "button", "aria-pressed": String(blue === on), on: { click() { table_.blue = on; drawRoom(); $("room").querySelector('.room-controls [aria-pressed="true"]').focus({ preventScroll: true }); } } }, label);
     const last = games.find(g => g.draft && typeof g.draft.blue === "boolean"), input = h("input", { type: "file", accept: "image/*", class: "sr", tabindex: "-1", "aria-hidden": "true", on: { change(e) { usePicture(e.target.files[0]); e.target.value = ""; } } });
     box.replaceChildren(
-      h("div", { class: "tile room-top" },
+      h("div", { class: "room-top" },
         h("div", { class: "result", role: "status" }, !filled ? h("p", { class: "start" }, "Fill in the draft to see our chance to win") : [h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "chance to win from the draft alone" : `chance to win so far, ${filled} of 10 picked`, why("room"))]),
         h("div", { class: "room-controls" }, input,
           h("button", { type: "button", class: "button" + (filled ? "" : " main"), on: { click: () => input.click() } }, "Read a screenshot"),
@@ -1358,8 +1376,9 @@ const DATA = /*DATA*/null;
           filled ? h("button", { type: "button", class: "button", on: { click() { table_ = { ...table_, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0], exact: false, said: "" }; drawRoom(); } } }, "Clear") : null),
         !filled ? null : h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),
         h("p", { class: "small said", role: "status" }, table_.said || (filled ? "" : "In champion select, press Alt + Print Screen, then Ctrl + V here. You can also drop a picture, or tap a role below.")),
-      flags(us, "").length + flags(them, "").length ? h("p", { class: "small" }, [...flags(us, "Us"), ...flags(them, "Them")].join(". ") + ".") : null,
-      [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small" }, h("span", { class: "tag bad" }), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : ""),
+      ...flags(us, "Us").map(x => h("p", { class: "small warn" }, bang(), x.replace("Us: ", "Our team: "))),
+        flags(them, "").length ? h("p", { class: "small" }, flags(them, "Them").join(". ") + ".") : null,
+      [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small warn" }, bang(), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : ""),
       h("div", { class: "room" }, side_("us", "Us"), picker_(), side_("them", "Them")));
     gliding(box.querySelector(".choices"), "room-side");
   }
@@ -1368,7 +1387,7 @@ const DATA = /*DATA*/null;
     const drop = { dragover(e) { e.preventDefault(); }, drop(e) { e.preventDefault(); if (e.dataTransfer.files[0]) usePicture(e.dataTransfer.files[0]); } };
     table_.who = [0, 1, 2, 3, 4].map(i => (room.roster.find(p => p.seat === i) || { name: null }).name);
     const blueWins = Math.round(100 * chanceOf(room.side));
-    return h("section", null, h("h2", { id: "draft-room", class: "sr", tabindex: "-1" }, "Draft room"), h("div", { id: "room", on: drop }),
+    return h("section", null, h("h2", { id: "draft-room", tabindex: "-1" }, "Draft room"), h("div", { id: "room", on: drop }),
       h("div", { class: "stack small muted", style: { "max-width": "90ch", "margin-top": "24px" } },
         h("p", null, `Learned from ${count(room.games)} flex games near our rank, up to ${room.until}. It knows how strong champions are, not how well anyone plays them. Blue side won ${blueWins}% of those games.`),
         h("p", null, "A screenshot is read inside this page. It isn't sent anywhere, and no player names are read.")));
@@ -1405,6 +1424,10 @@ const DATA = /*DATA*/null;
 
   /* Showing the panel */
   function around() {
+    if (open.type === "habit") {
+      const i = habits_.findIndex(x => x.key === open.key), v = x => x && { type: "habit", key: x.key };
+      return { prev: v(habits_[i - 1]), next: v(habits_[i + 1]), label: `Habit ${i + 1} of ${habits_.length}` };
+    }
     if (open.type === "player") {
       const i = players.findIndex(p => p.name === open.name);
       const v = p => p && { type: "player", name: p.name };
@@ -1419,7 +1442,7 @@ const DATA = /*DATA*/null;
   function place() {
     const a = around(), game = open.type === "game";
     $("panel-place").textContent = a.label;
-    for (const [id, target, label] of [["go-prev", a.prev, game ? "Previous game (newer)" : "Previous player"], ["go-next", a.next, game ? "Next game (older)" : "Next player"]]) {
+    for (const [id, target, label] of [["go-prev", a.prev, game ? "Previous game (newer)" : "Previous " + open.type], ["go-next", a.next, game ? "Next game (older)" : "Next " + open.type]]) {
       const b = $(id);
       b.setAttribute("aria-label", label); b.title = label;
       b.setAttribute("aria-disabled", String(!target));
@@ -1428,7 +1451,7 @@ const DATA = /*DATA*/null;
   function step(way) { const v = around()[way]; if (v) go(v, true); }
 
 
-  const cardOf = v => v && (v.type === "game" ? gameCards.get(v.id) : playerCards.get(v.name));
+  const cardOf = v => v && (v.type === "game" ? gameCards.get(v.id) : v.type === "habit" ? habitCards.get(v.key) : playerCards.get(v.name));
 
   function modal() {
     const full = Boolean(open) && narrow.matches;
@@ -1464,6 +1487,13 @@ const DATA = /*DATA*/null;
       $("panel-sub").textContent = `${show(g.when)}, ${length(g)}`;
       document.title = `${show(g.headline)}, flex review`;
       body.replaceChildren(...gamePage(g, v.who));
+      body.tabIndex = 0;
+    } else if (v.type === "habit") {
+      const x = habits_.find(y => y.key === v.key);
+      $("panel-name").textContent = x.value ? x.title : x.label;
+      $("panel-sub").textContent = x.value ? `${x.value} ${x.label}` : x.title;
+      document.title = `${x.title}, flex review`;
+      body.replaceChildren(...x.body());
       body.tabIndex = 0;
     } else {
       const p = players.find(x => x.name === v.name);
