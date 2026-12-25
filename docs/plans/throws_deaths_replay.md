@@ -29,3 +29,17 @@ They describe our games. They are not tests and don't show a cause. No new downl
 
 - All ten players move between the positions Riot saves once a minute. In between is a straight line, so it is a guess, and the page says so. A death is shown at its real time and place.
 - No numbers are added. It shows the win chance the page already has.
+
+## Pro twin
+
+Added the same evening at the owner's request, so each player knows which pro to look up. Written before any match was seen. It shows names only, no links.
+
+- **Style** is six numbers for a role: CS a minute, CS at 15, deaths before 15, deaths, share of the team's kills, and vision a minute. Supports are compared without the CS numbers.
+- Nobody in Gold matches a pro in level, so each number is first compared with the player's own surroundings: ours with everyone in that role in our games (both teams), a pro's with all pros in that role
+  in the same league. Someone who farms more than the others in Gold is matched with a pro who farms more than other pros.
+- Champions shape these numbers, so this says how two players come out, not why.
+- **Pros** are players in the LCK, LPL, LEC, LCS, LCP and CBLOL and at international events in 2026 with at least 20 games in the role (Oracle's Elixir).
+- **The twin** is the closest pro who also played at least one of our player's champions, in the same role, at least 3 times. A player needs 10 games in their main role.
+- **Who to watch on each champion:** for up to five of our player's most played champions (at least 2 games with the team, in that role), the closest pro with at least 3 games on it. If none has 3,
+  the one with the most games. If nobody played it, the page says so.
+- What the twin has in common: the one or two numbers where both lean the same way the most.
