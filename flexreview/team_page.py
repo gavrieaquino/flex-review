@@ -12,6 +12,7 @@ Run:  .venv/Scripts/python.exe -m flexreview.team_page      writes reports/priva
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import json
 import math
@@ -31,6 +32,7 @@ from flexreview.research.draft import KNOWN, NEW, key_of, wrong
 from flexreview.team_summary import COLUMNS, aim, compare, pattern
 from flexreview.timeline import ROLES, read
 
+FONTS = "/*FONTS*/"  # where the fonts go
 SLOT = "/*DATA*/null"  # where the data goes in the template
 FIRSTS = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron")
 RANGE = ("points", "low", "high", "games")
@@ -290,12 +292,19 @@ def wards(root: Path) -> dict | None:
     return {**found, "outlines": outlines(bushes)} if found and bushes else None
 
 
+def fonts() -> str:
+    """The page's own fonts, inside the page, so nothing is fetched from anywhere. Both are free (OFL, see flexreview/fonts)."""
+    face = "@font-face {{ font-family: {}; font-weight: {}; src: url(data:font/woff2;base64,{}) format('woff2'); }}"
+    files = sorted(Path(__file__).with_name("fonts").glob("*.woff2"))
+    return "\n".join(face.format(*f.stem.split("-"), base64.b64encode(f.read_bytes()).decode()) for f in files)
+
+
 def page(data: dict, template: str) -> str:
     """The template with the data in it. Every `<` in the data is escaped, so no name can close the script tag or open a comment."""
     if SLOT not in template:
         raise ValueError(f"the template has no {SLOT} for the data to go in")
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    return template.replace(SLOT, text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+    return template.replace(FONTS, fonts()).replace(SLOT, text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
 def main() -> None:

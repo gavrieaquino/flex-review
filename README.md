@@ -105,7 +105,8 @@ the timelines that `fetch_pro` downloads.
 ## License
 
 The code is under the [MIT License](LICENSE). Champion art and the map in the samples belong to Riot Games, and the match data belongs
-to its sources, so the license doesn't cover those.
+to its sources, so the license doesn't cover those. The fonts Anton and Barlow are under
+the SIL Open Font License, in `flexreview/fonts`.
 
 flex-review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved
 in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered

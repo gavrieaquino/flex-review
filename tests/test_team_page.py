@@ -206,6 +206,11 @@ def test_a_half_written_file_counts_as_missing(tmp_path):
     assert "pairs" not in team_page.optional(tmp_path, {}) and not team_page.optional(tmp_path, {})["show_overall"]
 
 
+def test_the_fonts_are_inside_the_page():
+    css = team_page.fonts()
+    assert css.count("@font-face") == 3 and "font-family: Anton; font-weight: 400" in css and "http" not in css
+
+
 def test_a_missing_template_is_said_plainly(monkeypatch, tmp_path):
     monkeypatch.setattr(team_page, "__file__", str(tmp_path / "team_page.py"))
     with pytest.raises(SystemExit, match="template is missing"):

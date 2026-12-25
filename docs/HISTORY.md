@@ -306,4 +306,4 @@ The owner still found the page clunky, so it was checked against published guida
   new page by itself. It waits while someone is using it. The Update button checks at once, then every 5 seconds for 5 minutes. This is the only thing the page asks a server for, and only its own.
 - **Habits page:** a card for each finding with one number, opening at the side like a game, instead of five open charts. Four side facts were dropped from the page: the lead chart for teams we play, how often we took a dragon or Baron with more players there,
   being caught alone by role, and the blue bars. The numbers behind them have not changed.
-- **One look:** Habits and the draft room now match Home and Games. A red "!" marks what needs attention.
+- **One look:** Habits and the draft room now match Home and Games. A red "!" marks what needs attention. The owner then picked look A of three: blue-black and cool white, with the fonts Anton and Barlow built into the page.
