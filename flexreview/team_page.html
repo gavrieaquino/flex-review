@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Flex review</title>
 <style>
 /* Worlds broadcast look. The page is black and white: a win is white, a loss is black. Colour is for champion art, and for blue and red where they mean
@@ -1493,13 +1493,19 @@ const DATA = /*DATA*/null;
   });
 
   try { history.scrollRestoration = "manual"; } catch { /* not allowed in some file viewers */ }
-  // New games come in by themselves, so an old copy loads itself again. Never while a game, a player or the draft room is open.
-  const loaded = Date.now(), OLD = 30 * 60_000;
-  let touched = Date.now();
-  for (const e of ["pointerdown", "keydown", "scroll"]) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
-  const again = () => { if (/^http/.test(location.protocol) && !open && view !== "draft" && !document.hidden && navigator.onLine && Date.now() - loaded > OLD) location.reload(); };
-  document.addEventListener("visibilitychange", again);
-  setInterval(() => { if (Date.now() - touched > OLD) again(); }, 60_000);
+  // On the website, a small file says when the newest page was made. When it is not this one, load the new page by itself, back where you were.
+  // It waits while you are touching the page, watching a replay or have a draft filled in.
+  let touched = Date.now(), newer = false;
+  for (const e of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
+  const busy = () => Date.now() - touched < 10_000 || (playing && playing.busy()) || (view === "draft" && [...table_.us, ...table_.them].some(Boolean));
+  async function look() {
+    if (document.hidden) return;
+    try {
+      if (!newer) { const got = await fetch("/version.txt", { cache: "no-store" }); newer = got.ok && ![DATA.made, ""].includes((await got.text()).trim()); }
+      if (newer && !busy()) location.reload();
+    } catch { /* offline, or the login has run out: try again later */ }
+  }
+  if (/^http/.test(location.protocol)) { setInterval(() => { if (newer) look(); }, 5_000); setInterval(look, 60_000); document.addEventListener("visibilitychange", look); }
   buildPage();
   const start = fromHash(location.hash);
   turnTo(viewOf(start));
