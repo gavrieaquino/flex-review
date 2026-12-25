@@ -21,7 +21,7 @@ from pathlib import Path
 from flexreview import patterns, streak
 from flexreview.farm import farm
 from flexreview.game_report import prepare
-from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
+from flexreview.moments import clock, death_runs, first_to_watch, player_lines, score, verdict
 from flexreview.paths import ROOT
 from flexreview.players import FEWER, SHORT, arrow_count, game_rows
 from flexreview.poster import ROLE_NAMES, Art, headline, spread
@@ -153,7 +153,7 @@ def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict, dr
         stats = [{**{k: t[k] for k in ("label", "you", "pro", "usual", "shade", "far")}, "at": round(float(t["at"]), 1),
                   "usual_at": None if t["usual_at"] is None else round(float(t["usual_at"]), 1)} for t in p["table"]]
         people.append({"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "kda": [line["kills"], line["deaths"], line["assists"]], "gold15": line["gold15"],
-                       "good": p["good"], "work": [{"title": a, "text": b, "tip": c} for a, b, c in p["work"]], "stats": stats, "farm": fed[i]})
+                       "good": p["good"], "work": [{"title": a, "text": b, "tip": c} for a, b, c in p["work"]], "stats": stats, "farm": fed[i], "tilt": death_runs(g, us + i + 1)})
     return {"id": number, "win": info["win"], "when": info["when"], "minutes": round(info["minutes"]), "headline": " ".join(headline(info["win"], d["wc"], info["minutes"])),
             "score": [list(row) for row in score(g, us == 0)],
             "team": [{"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "mine": bool(info["roster"][i])} for i in range(5)], "against": champs[5 - us:][:5],
@@ -221,7 +221,7 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": patterns.collect(ready, done, tests.get("setup"), practice), "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
+            "wards": tests.get("wards"), "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": patterns.collect(ready, done, tests.get("setup"), practice), "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
 
 
 def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
@@ -268,7 +268,7 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
     room = load(root / "data" / "draft" / "room.json")
     if room.get("show") is True:  # only once its percentage passed: draft_room.judge_again
         out["room"] = room
-    out |= {"farm": load(root / "data" / "farm.json") or None, "farm_test": load(root / "reports" / "results" / "farm.json") or None, "tilt": load(root / "data" / "tilt.json") or None}
+    out |= {"wards": load(root / "reports" / "results" / "pro_wards.json") or None, "farm": load(root / "data" / "farm.json") or None, "farm_test": load(root / "reports" / "results" / "farm.json") or None, "tilt": load(root / "data" / "tilt.json") or None}
     out["streak"] = streak.streak(load(root / "data" / "streak.json"))
     out["setup"] = load(root / "reports" / "results" / "pro_setup.json")
     m = load(root / "data" / "draft" / "matchups.json")

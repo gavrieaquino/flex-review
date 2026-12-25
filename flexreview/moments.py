@@ -163,6 +163,24 @@ def player_lines(g: dict, blue: bool) -> list[dict]:
     return out
 
 
+WARN = 3  # deaths in a row with no kill or assist in between before the page shows a tilt warning
+
+
+def death_runs(g: dict, player: int) -> dict:
+    """Every death of one player (1-10) as [second, how many in a row it makes], and the seconds of their kills and assists, which reset the count."""
+    deaths, helped, run = [], [], 0
+    for k in sorted(g["kills"], key=lambda k: k[0]):
+        if k[2] == player:
+            run += 1
+            deaths.append([round(k[0]), run])
+        elif k[1] == player or player in k[3]:
+            run = 0
+            helped.append(round(k[0]))
+    worst = max((d[1] for d in deaths), default=0)
+    end = next((i for i, d in enumerate(deaths) if d[1] == worst), 0)
+    return {"deaths": deaths, "helped": helped, "worst": worst, "from": clock(deaths[end - worst + 1][0]) if worst else None, "to": clock(deaths[end][0]) if worst else None, "warn": worst >= WARN}
+
+
 def score(g: dict, blue: bool) -> list[tuple[str, int, int]]:
     """Kills, towers, dragons and Barons, us and them."""
     us, mine = (0, 100) if blue else (5, 200)

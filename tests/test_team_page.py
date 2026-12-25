@@ -49,7 +49,7 @@ LOOP = {"habit": "cs15", "name": "CS at 15 minutes", "now": 102.21, "target": 10
 
 def test_the_shape_is_the_one_in_the_plan():
     d = data([game(n, blue=n % 3 > 0) for n in range(9)], LOOP)
-    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room", "pro", "patterns", "streak", "tilt", "farm"}
+    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room", "pro", "patterns", "streak", "tilt", "farm", "wards"}
     assert d["made"] == "24 December 2026, 03:20" and d["record"] == {"games": 9, "wins": 5, "losses": 4, "last": [5, 9]}
     assert set(d["practice"]) == {"name", "sentence", "start", "target", "level", "played", "of", "verdict", "tip"} and d["practice"]["start"] == 102
     assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions"))}
@@ -63,7 +63,7 @@ def test_the_shape_is_the_one_in_the_plan():
             assert all(set(p) == {"champ", "us", "x", "y"} and 0 <= p["x"] <= 100 and 0 <= p["y"] <= 100 for p in x["map"]["people"])
             assert sum(p["us"] for p in x["map"]["people"]) == 5 and all(set(k) == {"us", "x", "y"} for k in x["map"]["deaths"])
         for p in g["players"]:
-            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
+            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm", "tilt"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
             assert all(set(s) == {"label", "you", "pro", "usual", "shade", "far", "at", "usual_at"} for s in p["stats"])
         assert all(set(h) == {"label", "us", "them", "typical", "shade"} for h in g["habits"]) and all(set(f) == {"label", "us", "pro"} for f in g["firsts"])
     assert any(g["swings"] for g in d["games"]) and data([game(0)])["practice"] is None

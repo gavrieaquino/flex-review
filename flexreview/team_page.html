@@ -261,6 +261,36 @@ figcaption { margin-top: 6px; }
 #recap { margin-top: 24px; }
 .note { margin-top: 8px; }
 
+/* Pro wards */
+.ward-picks { display: flex; flex-wrap: wrap; gap: 12px; }
+.ward-picks .choices { max-width: 100%; }
+.ward-picks button[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: 600; }
+@container (max-width: 560px) { .ward-picks .choices { width: 100%; } .ward-picks .choices button { flex: 1 1 auto; min-width: 0; padding-inline: 4px; } }
+.ward-list li { padding: 10px 0; border-top: 1px solid var(--line); }
+.ward-list + p { margin-top: 10px; }
+.map.wards { max-width: 560px; }
+.map.wards .ground { filter: grayscale(1) contrast(1.15) brightness(.5); }
+
+/* Tilt warning */
+.tilts li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.tilts li > span { grid-column: 2; }
+.tilt-name { display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0; padding: 0; background: none; border: 0; text-align: left; font-size: var(--small-size); }
+.tilt-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tilts .warn .tilt-name { color: var(--bad); font-weight: 600; }
+.tilt-line { position: relative; height: 22px; margin-inline: 7px; }
+.tilt-line::before { content: ""; position: absolute; top: 10px; left: -7px; right: -7px; height: 1px; background: var(--line); }
+.tilt-line i { position: absolute; }
+.tilt-line .chain { top: 9px; height: 3px; background: var(--muted); }
+.tilt-line .chain.hot { background: var(--bad); top: 8px; height: 5px; }
+.tilt-line .death { top: 4px; margin-left: -7px; }
+.tilt-line .helped { top: 5px; }
+.death { display: inline-block; width: 14px; height: 14px; background: var(--bg); border: 2px solid var(--muted); border-radius: 50%; }
+.death.warm { border-color: var(--bad); }
+.death.hot { background: var(--bad); border-color: var(--bad); }
+.helped { display: inline-block; width: 2px; height: 12px; background: var(--good); }
+.tilt-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; }
+.tilt-key span { display: inline-flex; align-items: center; gap: 8px; }
+
 /* Patterns */
 .lead { max-width: 70ch; margin-bottom: 20px; }
 .nowrap { white-space: nowrap; }
@@ -484,6 +514,8 @@ const DATA = /*DATA*/null;
     room: `Side, champion strength, and the role, damage and tank checks added together. Learned from ${NEAR} It passed on a second try and names the winner about 56% of the time.`,
     side: `How often each side won in ${NEAR}`,
     strength: `How much each champion adds or costs, ours minus theirs, from ${NEAR} An empty seat counts as the usual pick there.`,
+    wards: DATA.wards ? `${count(DATA.wards.games)} pro games from 2026 (Leaguepedia). Riot saves when a ward is placed, but not where, so this uses the wards placed within 3 seconds of a saved player position. Blue trinkets are thrown from far away, so they have no map.` : "",
+    tiltwatch: "Riot's match data for this game. It counts each player's deaths in a row with no kill or assist in between, and turns red at three. It shows what happened, not how anyone felt: some runs come from a losing game or from being hunted.",
     farm: `Usual numbers: ${NEAR} CS is compared at the last full minute. "The other three" are the lanes and the jungle, without the support. It is a sum, so it can't show who took which wave. Damage is to champions only: it misses towers, tanking and protecting others.`,
     tilt: `${OURS}. Each player's deaths are compared with the same number of deaths at random times in the same game, more often at minutes and win chances where players die more. "Again soon" is within 3 minutes of coming back.`,
     farmtest: DATA.farm ? `${count(DATA.farm.games)} Ranked Flex games near our rank, at minute ${DATA.farm.minute}, with gold, XP, towers, dragons and Baron held level for both teams. The line is the range the true number is likely in. A link, not proof.` : "",
@@ -811,10 +843,33 @@ const DATA = /*DATA*/null;
           h("span", { class: "num small" }, `${signed(e.points)} points of win chance`))))),
       h("p", { class: "small muted" }, "Left of the middle line is worse, right is better. Each game shows its own farm under Players."));
   }
+  function wardSection(w) {
+    const at = { side: "blue", role: "sup", kind: "control", time: "later" }, box = h("div", { id: "wards" });
+    const ROLES_ = [["top", "Top"], ["jng", "Jungle"], ["mid", "Mid"], ["bot", "Bot"], ["sup", "Support"]], SIDES = [["blue", "Blue side"], ["red", "Red side"]];
+    const KINDS_ = [["trinket", "Trinket"], ["control", "Control ward"], ["item", "Support item"]], TIMES = [["lane", "First 14 minutes"], ["later", "After that"]];
+    const key = (a = at) => [a.side, a.role, a.kind, a.time].join("|"), has = a => Boolean(w.maps[key(a)]);
+    // Some pairs have too few wards, such as support trinkets later on. Pick the nearest choice that has a map.
+    const settle = first => { if (has(at)) return; for (const [kind] of KINDS_) for (const [time] of TIMES) for (const keep of [true, false]) { const a = { ...at, kind: first === "kind" || keep ? at.kind : kind, time: first === "time" || !keep ? at.time : time }; if (has(a)) { Object.assign(at, a); return; } } for (const [kind] of KINDS_) for (const [time] of TIMES) if (has({ ...at, kind, time })) { Object.assign(at, { kind, time }); return; } };
+    const buttons = (what, label, all) => h("div", { class: "choices", role: "group", "aria-label": label }, all.filter(([k]) => k !== "item" || at.role === "sup").map(([k, text]) => h("button", { type: "button", "aria-pressed": String(at[what] === k), "data-pick": what + k, on: { click() { at[what] = k; if (at.role !== "sup" && at.kind === "item") at.kind = "control"; settle(what); draw(); box.querySelector(`[data-pick="${what + at[what]}"]`).focus({ preventScroll: true }); } } }, text)));
+    const each = kind => w.each[`${at.role}|${kind}`] || 0;
+    function draw() {
+      const m = w.maps[key()] || { n: 0, spots: [] }, role = ROLES_.find(r => r[0] === at.role)[1].toLowerCase();
+      box.replaceChildren(
+        h("div", { class: "ward-picks" }, buttons("role", "Role", ROLES_), buttons("side", "Side", SIDES), buttons("kind", "Kind of ward", KINDS_), buttons("time", "Time", TIMES)),
+        h("div", { class: "columns two" },
+          h("div", { class: "map pros wards", role: "img", "aria-label": "Map of the usual ward spots. The list beside it says the same." }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null,
+            m.spots.map((s_, i) => h("div", { class: "spot main", style: { left: within(s_.x, 5, 95) + "%", top: within(s_.y, 5, 95) + "%" } }, h("b", { class: "num", style: { width: 24 + 5 * Math.sqrt(s_.share) + "px", height: 24 + 5 * Math.sqrt(s_.share) + "px" } }, i + 1)))),
+          h("div", { role: "status" }, h("h4", null, `Where the ${role} stands to place it`), m.spots.length ? h("ol", { class: "ward-list" }, m.spots.map((s_, i) => h("li", { class: "row" }, h("span", null, h("strong", { class: "num" }, i + 1 + ". "), cap(s_.name)), h("strong", { class: "num" }, Math.round(s_.share) + "%")))) : h("p", { class: "muted" }, "Too few wards to show."),
+            h("p", { class: "small muted" }, `From ${count(m.n)} wards. The other ${Math.round(100 - m.spots.reduce((a, s_) => a + s_.share, 0))}% are spread out.`),
+            h("p", { class: "small muted" }, `Per game, a pro ${role} places ${each("control")} control wards, ${each("trinket")} yellow trinkets and ${each("blue")} blue trinkets${at.role === "sup" ? `, and ${each("item")} from the support item` : ""}.`))));
+    }
+    settle(); draw();
+    return h("section", null, h("h2", null, "Where pros ward", why("wards")), h("p", { class: "lead" }, "Bigger circles are used more often. Spots are where the player stood, so the ward is close by, not exactly there."), box);
+  }
   function patternSections() {
     const d = DATA.patterns || {}, all = list(d.sessions);
     if (!all.length) return h("section", null, h("h2", null, "Patterns"), h("p", { class: "muted" }, "No games yet."));
-    return [sessionSection(all), lossSection(list(d.losses)), list(d.setups).length ? h("section", null, h("h2", null, "Before dragon and Baron", why("setups")), h("p", { class: "lead" }, "Each number is how many of the five players are in that place on average. The dashed ring is the area that counts as being there. Our base is always bottom left."), d.setups.map(setupBlock)) : null, DATA.farm ? farmTestSection(DATA.farm) : null, DATA.tilt ? tiltSection(DATA.tilt) : null].filter(Boolean);
+    return [sessionSection(all), lossSection(list(d.losses)), list(d.setups).length ? h("section", null, h("h2", null, "Before dragon and Baron", why("setups")), h("p", { class: "lead" }, "Each number is how many of the five players are in that place on average. The dashed ring is the area that counts as being there. Our base is always bottom left."), d.setups.map(setupBlock)) : null, DATA.wards ? wardSection(DATA.wards) : null, DATA.farm ? farmTestSection(DATA.farm) : null, DATA.tilt ? tiltSection(DATA.tilt) : null].filter(Boolean);
   }
 
   /* Win chance chart */
@@ -871,6 +926,20 @@ const DATA = /*DATA*/null;
   }
 
   /* Game panel */
+  // Each death in a row without a kill or assist gets redder. From the third on it is a warning.
+  function tiltWatch(g) {
+    const ps = list(g.players).filter(p => p.tilt), end = Math.max(1, (list(g.chance).length - 1) * 60, ...ps.flatMap(p => p.tilt.deaths.map(d => d[0]))), X = t => 100 * t / end + "%";
+    if (!ps.length) return null;
+    return section(["Tilt warning", why("tiltwatch")], h("ul", { class: "tilts" }, ps.map((p, n) => {
+      const t = p.tilt, d = t.deaths;
+      return h("li", { class: t.warn ? "warn" : null }, h("button", { type: "button", class: "tilt-name", on: { click() { wanted = p.name; go({ ...open, tab: "players", who: n }, true); $("panel-body").scrollTop = 0; } } }, face(p.champ, true), h("span", null, show(p.name))),
+        h("div", { class: "tilt-line", role: "img", "aria-label": d.length ? `${show(p.name)} died at ${d.map(x => Math.floor(x[0] / 60) + ":" + String(x[0] % 60).padStart(2, "0")).join(", ")}.` : `${show(p.name)} never died.` },
+          t.helped.map(x => h("i", { class: "helped", style: { left: X(x) } })),
+          d.map((x, i) => x[1] > 1 ? h("i", { class: "chain" + (x[1] > 2 ? " hot" : ""), style: { left: X(d[i - 1][0]), width: 100 * (x[0] - d[i - 1][0]) / end + "%" } }) : null),
+          d.map(x => h("i", { class: "death" + (x[1] > 2 ? " hot" : x[1] > 1 ? " warm" : ""), style: { left: X(x[0]) } }))),
+        h("span", { class: "small " + (t.warn ? "tag bad" : "muted") }, t.warn ? `${t.worst} deaths in a row, ${t.from} to ${t.to}` : t.worst > 1 ? `At most ${t.worst} in a row` : d.length ? "Never two in a row" : "No deaths"));
+    })), h("p", { class: "tilt-key small muted" }, h("span", null, h("i", { class: "death" }), "Death"), h("span", null, h("i", { class: "death hot" }), "Third or later in a row"), h("span", null, h("i", { class: "helped" }), "Kill or assist, which resets it")));
+  }
   function overview(g) {
     const swings = inOrder(g), firsts = list(g.firsts);
     return [
@@ -885,6 +954,7 @@ const DATA = /*DATA*/null;
           m.querySelector("h4").focus({ preventScroll: true });
         } } }, h("strong", { class: "badge " + (x.good ? "good" : "bad") }, number), h("span", null, show(x.title)), h("span", { class: "num small muted" }, `${percent(x.before)} to ${percent(x.after)}`))))
           : h("p", { class: "muted" }, "There were no big swings.")),
+      tiltWatch(g),
       section(["Who got there first", why("firsts")], firsts.length ? h("table", null, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "Objective")), h("th", { scope: "col" }, "This game"), h("th", { scope: "col" }, "Pro teams that get it win"))),
         h("tbody", null, firsts.map(f => h("tr", null, h("th", { scope: "row" }, show(f.label)), h("td", null, f.us == null ? "Nobody" : h("span", { class: "tag " + (f.us ? "good" : "bad") }, f.us ? "Us" : "Them")), h("td", null, percent(f.pro)))))) : h("p", { class: "muted" }, "Nothing to show for this game."))
     ];
@@ -966,6 +1036,7 @@ const DATA = /*DATA*/null;
         h("p", null, `${cap(p.role)}, ${show(p.champ)}`),
         h("p", { class: "num" }, list(p.kda).length === 3 ? `${p.kda[0]} kills, ${p.kda[1]} deaths, ${p.kda[2]} assists. ` : "",
           p.gold15 == null ? "" : isNum(p.gold15) ? `Gold against their opponent at 15 minutes: ${p.gold15 > 0 ? "+" : ""}${Math.round(p.gold15).toLocaleString("en")}.` : `Gold against their opponent at 15 minutes: ${p.gold15}.`, why("player"))),
+      p.tilt && p.tilt.warn ? h("p", { class: "tag bad" }, `Tilt warning: ${p.tilt.worst} deaths in a row from ${p.tilt.from} to ${p.tilt.to}, with no kill or assist in between.`) : null,
       farmSection(p),
       section(["Went well", why("work")], good.length ? h("ul", { class: "bullets" }, good.map(x => h("li", null, cap(x)))) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
       section(["What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),

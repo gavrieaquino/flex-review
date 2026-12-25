@@ -236,3 +236,12 @@ The owner asked how to measure tilt. The rules were committed before the run (`d
   After two losses in a row we won 9 of 12.
 - A death chain effect above about 2 points can be ruled out here. A small carry-over between games can't, with only 85 pairs.
 - The first run stopped while saving, before showing any result. It was fixed and run again with the same random seed, so it is the same single test.
+
+## 2026-12-25 · Entry 22: a tilt warning in each game, and where pros ward
+
+Both asked for by the owner.
+
+- **Tilt warning:** each game shows every player's deaths on a line. Deaths in a row with no kill or assist in between get redder, and the third turns it into a warning.
+  Three was chosen after counting: 30% of player-games reach it, 13% reach four. It describes one game. Entry 21 still stands: over all games, deaths don't bunch up more than chance explains.
+- **Where pros ward:** the ward times in the 1,768 pro timelines match Oracle's Elixir's official counts for every role. Riot saves no ward locations, so only wards placed within 3 seconds of a saved
+  player position are used, about 1 in 10. The spots are where the player stood. Blue trinkets have no map, because they are thrown from far away.

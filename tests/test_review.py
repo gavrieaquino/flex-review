@@ -7,7 +7,7 @@ from flexreview import pull_stack
 from flexreview.find_roster import regulars
 from flexreview.game_report import prepare
 from flexreview.measure import MEASURES, alone, measure, state, swap_minute, win_chance
-from flexreview.moments import first_to_watch, last_fight, moments, name_last, pick, player_lines, score, verdict
+from flexreview.moments import death_runs, first_to_watch, last_fight, moments, name_last, pick, player_lines, score, verdict
 from flexreview.players import advice, arrow_count, breakdown, numbers
 from flexreview.poster import poster, review, spread
 from flexreview.pull_stack import POSITIONS, keep, player_order
@@ -287,3 +287,10 @@ def test_mastery_is_saved_as_points_without_ids(monkeypatch, tmp_path):
     pull_stack.add_draft(f, m, "k")
     got = read(f)["draft"]["players"]
     assert len(got) == 10 and [x[1] for x in got].count(5000) == 9 and [x[1] for x in got].count(None) == 1 and "secret" not in str(read(f))
+
+
+def test_deaths_in_a_row_reset_on_a_kill_or_assist():
+    g = {"kills": [[900, 9, 1, [], 0, 0], [100, 6, 1, [], 0, 0], [200, 6, 1, [], 0, 0], [300, 2, 6, [1], 0, 0], [400, 6, 1, [], 0, 0], [500, 7, 1, [], 0, 0]]}
+    t = death_runs(g, 1)
+    assert t["deaths"] == [[100, 1], [200, 2], [400, 1], [500, 2], [900, 3]] and t["helped"] == [300] and (t["worst"], t["from"], t["to"], t["warn"]) == (3, "6:40", "15:00", True)
+    assert death_runs(g, 2) == {"deaths": [], "helped": [300], "worst": 0, "from": None, "to": None, "warn": False}
