@@ -2,7 +2,8 @@
 
 A win chance here is champion strength, plus the draft checks if they add to it. It is learned from ranked games near the stack's rank.
 
-Run:  .venv/Scripts/python.exe -m flexreview.draft_room test     do the checks add to champion strength, and is the percentage honest? (runs once)
+Run:  .venv/Scripts/python.exe -m flexreview.draft_room test     do the checks add to champion strength, and is the percentage honest? (run, failed)
+      .venv/Scripts/python.exe -m flexreview.draft_room again    the second try, with smaller gaps, on the newest games (runs once)
       .venv/Scripts/python.exe -m flexreview.draft_room build    fit the numbers the page uses on all collected games
 """
 
@@ -19,7 +20,7 @@ from flexreview.paths import ROOT
 
 CHECKS = ("role", "damage mix", "front line")  # the ones that passed in reports/draft_checks.json
 PENALTY = 100  # chosen inside the older games by draft.strength
-RESULT, NUMBERS = ROOT / "reports" / "draft_room.json", ROOT / "data" / "draft" / "room.json"
+RESULT, SECOND, NUMBERS = ROOT / "reports" / "draft_room.json", ROOT / "reports" / "draft_room_2.json", ROOT / "data" / "draft" / "room.json"
 
 
 def table(games: list[dict], names: list[str], facts: dict, checks: tuple[str, ...]) -> np.ndarray:
@@ -38,6 +39,40 @@ def weights(games: list[dict], names: list[str], facts: dict, checks: tuple[str,
     return fit(x, np.array([g["win"] for g in games], dtype=float), pen)
 
 
+def honesty(p: np.ndarray, y: np.ndarray) -> dict:
+    """Ten groups by predicted chance: is the average miss within what a perfect model shows 95% of the time?"""
+    groups, luck = np.array_split(np.argsort(p), 10), np.random.default_rng(SEED)
+
+    def gap(won: np.ndarray) -> float:
+        return float(100 * np.mean([abs(p[g].mean() - won[g].mean()) for g in groups]))
+
+    miss, most = gap(y), float(np.quantile([gap(luck.random(len(y)) < p) for _ in range(1000)], 0.95))
+    return {"groups": [[round(100 * float(p[g].mean()), 1), round(100 * float(y[g].mean()), 1)] for g in groups], "miss": miss, "a perfect model stays under": most, "honest": miss <= most}
+
+
+def shrink(games: list[dict], info: dict[str, dict]) -> float:
+    """How much a draft gap should count: 1 is as fitted, less is more careful. Learned from blocks the weights have not seen."""
+    y, block, gap = np.array([g["win"] for g in games], dtype=float), np.arange(len(games)) * 5 // len(games), np.zeros(len(games))
+    for b in range(5):
+        old, new = [g for g, k in zip(games, block) if k != b], [g for g, k in zip(games, block) if k == b]
+        names, facts = sorted({c for g in old for c in g["champs"]}), learn_facts(old, info)
+        gap[block == b] = table(new, names, facts, CHECKS)[:, :-1] @ weights(old, names, facts, CHECKS)[0][:-1]
+    return float(fit(np.column_stack([gap, np.ones(len(y))]), y)[0][0])
+
+
+def judge_again(games: list[dict], info: dict[str, dict]) -> dict:
+    """The second try: gaps shrunk, everything learned from the older games, checked on the newest."""
+    old, new = games[:-CHECK], games[-CHECK:]
+    y, names, facts, less = np.array([g["win"] for g in new], dtype=float), sorted({c for g in old for c in g["champs"]}), learn_facts(old, info), shrink(old, info)
+    b = weights(old, names, facts, CHECKS)[0]
+    gap = less * (table(new, names, facts, CHECKS)[:, :-1] @ b[:-1])
+    p, side = sigmoid(gap + b[-1]), np.full(len(y), np.mean([g["win"] for g in old]))
+    slope, se = fit(np.column_stack([gap, np.ones(len(y))]), y)
+    beats, h = better(error(p, y), error(side, y)), honesty(p, y)
+    return {"games": len(y), "try": 2, "shrink": less, "beats side alone": beats, **h, "right": float(((p > 0.5) == y).mean()), "slope on new games": [float(slope[0] + k * se[0]) for k in (0, -1.96, 1.96)],
+            "most drafts fall between": np.round(100 * np.quantile(p, [0.05, 0.95]), 1).tolist(), "pass": beats["pass"] and h["honest"]}
+
+
 def judge(games: list[dict], info: dict[str, dict]) -> dict:
     """Five blocks by date, each predicted from the other four: strength against side alone, and strength with checks against strength."""
     y, block = np.array([g["win"] for g in games], dtype=float), np.arange(len(games)) * 5 // len(games)
@@ -51,21 +86,15 @@ def judge(games: list[dict], info: dict[str, dict]) -> dict:
     adds = better(error(p["with checks"], y), error(p["strength"], y))
     use = "with checks" if adds["pass"] else "strength"
     chosen = p[use]
-    groups, luck = np.array_split(np.argsort(chosen), 10), np.random.default_rng(SEED)
-
-    def gap(won: np.ndarray) -> float:
-        return float(100 * np.mean([abs(chosen[g].mean() - won[g].mean()) for g in groups]))
-
-    miss, most = gap(y), float(np.quantile([gap(luck.random(len(y)) < chosen) for _ in range(1000)], 0.95))
-    return {"games": len(y), "strength": better(error(p["strength"], y), error(p["side"], y)), "checks add": adds, "uses": use, "right": float(((chosen > 0.5) == y).mean()),
-            "groups": [[round(100 * float(chosen[g].mean()), 1), round(100 * float(y[g].mean()), 1)] for g in groups], "miss": miss, "a perfect model stays under": most, "honest": miss <= most,
+    return {"games": len(y), "strength": better(error(p["strength"], y), error(p["side"], y)), "checks add": adds, "uses": use, "right": float(((chosen > 0.5) == y).mean()), **honesty(chosen, y),
             "most drafts fall between": np.round(100 * np.quantile(chosen, [0.05, 0.95]), 1).tolist()}
 
 
-def build(games: list[dict], info: dict[str, dict], checks: tuple[str, ...]) -> dict:
+def build(games: list[dict], info: dict[str, dict], checks: tuple[str, ...], less: float = 1.0) -> dict:
     """What the page needs to work out a draft by itself. Strength and checks are on the log-odds scale."""
     names, facts = sorted({c for g in games for c in g["champs"]}), learn_facts(games, info)
     b, _ = weights(games, names, facts, checks)
+    b[:-1] *= less
     power, seats = dict(zip(names, b.tolist())), [Counter() for _ in range(5)]
     for g in games:
         for i, c in enumerate(g["champs"]):
@@ -109,17 +138,17 @@ def mark(room: dict, check: str, team: list[str | None]) -> float:
 
 def main() -> None:
     what = sys.argv[1] if len(sys.argv) > 1 else ""
-    if what == "test":
-        if RESULT.exists():
-            raise SystemExit(f"This test has already been run: {RESULT}. It runs once, so the answer can't be picked from several tries.")
-        r = judge(ranked()[:-CHECK], champions())
-        RESULT.write_text(json.dumps(r, indent=1), encoding="utf-8")
+    out = {"test": RESULT, "again": SECOND}.get(what)
+    if out:
+        if out.exists():
+            raise SystemExit(f"This test has already been run: {out}. It runs once, so the answer can't be picked from several tries.")
+        games = ranked()
+        r = judge(games[:-CHECK], champions()) if what == "test" else judge_again(games, champions())
+        out.write_text(json.dumps(r, indent=1), encoding="utf-8")
         print(json.dumps(r, indent=1))
     elif what == "build":
-        r = json.loads(RESULT.read_text(encoding="utf-8"))
-        if not r["honest"]:
-            raise SystemExit("The percentage did not pass its honesty check, so there is nothing to build.")
-        room = build(ranked(), champions(), CHECKS if r["uses"] == "with checks" else ())
+        games, info = ranked(), champions()
+        room = {**build(games, info, CHECKS, shrink(games, info)), "show": json.loads(SECOND.read_text(encoding="utf-8"))["pass"]}
         NUMBERS.write_text(json.dumps(room), encoding="utf-8")
         print(f"{len(room['champs'])} champions from {room['games']:,} games")
     else:

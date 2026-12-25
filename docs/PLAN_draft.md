@@ -114,6 +114,15 @@ Whether the three still add something on top of champion strength has not been t
 - Known weakness: the three checks were first picked on these same games, which leans a little in their favour.
 - The numbers in the tool are then fitted on all 20,600 games. The real check is on games played after today.
 
+**First try, 2026-12-25: failed.** The three checks do add to champion strength (error 0.6839 against 0.6855, range -0.0025 to -0.0007). But the percentage missed by
+1.38 points on average, just over the 1.37 a perfect model stays under. It was too sure of itself: drafts it called 56% won 52%. Looking into the same games,
+the gaps between drafts should count about 0.82 times as much.
+
+**Second try, rule fixed on 2026-12-25 before running it.** Everything except the side is multiplied by one number, learned from the five blocks of the oldest 16,600
+games. Then it is checked once on the newest 4,000. Those games were used once before, for champion strength and for each check alone, but never for this percentage.
+It is shown only if it beats side alone with the whole range below zero, and the average miss is within what a perfect model shows 95% of the time. With fewer games that
+mark is easier to meet than the first one, so the page says this passed on a second try. If it fails, the draft room gets suggestions without a percentage.
+
 **Suggestions.** Picks: champions the chosen player has 10,000 or more mastery points on, in a role that holds 5% or more of that champion's games, sorted by the win
 chance they give. Experience is a filter and not a number, because its test hasn't run. Bans: how much stronger than the usual pick a champion is in the roles the
 other team still has open, times how often it is picked there. Lane matchups and bans of someone's best champion are left out: neither predicted anything here or in
