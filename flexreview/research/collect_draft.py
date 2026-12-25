@@ -20,7 +20,7 @@ from flexreview.pull_stack import FLEX, by_order, champion_points, riot
 from flexreview.research.collect_ranked import PART, PLATFORM, REGION, TRIES, Store, describe, ladder
 
 OUT = ROOT / "data" / "draft"
-DAY, EACH, WORKERS = 86400, 2, 16  # seconds; games per player; players read at once (riot() keeps to the limit)
+DAY, EACH, STEPS, WORKERS = 86400, 2, 3, 16  # seconds; games per player; how far to follow teammates and opponents; players read at once
 
 
 def draft_of(match: dict, tier: str, key: str) -> dict | None:
@@ -52,7 +52,7 @@ def read_player(tier: str, who: str, key: str, claim) -> list[tuple[str, dict | 
 
 def collect(want: int, key: str, store: Store) -> None:
     taken = store.seen | {f.name.split(".")[0] for f in (ROOT / "data" / "stack").glob("*.gz")}
-    lock = threading.Lock()
+    lock, asked = threading.Lock(), set()
 
     def claim(m: str) -> bool:
         with lock:
@@ -70,12 +70,16 @@ def collect(want: int, key: str, store: Store) -> None:
                 if empty > 6:  # everyone listed has been asked about today, several times over
                     print("stopping early: nobody new has played", flush=True)
                     break
+                asked.clear()
                 store.players = ladder(key)
                 store.flush()
             while store.players and len(busy) < WORKERS:
                 tier, who = store.players.pop()
+                if who in asked:
+                    continue
+                asked.add(who)
                 busy[pool.submit(read_player, tier, who, key, claim)] = tier
-            for f in wait(busy, return_when=FIRST_COMPLETED).done:
+            for f in wait(busy, return_when=FIRST_COMPLETED).done if busy else ():
                 tier = busy.pop(f)
                 for m, game, others in f.result():
                     if store.total >= want:
@@ -85,7 +89,7 @@ def collect(want: int, key: str, store: Store) -> None:
                         continue
                     empty = 0
                     store.new.append(game)
-                    if not tier.endswith("~"):  # the others in this game are active today, so ask about them next (one step only, marked ~)
+                    if tier.count("~") < STEPS:  # the others in this game are active today, so ask about them next. Each ~ is one step from the ranked list
                         store.players += [[tier + "~", p] for p in others]
                     if len(store.new) >= PART:
                         store.flush()

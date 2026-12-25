@@ -33,6 +33,10 @@ Riot gives lifetime mastery points for each player and champion, but only as the
 | The 20,600 being collected | None, champions are already saved | Champion strength and the draft checks |
 | 4,000 new ones with mastery for all ten players | About 45,000 calls, 15 hours, after the current run | Champion experience |
 
+**How players are found (changed 2026-12-25, before any results).** Only about 1 in 24 listed players has played flex in the last day, so the download starts from the ranked
+list and then asks about the others in each game it finds. It used to go one step from the list. From 1,969 drafts on it goes up to three, because one step gave 75 drafts an hour.
+The cost: more games share players, and a game can sit a little outside Gold to Emerald. A saved rank is the listed player's, with one ~ for each step away.
+
 Ids are used to ask for mastery and then dropped. No names or ids are saved with a game.
 
 ## Draft win chance: the test, fixed now

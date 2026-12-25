@@ -174,3 +174,24 @@ def test_each_server_is_paced_on_its_own(monkeypatch):
     for host in ("sea", "sg2"):
         at = sorted(t for h, t in calls if h == host)
         assert len(at) == 8 and at[-1] - at[0] >= 0.05 * 7 - 0.03  # never faster than the limit
+
+
+def test_players_are_followed_three_steps_and_asked_once(monkeypatch, tmp_path):
+    """Player n's only game also has player n + 1, so the chain from the listed player 0 ends three steps later."""
+    from flexreview.research.collect_ranked import Store, load_all
+
+    asked = []
+
+    def riot(host, path, key, **_):
+        if path.endswith("/ids"):
+            asked.append(int(path.split("/")[-2]))
+            return [f"g{asked[-1]}"]
+        n = int(path.rsplit("g", 1)[1])
+        return {"info": {"participants": [{"puuid": str(n)}, {"puuid": str(n + 1)}]}}
+
+    monkeypatch.setattr(cd, "riot", riot)
+    monkeypatch.setattr(cd, "ladder", lambda key: [["GOLD", "0"], ["GOLD", "0"]])
+    monkeypatch.setattr(cd, "draft_of", lambda match, tier, key: {"tier": tier, "patch": "16.24"})
+    cd.collect(99, "k", Store(tmp_path, "k"))
+    assert [g["tier"] for g in load_all(tmp_path)] == ["GOLD", "GOLD~", "GOLD~~", "GOLD~~~"]
+    assert asked[:4] == [0, 1, 2, 3] and set(asked[4:]) == {0}  # later rounds only ask the list again

@@ -258,6 +258,9 @@ The owner found the page confusing, with too many things to click and too many s
 
 ## 2026-12-25 · Entry 24: the draft download reads several players at once
 
-It was getting about 75 drafts an hour. Riot counts calls separately for each server, 100 every 2 minutes, but the script made one call at a time across two servers and used
-about a quarter of each. It now reads 16 players at once and keeps to the limit on each server. Which players and games are chosen has not changed, so the rules in
-`docs/plans/draft.md` still hold. No results were looked at.
+It was getting about 75 drafts an hour, for two reasons. No results were looked at.
+
+- **One call at a time.** Riot counts calls separately for each server, 100 every 2 minutes, and the script used about a quarter of each. It now reads 16 players at once within the limit.
+  On its own this helped little.
+- **Most calls found nobody.** In a sample of 24 listed players, 1 had played flex in the last day. The others in a fresh game are active, so they are now followed up to three steps from the
+  ranked list, not one, and nobody is asked twice. This changes which games are picked, so it is written into `docs/plans/draft.md` with what it costs.
