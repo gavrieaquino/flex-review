@@ -95,3 +95,5 @@ The page does the same sums as `draft_room.chance`.
 
 **Draft room, 26 December 2026.** The owner asked to fill it in from a screenshot, so it can now be used in champion select as well as after a game. It still shows several choices and never one answer,
 and it reads champions only, never names, because Riot hides some of those. The picture is read inside the page and is not sent or saved.
+
+**Habits page, 26 December 2026.** The owner found it too much to read, so it is now a list. A row is one finding and one number, and the charts are inside it, one row open at a time. What isn't a finding (last session, pro wards, tilt) sits below in smaller rows.
