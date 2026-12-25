@@ -1,6 +1,7 @@
 """Checks on the draft review with made-up drafts where the answer is known."""
 
 import time
+import types
 
 import numpy as np
 
@@ -126,3 +127,50 @@ def test_a_test_runs_once(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["draft", "checks"])
     with pytest.raises(SystemExit, match="already been run"):
         d.main()
+
+
+def test_drafts_are_read_side_by_side_without_repeats(monkeypatch, tmp_path):
+    """Forty players share twenty games: each game is kept once, the target is met exactly and nothing is asked for twice."""
+    from flexreview.research.collect_ranked import Store, load_all
+
+    asked = []
+
+    def riot(host, path, key, **_):
+        time.sleep(0.002)
+        if path.endswith("/ids"):
+            n = int(path.split("/")[-2])
+            return [f"g{n % 20}", f"g{(n + 1) % 20}"]
+        asked.append(path)
+        return {"info": {"participants": [{"puuid": "100"}]}, "id": path}
+
+    monkeypatch.setattr(cd, "riot", riot)
+    monkeypatch.setattr(cd, "ladder", lambda key: [["GOLD", str(i)] for i in range(40)])
+    monkeypatch.setattr(cd, "draft_of", lambda match, tier, key: {"id": match["id"], "patch": "16.24"})
+    cd.collect(18, "k", Store(tmp_path, "k"))
+    kept = [g["id"] for g in load_all(tmp_path)]
+    assert len(kept) == len(set(kept)) == 18 and len(asked) == len(set(asked))
+
+
+def test_each_server_is_paced_on_its_own(monkeypatch):
+    import io
+    from concurrent.futures import ThreadPoolExecutor
+
+    from flexreview import pull_stack as ps
+
+    calls = []
+
+    class Reply(io.BytesIO):
+        headers = types.MappingProxyType({})
+
+    def opened(request, timeout):
+        calls.append((request.host.split(".")[0], time.monotonic()))
+        return Reply(b"[]")
+
+    monkeypatch.setattr(ps, "PAUSE_S", 0.05)
+    monkeypatch.setattr(ps, "_next", {})
+    monkeypatch.setattr(ps.urllib.request, "urlopen", opened)
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda i: ps.riot("sea" if i % 2 else "sg2", "/x", "k"), range(16)))
+    for host in ("sea", "sg2"):
+        at = sorted(t for h, t in calls if h == host)
+        assert len(at) == 8 and at[-1] - at[0] >= 0.05 * 7 - 0.03  # never faster than the limit

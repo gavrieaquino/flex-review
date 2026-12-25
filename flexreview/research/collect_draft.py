@@ -3,7 +3,7 @@
 Riot only shows mastery as it is now, so only games that ended in the last day are used, and asked about right away. A game is
 kept as champions, points, account levels and the result. Player ids are used to ask and are not saved with a game.
 
-Run:  .venv/Scripts/python.exe -m flexreview.research.collect_draft [games]     (default 4000, about 15 hours; run again to resume)
+Run:  .venv/Scripts/python.exe -m flexreview.research.collect_draft [games]     (default 4000; run again to resume)
       .venv/Scripts/python.exe -m flexreview.research.collect_draft status
 """
 
@@ -11,14 +11,16 @@ from __future__ import annotations
 
 import ctypes
 import sys
+import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from flexreview.paths import ROOT
 from flexreview.pull_stack import FLEX, by_order, champion_points, riot
-from flexreview.research.collect_ranked import PART, PLATFORM, REGION, TRIES, Store, describe, ladder, patch_of
+from flexreview.research.collect_ranked import PART, PLATFORM, REGION, TRIES, Store, describe, ladder
 
 OUT = ROOT / "data" / "draft"
-DAY, EACH = 86400, 2  # seconds; games per player
+DAY, EACH, WORKERS = 86400, 2, 16  # seconds; games per player; players read at once (riot() keeps to the limit)
 
 
 def draft_of(match: dict, tier: str, key: str) -> dict | None:
@@ -37,35 +39,60 @@ def draft_of(match: dict, tier: str, key: str) -> dict | None:
     return {k: d[k] for k in ("patch", "tier", "date", "minutes", "win", "champs", "players", "asked")}
 
 
+def read_player(tier: str, who: str, key: str, claim) -> list[tuple[str, dict | None, list[str]]]:
+    """A player's newest games: id, the draft or None, and who else played. `claim` says whether a game is still free to read."""
+    ids = riot(REGION, f"/lol/match/v5/matches/by-puuid/{who}/ids", key, tries=TRIES, queue=FLEX, count=EACH, startTime=int(time.time()) - DAY) or []
+    out = []
+    for m in filter(claim, ids):
+        match = riot(REGION, f"/lol/match/v5/matches/{m}", key, tries=TRIES)
+        game = draft_of(match, tier, key) if match else None
+        out.append((m, game, [p["puuid"] for p in match["info"]["participants"] if p["puuid"] != who] if game else []))
+    return out
+
+
 def collect(want: int, key: str, store: Store) -> None:
-    ours = {f.name.split(".")[0] for f in (ROOT / "data" / "stack").glob("*.gz")}
+    taken = store.seen | {f.name.split(".")[0] for f in (ROOT / "data" / "stack").glob("*.gz")}
+    lock = threading.Lock()
+
+    def claim(m: str) -> bool:
+        with lock:
+            free = m not in taken
+            taken.add(m)
+            return free
+
     began, had, empty = time.time(), store.total, 0
     print(f"{store.total} drafts so far, aiming for {want}", flush=True)
-    while store.total < want:
-        if not store.players:
-            empty += 1
-            if empty > 6:  # everyone listed has been asked about today, several times over
-                print("stopping early: nobody new has played", flush=True)
-                break
-            store.players = ladder(key)
-            store.flush()
-        tier, who = store.players.pop()
-        ids = riot(REGION, f"/lol/match/v5/matches/by-puuid/{who}/ids", key, tries=TRIES, queue=FLEX, count=EACH, startTime=int(time.time()) - DAY) or []
-        for m in ids:
-            if m in store.seen or m in ours or store.total >= want:
-                continue
-            match = riot(REGION, f"/lol/match/v5/matches/{m}", key, tries=TRIES)
-            game = draft_of(match, tier, key) if match else None
-            store.seen.add(m)
-            if game:
-                empty = 0
-                store.new.append(game)
-                if not tier.endswith("~"):  # the others in this game are active today, so ask about them next (one step only, marked ~)
-                    store.players += [[tier + "~", p["puuid"]] for p in match["info"]["participants"] if p["puuid"] != who]
-                if len(store.new) >= PART:
-                    store.flush()
-                    rate = (store.total - had) / (time.time() - began) * 3600
-                    print(f"{time.strftime('%d %b %H:%M')}  {store.total} of {want}, {rate:,.0f} an hour, about {(want - store.total) / rate:.1f} hours left, patch {patch_of(match['info']['gameVersion'])}", flush=True)
+    pool, busy = ThreadPoolExecutor(WORKERS), {}
+    try:
+        while store.total < want:
+            if not store.players and not busy:
+                empty += 1
+                if empty > 6:  # everyone listed has been asked about today, several times over
+                    print("stopping early: nobody new has played", flush=True)
+                    break
+                store.players = ladder(key)
+                store.flush()
+            while store.players and len(busy) < WORKERS:
+                tier, who = store.players.pop()
+                busy[pool.submit(read_player, tier, who, key, claim)] = tier
+            for f in wait(busy, return_when=FIRST_COMPLETED).done:
+                tier = busy.pop(f)
+                for m, game, others in f.result():
+                    if store.total >= want:
+                        break
+                    store.seen.add(m)
+                    if not game:
+                        continue
+                    empty = 0
+                    store.new.append(game)
+                    if not tier.endswith("~"):  # the others in this game are active today, so ask about them next (one step only, marked ~)
+                        store.players += [[tier + "~", p] for p in others]
+                    if len(store.new) >= PART:
+                        store.flush()
+                        rate = (store.total - had) / (time.time() - began) * 3600
+                        print(f"{time.strftime('%d %b %H:%M')}  {store.total} of {want}, {rate:,.0f} an hour, about {(want - store.total) / rate:.1f} hours left, patch {game['patch']}", flush=True)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
     store.players = []
     store.flush()
     print(f"done: {store.total} drafts in {store.dir}")

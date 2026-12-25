@@ -255,3 +255,9 @@ The owner found the page confusing, with too many things to click and too many s
 - Colour alone marks good and bad, in place of colour, squares, words and arrows together. Arrows stay in the draft room only.
 - The question marks went from one per stat to one per section. The maps of players before dragon and Baron became a table by role.
 - Removed: the season strip, the player filter, the range of the overall champion strength and the cost of bad matchups on player pages, and the saved matchup points in a game's draft.
+
+## 2026-12-25 · Entry 24: the draft download reads several players at once
+
+It was getting about 75 drafts an hour. Riot counts calls separately for each server, 100 every 2 minutes, but the script made one call at a time across two servers and used
+about a quarter of each. It now reads 16 players at once and keeps to the limit on each server. Which players and games are chosen has not changed, so the rules in
+`docs/plans/draft.md` still hold. No results were looked at.

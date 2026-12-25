@@ -12,6 +12,7 @@ import gzip
 import http.client
 import json
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -29,15 +30,18 @@ PAGES = 10  # hundreds of flex games to look back through for each player
 POSITIONS = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
 
-_last = [0.0]  # when the previous call started
+_next: dict[str, float] = {}  # server -> when its next call may start. Riot counts each server separately
+_lock = threading.Lock()
 
 
 def riot(host: str, path: str, key: str, tries: int = 5, **query: object) -> object:
-    """One call to Riot, paced to the key's limit. `tries` also covers a dropped connection."""
+    """One call to Riot, paced to the key's limit for that server, also across threads. `tries` also covers a dropped connection."""
     url = f"https://{host}.api.riotgames.com{path}" + ("?" + urllib.parse.urlencode(query) if query else "")
     for _ in range(tries):
-        time.sleep(max(0.0, _last[0] + PAUSE_S - time.monotonic()))
-        _last[0] = time.monotonic()
+        with _lock:
+            start = max(time.monotonic(), _next.get(host, 0.0))
+            _next[host] = start + PAUSE_S
+        time.sleep(max(0.0, start - time.monotonic()))
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"X-Riot-Token": key, "User-Agent": AGENT, "Accept-Encoding": "gzip"}), timeout=30) as r:
                 body = r.read()
@@ -52,7 +56,12 @@ def riot(host: str, path: str, key: str, tries: int = 5, **query: object) -> obj
                 return None
             if e.code != 429 and e.code < 500:
                 raise
-            time.sleep(int(e.headers.get("Retry-After") or 10))
+            wait = int(e.headers.get("Retry-After") or 10)
+            if e.code == 429:
+                with _lock:  # every thread waits, not only this one
+                    _next[host] = max(_next[host], time.monotonic() + wait)
+            else:
+                time.sleep(wait)
         except (OSError, EOFError, http.client.HTTPException, json.JSONDecodeError):  # connection dropped or cut short
             time.sleep(20)
     raise SystemExit("Riot's API kept refusing; try again in a few minutes")
