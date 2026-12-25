@@ -18,7 +18,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from flexreview.draft import KNOWN, key_of, wrong
+from flexreview.draft import KNOWN, NEW, key_of, wrong
 from flexreview.game_report import prepare
 from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
 from flexreview.paths import ROOT
@@ -110,7 +110,7 @@ def draft_data(g: dict, us: int, earlier: Counter, tests: dict) -> dict:
         checks = [{"label": label, "good": not off[k], "text": bad if off[k] else good} for k, (label, good, bad) in CHECK_TEXT.items() if k in tests["passed"] and judged(k, ours, facts)]
     if tests.get("pairs"):
         pairs = [numbers(tests["pairs"].get(f"{i}|{a}|{b}")) for i, (a, b) in enumerate(zip(ours, theirs))]
-    return {"ours": [{"earlier": earlier[info["names"][i], ours[i]] if info["roster"][i] else None, "mastery": saved[us + i][1] if saved else None} for i in range(5)],
+    return {"blue": us == 0, "ours": [{"earlier": earlier[info["names"][i], ours[i]] if info["roster"][i] else None, "mastery": saved[us + i][1] if saved else None} for i in range(5)],
             "checks": checks, "matchups": pairs}
 
 
@@ -198,11 +198,25 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
         past += game_rows(g)  # only now, so a game is never compared with itself or a later one
         earlier.update((n, key_of(c)) for n, ok, c in zip(info["names"], info["roster"], info["champs"][d["us"]:]) if ok)
     wins = [bool(g["info"]["win"]) for g in order]
-    faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     people = player_data(games, past, bench["players"], art, tests)
+    room = room_data(tests, people, art)
+    champs.update(c["name"] for c in (room or {"champs": []})["champs"])  # the draft room shows everyone
+    faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "draft_note": (tests or {}).get("note", "Draft win chance and matchup numbers are still being tested.")}
+            "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "room": room, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
+
+
+def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
+    """What the draft room needs, or nothing if its percentage did not pass. Pools are the champions a player has enough mastery on."""
+    room = tests.get("room")
+    if not room:
+        return None
+    champs = [{"id": c, "name": art.name(c), **{k: v[k] for k in ("power", "games", "seats", "picked", "dealt", "tank")}} for c, v in room["champs"].items()]
+    pools = tests.get("mastery", {})
+    return {"champs": sorted(champs, key=lambda c: c["name"]), "side": room["side"], "usual": room["usual"], "mix": room["mix"], "checks": room["checks"], "games": room["games"],
+            "until": day(dt.datetime.fromtimestamp(room["until"] / 1000)), "known": NEW,
+            "roster": [{"name": p["name"], "seat": ROLE_NAMES.index(p["role"]), "pool": {c: n for c, n in pools.get(p["name"], {}).items() if n >= NEW and c in room["champs"]}} for p in people]}
 
 
 def load(path: Path) -> dict:
@@ -226,12 +240,15 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
     facts = load(root / "data" / "draft" / "facts.json")
     if passed and facts:
         out |= {"passed": passed, "facts": facts}
+    room = load(root / "data" / "draft" / "room.json")
+    if room.get("show") is True:  # only once its percentage passed: draft_room.judge_again
+        out["room"] = room
     m = load(root / "data" / "draft" / "matchups.json")
     out |= {"blind": m.get("blind", {}), "show_overall": m.get("pass_strength") is True, "show_cost": m.get("pass_matchups") is True}
     if out["show_cost"]:
         out["pairs"] = m.get("pairs")
     elif m:
-        out["note"] = "Matchup numbers were tested and did not predict new games well enough, so they are left out. The draft win chance is still being tested."
+        out["note"] = "Matchup numbers were tested and did not predict new games well enough, so they are left out."
     return out
 
 

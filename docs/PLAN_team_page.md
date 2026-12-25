@@ -38,6 +38,12 @@ Added 2026-12-24. For review after a game, never during champion select.
   `data/draft/matchups.json` (matchups, and the "Overall" and "Bad matchups cost" columns). A missing file or a failed test shows no number, and `draft_note` says which it is.
 - A check is left out of a game when the ranked games don't cover all five of our champions.
 
+## Draft room
+
+Added 2026-12-25, rules in `PLAN_draft.md`. A section on the page: type in both teams' picks and bans, see our win chance, and get up to eight options for our next pick or
+ban. Each game's Draft tab shows that draft's win chance and can open it in the draft room. `room` is null unless the percentage passed, and then the section is gone.
+The page does the same sums as `draft_room.chance`.
+
 ## The data the page reads
 
 ```
@@ -53,6 +59,8 @@ Added 2026-12-24. For review after a game, never during champion select.
                           overall: null | {points, low, high, games}, cost | null}]}],    // null unless the test passed
   mastery: null | "24 December 2026",         // the day the players' mastery points were saved
   draft_note: "sentence",                     // what is still being tested, or was tested and left out
+  room: null | {champs: [{id, name, power, games, seats, picked, dealt, tank}], side, usual, mix, checks, games, until, known,
+                roster: [{name, seat, pool: {id: mastery}}]},                              // champions with enough mastery only
   games: [{                                   // newest first
     id, win, when: "24 December 2026", minutes, headline: "Lost from 91%",
     score: [[label, us, them]], team: [{name, role, champ, mine}], against: [champ x5],   // mine: false for a sub
@@ -63,7 +71,7 @@ Added 2026-12-24. For review after a game, never during champion select.
     players: [{name, role, champ, kda: [k, d, a], gold15 | null, good: [text], work: [{title, text, tip}],
                stats: [{label, you, pro, usual, shade, far, at, usual_at}]}],
     habits: [{label, us, them, typical, shade}], firsts: [{label, us: true|false, pro}], swap: "sentence",
-    draft: {ours: [{earlier | null, mastery | null} x5],                                  // same order as team; earlier is null for a sub
+    draft: {blue: true|false, ours: [{earlier | null, mastery | null} x5],                                  // same order as team; earlier is null for a sub
             checks: [{label, good, text}],                                                // only checks that passed their test
             matchups: null | [null | {points, low, high, games} x5]} }] }                 // null inside: not enough games
 ```

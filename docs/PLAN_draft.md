@@ -3,7 +3,7 @@
 Written 2026-12-23, before any results from ranked games. Asked for and approved by the owner.
 The exact cut-offs were added on 2026-12-24, still before any results.
 
-**Goal.** After a game, show the win chance the draft gave us, how much of it came from how well we know our champions, and what the draft did
+**Goal.** (The draft room below, added 2026-12-25, goes further.) After a game, show the win chance the draft gave us, how much of it came from how well we know our champions, and what the draft did
 right and wrong. After the game only: no help in champion select and no looking up opponents beforehand.
 
 ## What we know already
@@ -122,6 +122,9 @@ the gaps between drafts should count about 0.82 times as much.
 games. Then it is checked once on the newest 4,000. Those games were used once before, for champion strength and for each check alone, but never for this percentage.
 It is shown only if it beats side alone with the whole range below zero, and the average miss is within what a perfect model shows 95% of the time. With fewer games that
 mark is easier to meet than the first one, so the page says this passed on a second try. If it fails, the draft room gets suggestions without a percentage.
+
+**Second try, 2026-12-25: passed.** Average miss 1.6 points (a perfect model stays under 2.8), and it beats side alone (error 0.6819 against 0.6890, range -0.0102 to
+-0.0039). It names the winner 56% of the time, and most drafts fall between 37% and 54% for blue.
 
 **Suggestions.** Picks: champions the chosen player has 10,000 or more mastery points on, in a role that holds 5% or more of that champion's games, sorted by the win
 chance they give. Experience is a filter and not a number, because its test hasn't run. Bans: how much stronger than the usual pick a champion is in the roles the

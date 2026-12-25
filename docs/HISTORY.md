@@ -178,3 +178,23 @@ The one final check, on the newest 4,000 games.
   - Inhibitors pass only under the mark for rare plays set earlier that day (4.3 points off, mark 5.0). The first flat mark of 3 would have failed them.
 - **D, our own games: no misfit.** Over 109 games the fit is 0.94 (0.72 to 1.28), where 1 is perfect.
 - **E, a person's view: waiting** for the owner's answers on 20 pairs of plays (`coach_quiz.py`). Prices go into the reports after that, so seeing them can't sway the answers.
+
+## 2026-12-25 · Entry 17: the draft room, and what the pro project taught it
+
+The owner asked for a draft win chance from picks and bans, with suggestions, and for anything useful from lol-autoresearch.
+
+**Taken from lol-autoresearch** (its feature ledger and history entries 34 and 35; nothing went the other way):
+- All five of its repeat loops ended up with the same calibration step. Our first percentage was too sure of itself, and that step fixed it.
+- Lane matchups, champion pairs and bans aimed at someone's best champion added nothing by themselves there. Matchups failed here too. All three are left out.
+- Champion strength measured beyond team strength pointed the right way every time, by small amounts. That fits the small spread here.
+- Counting experience on similar champions helped a little there, in one test. Idea for later, after the experience test has run as planned.
+
+**The percentage.** It combines side, champion strength and the role, damage mix and front line checks.
+- First try, oldest 16,600 games: the three checks add to champion strength (-0.0025 to -0.0007), but the percentage failed. It missed by 1.38 points on average, just over the mark of 1.37.
+- Second try, with gaps counted 0.82 times as much, checked on the newest 4,000: pass. Average miss 1.6 (mark 2.8), error 0.6819 against 0.6890 for side alone.
+  Those games had been used before for champion strength and for each check alone. The rule was written down before the run (commit order shows it).
+- It names the winner 56% of the time. Most drafts fall between 37% and 54% for blue.
+- **Blue side won only about 45% of the ranked games.** That is the same in Gold, Platinum and Emerald and in every week. We don't know why.
+- Our own 109 games, looked at once and not a test: we won 62% of the half with better drafts and 44% of the other half. That is too few games to rely on.
+
+**Rules.** It is typed in by hand, for planning between games. It always lists several options, reads nothing from the game and looks nobody up.

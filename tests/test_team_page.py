@@ -49,7 +49,7 @@ LOOP = {"name": "CS at 15 minutes", "now": 102.21, "target": 107.92, "level": No
 
 def test_the_shape_is_the_one_in_the_plan():
     d = data([game(n, blue=n % 3 > 0) for n in range(9)], LOOP)
-    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero"}
+    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room"}
     assert d["made"] == "24 December 2026, 03:20" and d["record"] == {"games": 9, "wins": 5, "losses": 4, "last": [5, 9]}
     assert set(d["practice"]) == {"name", "sentence", "start", "target", "level", "played", "of", "verdict", "tip"} and d["practice"]["start"] == 102
     assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions"))}
@@ -231,3 +231,22 @@ def test_a_failed_matchup_test_is_called_failed(tmp_path):
     (tmp_path / "data" / "draft" / "matchups.json").write_text('{"pass_strength": true, "pass_matchups": false, "pairs": {}, "blind": {}}', encoding="utf-8")
     got = team_page.optional(tmp_path, {})
     assert "left out" in got["note"] and "pairs" not in got
+
+
+ROOM = {"champs": {f"c{i}": {"power": 0.1 * i, "games": 100, "seats": [i % 5], "picked": [0.1] * 5, "dealt": [100, 0], "tank": i == 0} for i in range(10)}, "side": -0.2, "usual": [0.0] * 5, "mix": 0.9,
+        "checks": {"role": {"weight": -0.1, "often": 0.2}}, "games": 100, "until": 1766400000000, "show": True}
+
+
+@pytest.mark.parametrize("show", [True, False])
+def test_the_draft_room_needs_a_passed_percentage(tmp_path, show):
+    put(tmp_path / "data" / "draft" / "room.json", {**ROOM, "show": show})
+    tests = found(tmp_path)
+    tests["mastery"]["Ann"]["c3"] = 25000
+    d = with_tests([game(0), game(1)], tests)
+    if not show:
+        assert d["room"] is None
+        return
+    ann = next(p for p in d["room"]["roster"] if p["name"] == "Ann")
+    assert ann["pool"] == {"c3": 25000}  # her 5,000 points on another champion are too few
+    assert len(d["room"]["champs"]) == 10 and all(c["name"] in d["faces"] for c in d["room"]["champs"])
+    assert SUB not in str(d["room"]) and "SECRET" not in str(d)

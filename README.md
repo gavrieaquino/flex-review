@@ -79,7 +79,7 @@ games with a sub.
 The decision coach (`coach`, `prices`) is meant to put a win-chance price on each play. It is built but not trained, and no
 report uses it yet. It learns from games that `collect_ranked` downloads, which is set to the Singapore server.
 
-The draft review (`draft`, `collect_draft`) will test which drafts go with winning near your rank. It isn't in the reports yet either.
+The draft room on the team page (`draft_room`) gives a draft win chance from both teams' champions, with several options for the next pick or ban. It is for planning between games. Champion experience (`draft`, `collect_draft`) is still being tested and is not in it yet.
 
 ## Where the data comes from
 
