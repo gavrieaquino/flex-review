@@ -302,5 +302,5 @@ The owner still found the page clunky, so it was checked against published guida
 - **Screenshots:** paste, drop or choose a picture of champion select and both teams are filled in. The page compares the portraits down each edge with its own, so nothing is sent anywhere.
   On 16 made-up pictures it read 122 of 124 champions, got none of those wrong, and once saw a champion in an empty picture. It has not been tried on a real screenshot yet. Roles are a guess from where each champion is usually played.
 - **Easier to fill in by hand:** a champion on their team goes to its usual open role, a role can be changed with one press, and the lists show five choices instead of eight.
-- **Auto refresh:** the owner's PC looks for new games every 5 minutes, then rebuilds and uploads the page. An open copy on the website checks a small version file once a minute and loads the
-  new page by itself. It waits while someone is using it. This is the only thing the page asks a server for, and only its own.
+- **Auto refresh:** the owner's PC looks for new games every 2 minutes, then rebuilds and uploads the page. An open copy on the website checks a small version file once a minute and loads the
+  new page by itself. It waits while someone is using it. The Update button checks at once, then every 5 seconds for 5 minutes. This is the only thing the page asks a server for, and only its own.

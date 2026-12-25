@@ -72,6 +72,7 @@ section > h2 { margin-bottom: 20px; }
 
 /* The newest game */
 .view > section:first-child { margin-top: 36px; }
+.fresh { display: flex; align-items: center; gap: 4px 12px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px; padding: 8px var(--gutter); border-bottom: 1px solid var(--line); }
 .pages { display: flex; }
 .pages a { display: flex; align-items: center; min-height: 44px; padding: 8px 16px; text-decoration: none; }
@@ -750,7 +751,7 @@ const DATA = /*DATA*/null;
       applyFilter();
     } } }, label);
     page.replaceChildren(...[
-      h("header", null, h("div", { class: "top" }, h("h1", { id: "top", tabindex: "-1" }, "Flex review"), h("nav", { class: "pages", "aria-label": "Pages" }, VIEWS.map(([key, label]) => h("a", { id: "to-" + key, href: "#" + key }, label))), DATA.made ? h("p", { class: "small muted" }, `Updated ${DATA.made}`) : null)),
+      h("header", null, h("div", { class: "top" }, h("h1", { id: "top", tabindex: "-1" }, "Flex review"), h("nav", { class: "pages", "aria-label": "Pages" }, VIEWS.map(([key, label]) => h("a", { id: "to-" + key, href: "#" + key }, label))), DATA.made ? h("div", { class: "fresh" }, h("p", { class: "small muted", role: "status" }, `Updated ${DATA.made}`), /^http/.test(location.protocol) ? h("button", { type: "button", class: "button", id: "update", on: { click: update } }, "Update") : null) : null)),
       h("div", { class: "view", id: "view-overview" }, hero(),
       h("section", null, h("h2", null, "What we're practising", why("practice")), practiceBox(DATA.practice)),
       h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet."))),
@@ -1498,12 +1499,24 @@ const DATA = /*DATA*/null;
   let touched = Date.now(), newer = false;
   for (const e of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
   const busy = () => Date.now() - touched < 10_000 || (playing && playing.busy()) || (view === "draft" && [...table_.us, ...table_.them].some(Boolean));
+  async function check() {
+    if (!newer) { const got = await fetch("/version.txt", { cache: "no-store" }); if (!got.ok) throw new Error("no version"); newer = ![DATA.made, ""].includes((await got.text()).trim()); }
+    return newer;
+  }
   async function look() {
     if (document.hidden) return;
-    try {
-      if (!newer) { const got = await fetch("/version.txt", { cache: "no-store" }); newer = got.ok && ![DATA.made, ""].includes((await got.text()).trim()); }
-      if (newer && !busy()) location.reload();
-    } catch { /* offline, or the login has run out: try again later */ }
+    try { if (await check() && !busy()) location.reload(); } catch { /* offline, or the login has run out: try again later */ }
+  }
+  // The Update button: load a newer page at once if there is one, else watch closely for a few minutes, as the owner's PC looks for games every 2 minutes.
+  let watching = 0;
+  async function update() {
+    const button = $("update"), say = text => { document.querySelector(".fresh p").textContent = text; }, done = text => { clearInterval(watching); watching = 0; button.disabled = false; button.textContent = "Update"; say(text); };
+    button.disabled = true;
+    button.textContent = "Checking\u2026";
+    try { if (await check()) { location.reload(); return; } } catch { done("Couldn't check. Reload the page, you may need to log in again."); return; }
+    const until = Date.now() + 5 * 60_000;
+    say("No new game yet. Still looking.");
+    watching = setInterval(() => { if (Date.now() > until) done(`No new game. Updated ${DATA.made}`); else look(); }, 5_000);
   }
   if (/^http/.test(location.protocol)) { setInterval(() => { if (newer) look(); }, 5_000); setInterval(look, 60_000); document.addEventListener("visibilitychange", look); }
   buildPage();
