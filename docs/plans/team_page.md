@@ -7,7 +7,8 @@ Written 2026-12-24. Asked for by the owner: a version the other players can use,
 session. The same file can later sit on a private website without changes. It stays for this team only; it is not a general app.
 
 **How it works** (after the owner's reference, a UX Movement clip on side panels)
-- One page: the practice goal, the players and all games as cards. Clicking a card never leaves the page.
+- One file with three pages, since 2026-12-25: Overview (newest game, record, practice goal, players), Games (the whole history) and Draft room. Each has its own link:
+  `#overview`, `#games` and `#draft`. Clicking a card never leaves the page you are on.
 - Details open in a panel at the side. The page behind is not dimmed or blocked, and the open card is outlined.
 - The panel's top bar stays put, with previous, next and close. The rest scrolls on its own, and tabs split it by category.
 - On a phone the panel fills the screen.
@@ -40,8 +41,8 @@ Added 2026-12-24. For review after a game, never during champion select.
 
 ## Draft room
 
-Added 2026-12-25, rules in `docs/plans/draft.md`. A section on the page: type in both teams' picks and bans, see our win chance, and get up to eight options for our next pick or
-ban. Each game's Draft tab shows that draft's win chance and can open it in the draft room. `room` is null unless the percentage passed, and then the section is gone.
+Added 2026-12-25, rules in `docs/plans/draft.md`. A page of its own: type in both teams' picks and bans, see our win chance, and get up to eight options for our next pick or
+ban. Each game's Draft tab shows that draft's win chance and can open it in the draft room. `room` is null unless the percentage passed, and then that page is gone.
 The page does the same sums as `draft_room.chance`.
 
 ## The data the page reads
