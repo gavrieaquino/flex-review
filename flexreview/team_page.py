@@ -18,7 +18,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from flexreview import patterns, streak
+from flexreview import deaths, patterns, streak, throws, twins
 from flexreview.farm import farm
 from flexreview.game_report import prepare
 from flexreview.moments import clock, death_runs, first_to_watch, player_lines, score, verdict
@@ -26,9 +26,10 @@ from flexreview.paths import ROOT
 from flexreview.players import FEWER, SHORT, arrow_count, game_rows
 from flexreview.poster import ROLE_NAMES, Art, headline, spread
 from flexreview.practice import current, sentence
+from flexreview.replay import replay
 from flexreview.research.draft import KNOWN, NEW, key_of, wrong
 from flexreview.team_summary import COLUMNS, aim, compare, pattern
-from flexreview.timeline import read
+from flexreview.timeline import ROLES, read
 
 SLOT = "/*DATA*/null"  # where the data goes in the template
 MAP, TOKEN = 400, 34  # the map size and portrait size, in pixels, that overlapping portraits are nudged apart for
@@ -64,7 +65,7 @@ def map_data(g: dict, x: dict, us: int, champs: list[str]) -> dict:
 def swing_data(d: dict, x: dict, lead: dict | None) -> dict:
     kills = f" Kills went {x['fight']}." if x is lead and x["fight"] and "fighting" not in x["title"] else ""
     return {"at": clock(x["start"]), "good": x["move"] > 0, "title": x["title"], "story": x["story"] + kills, "pro": x["pro"], "before": round(x["before"]),
-            "after": round(x["after"]), "from": x["from"], "to": x["to"], "map": map_data(d["g"], x, d["us"], d["champs"])}
+            "after": round(x["after"]), "start": round(max(0, x["start"])), "from": x["from"], "to": x["to"], "map": map_data(d["g"], x, d["us"], d["champs"])}
 
 
 def habit_rows(m: dict, typical: dict) -> list[dict]:
@@ -160,7 +161,7 @@ def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict, dr
             "chance": [round(float(v), 1) for v in d["wc"]], "swings": [swing_data(d, x, lead) for x in d["swings"]],
             "first": next((i for i, x in enumerate(d["swings"]) if x is lead), None), "players": people, "habits": habit_rows(m, bench["typical"]),
             "firsts": [{"label": levers["levers"][k]["label"], "us": bool(m[k]), "pro": f"{levers['levers'][k]['check']['win']:.0f}%"} for k in FIRSTS if m.get(k) is not None],
-            "swap": swap_text(m, pro_map), "draft": draft}
+            "swap": swap_text(m, pro_map), "draft": draft, "replay": replay(g, us, info["minutes"] * 60)}
 
 
 def player_data(games: list[dict], past: list, pros: dict, art: Art, tests: dict) -> list[dict]:
@@ -216,12 +217,16 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
         earlier.update((n, key_of(c)) for n, ok, c in zip(info["names"], info["roster"], info["champs"][d["us"]:]) if ok)
     wins = [bool(g["info"]["win"]) for g in order]
     people = player_data(games, past, bench["players"], art, tests)
+    shown = {key_of(c): art.name(c) for g in order for c in g["info"]["champs"]}
+    alike = twins.data(order, people, shown, dict(zip(ROLE_NAMES, ROLES)), key_of, tests.get("pros"))
+    people = [{**p, "twin": alike.get(p["name"])} for p in people]
+    habits = tests.get("pro_habits") or {}
     room = room_data(tests, people, art)
     champs.update(c["name"] for c in (room or {"champs": []})["champs"])  # the draft room shows everyone
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "wards": tests.get("wards"), "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": patterns.collect(ready, done, tests.get("setup"), practice), "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
+            "wards": tests.get("wards"), "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": {**patterns.collect(ready, done, tests.get("setup"), practice), "throws": throws.data(ready, habits.get("throws")), "deaths": deaths.data(ready, habits.get("deaths"))}, "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
 
 
 def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
@@ -284,6 +289,7 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
         out["room"] = room
     out |= {"wards": wards(root), "farm": load(root / "data" / "farm.json") or None, "farm_test": load(root / "reports" / "results" / "farm.json") or None, "tilt": load(root / "data" / "tilt.json") or None}
     out["streak"] = streak.streak(load(root / "data" / "streak.json"))
+    out |= {"pro_habits": load(root / "reports" / "results" / "pro_habits.json"), "pros": load(root / "data" / "pro_styles.json").get("pros")}
     out["setup"] = load(root / "reports" / "results" / "pro_setup.json")
     m = load(root / "data" / "draft" / "matchups.json")
     out |= {"blind": m.get("blind", {}), "show_overall": m.get("pass_strength") is True, "show_cost": m.get("pass_matchups") is True}

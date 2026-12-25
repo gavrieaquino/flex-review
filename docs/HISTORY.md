@@ -275,3 +275,16 @@ Asked for by the owner: control wards and trinkets on the same map, more than fo
   guess and not a certainty. 64% of pro wards had a bush that close, against 42% for players' positions in general.
 - The rest are circles on open ground, shown from 3% of the wards on a map. Bushes are shaded from 1.5%.
 - Control wards are pink and trinkets yellow, on one map for each part of the game. The support item places the same kind of ward as a trinket, so for supports it counts as yellow.
+
+## 2026-12-25 · Entry 26: thrown leads, where we die, a replay and pro twins
+
+All asked for by the owner. The rules were committed before counting (`docs/plans/throws_deaths_replay.md`). These are descriptions, not tests of a cause.
+
+- **Thrown leads:** we won 59 of the 88 games in which our win chance passed 70% (67%). The teams we play won 51 of 83 (61%) and pros 1,710 of 2,265 (75%). The gap to pros is not clear.
+  Of our 29 throws, 18 began with a lost fight in which we were not short of players (62%, pros 47%). That gap isn't clear either.
+- **Where we die:** in the first 14 minutes, a clearly bigger share of deaths is on the enemy's half of the lane for our top laner (34%, pros 16%), bot laner (30%, pros 12%) and support (27%, pros 10%).
+  After 14 minutes, our bot laner and support die more on our own half of bot lane (18% and 14%, pros 5% and 6%).
+- **Limits:** the win chance comes from pro games, so an early lead in Gold may be worth less than it says. "Near" is read from positions saved once a minute.
+- **Replay:** each game can be played on the map, with the chart moving along. Movement between saved minutes is a straight-line guess.
+- **Pro twins:** each player page names the pro who comes out most alike and one to look up for each main champion. Names only, as the owner asked. A few champions were only played once by a pro.
+- **Habits page:** the owner found the list of closed questions clunky. Each habit is now open, with the finding on the left and the numbers on the right. The maps of our deaths and of pro wards share one role picker.

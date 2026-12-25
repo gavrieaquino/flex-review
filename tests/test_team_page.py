@@ -52,14 +52,14 @@ def test_the_shape_is_the_one_in_the_plan():
     assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room", "pro", "patterns", "streak", "tilt", "farm", "wards"}
     assert d["made"] == "24 December 2026, 03:20" and d["record"] == {"games": 9, "wins": 5, "losses": 4, "last": [5, 9]}
     assert set(d["practice"]) == {"name", "sentence", "start", "target", "level", "played", "of", "verdict", "tip"} and d["practice"]["start"] == 102
-    assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions"))}
+    assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions", "twin"))}
     assert set(d["players"][0]["stats"][0]) == {"label", "you", "pro", "shade", "far"} and set(d["players"][0]["work"][0]) == {"text", "tip"}
     for g in d["games"]:
-        assert set(g) == {"id", "win", "when", "minutes", "headline", "score", "team", "against", "chance", "swings", "first", "players", "habits", "firsts", "swap", "draft"}
+        assert set(g) == {"id", "win", "when", "minutes", "headline", "score", "team", "against", "chance", "swings", "first", "players", "habits", "firsts", "swap", "draft", "replay"}
         assert [set(t) for t in g["team"]] == [{"name", "role", "champ", "mine"}] * 5 and len(g["against"]) == 5
         assert not {t["champ"] for t in g["team"]} & set(g["against"]) and all(0 <= v <= 100 for v in g["chance"])
         for x in g["swings"]:
-            assert set(x) == {"at", "good", "title", "story", "pro", "before", "after", "from", "to", "map"} and set(x["map"]) == {"people", "deaths"}
+            assert set(x) == {"at", "good", "title", "story", "pro", "before", "after", "start", "from", "to", "map"} and set(x["map"]) == {"people", "deaths"}
             assert all(set(p) == {"champ", "us", "x", "y"} and 0 <= p["x"] <= 100 and 0 <= p["y"] <= 100 for p in x["map"]["people"])
             assert sum(p["us"] for p in x["map"]["people"]) == 5 and all(set(k) == {"us", "x", "y"} for k in x["map"]["deaths"])
         for p in g["players"]:

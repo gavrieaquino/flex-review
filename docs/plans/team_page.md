@@ -78,3 +78,9 @@ The page does the same sums as `draft_room.chance`.
 ```
 
 `shade`: 1 good, 0 neutral, -1 needs work. `far`: -2 to 2, how far from the average pro (0 is about equal). `at`: 0 to 100 on a line where 50 is the average pro.
+
+## Added on 25 December 2026
+
+- `patterns.throws`, `patterns.deaths`: from `flexreview/throws.py` and `flexreview/deaths.py`, next to pros in `reports/results/pro_habits.json`.
+- Each game has `replay` (`flexreview/replay.py`): places each minute, kills and what was taken, our five first. Each swing has `start`, in seconds.
+- Each player has `twin` (`flexreview/twins.py`), or nothing without `data/pro_styles.json`.
