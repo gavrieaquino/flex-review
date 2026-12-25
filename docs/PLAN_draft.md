@@ -99,6 +99,26 @@ These add three questions, so the ranges for the draft checks and these are wide
 One page a game: the draft win chance, what moved it (such as "two players new to their champion: -3"), and the checks that went right or wrong. The team
 summary gets each player's best-known champions. It calls these associations, and never says the draft lost the game.
 
+## The draft room
+
+Asked for by the owner on 2026-12-25: enter picks and bans, see the draft win chance, and get suggestions. This changes the earlier "after the game only" goal above.
+It is a planning tool for between games: the team types champions in by hand. It reads nothing from the game client, looks up no opponents and gives nothing once
+a game has started. Riot's rules don't mention pick suggestions, but they forbid tools that decide for players and say to offer several choices, so it always
+lists several.
+
+**The percentage, rule fixed on 2026-12-25 before running it.** Champion strength has passed its test, and role, damage mix and front line passed one by one.
+Whether the three still add something on top of champion strength has not been tested. So:
+- Use the oldest 16,600 ranked games only, in five blocks by date, each predicted from the other four. The newest 4,000 were already used once and stay out of it.
+- The three checks join the percentage if they lower the error of champion strength alone, with the whole 95% range below zero. If not, they are shown as warnings only.
+- The percentage is shown only if it is honest: ten groups by predicted chance, average miss no larger than a perfect model shows 95% of the time.
+- Known weakness: the three checks were first picked on these same games, which leans a little in their favour.
+- The numbers in the tool are then fitted on all 20,600 games. The real check is on games played after today.
+
+**Suggestions.** Picks: champions the chosen player has 10,000 or more mastery points on, in a role that holds 5% or more of that champion's games, sorted by the win
+chance they give. Experience is a filter and not a number, because its test hasn't run. Bans: how much stronger than the usual pick a champion is in the roles the
+other team still has open, times how often it is picked there. Lane matchups and bans of someone's best champion are left out: neither predicted anything here or in
+the pro project.
+
 ## Steps
 
 1. Save our mastery at every pull, starting now, because it can't be recovered later.
