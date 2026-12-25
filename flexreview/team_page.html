@@ -285,6 +285,12 @@ figcaption { margin-top: 6px; }
 .option .what { flex: 1; min-width: 0; }
 .option b { font: 1.5rem/1 var(--big); }
 .option .gain { text-align: right; }
+.option .skill { flex: none; width: 74px; text-align: right; }
+.option .skill b { font-size: 2rem; }
+.option .everyone { flex: none; width: 62px; text-align: right; }
+.option .meter { display: block; height: 8px; margin: 5px 0 3px; background: var(--line); }
+.option .meter i { display: block; height: 100%; background: var(--text); }
+.slot .what .bad { font-size: var(--small-size); }
 .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; max-height: 420px; overflow-y: auto; margin-top: 12px; padding: 4px; }
 .all button { padding: 0; border: 0; background: none; aspect-ratio: 1; }
 .all .face { width: 100%; height: 100%; }
@@ -780,6 +786,12 @@ const DATA = /*DATA*/null;
   const percentOf = z => `${Math.round(100 * chanceOf(z))}%`;
   const plus = (v, digits = 1) => { const x = Number(v.toFixed(digits)); return (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(digits); };
 
+  // How often a champion wins for everyone near our rank, evened out for side, team mates and small samples.
+  const everyone = c => `${Math.round(50 + points(c.power))}%`;
+  const thousands = n => `${Math.round(n / 1000)}K`;
+  const best = p => Math.max(1, ...Object.values(known(p)));
+  const barely = i => { const p = playerAt(i), id = table_.us[i]; return Boolean(p && id && Object.keys(p.pool).length && !p.pool[id]); };
+
   const usedNow = () => new Set([...table_.us, ...table_.them, ...table_.usBans, ...table_.themBans].filter(Boolean));
   const playerAt = i => room.roster.find(p => p.name === table_.who[i]);
   const known = p => p ? p.pool : {};
@@ -789,7 +801,7 @@ const DATA = /*DATA*/null;
     return room.champs.filter(c => (!used.has(c.id) || table_.us[i] === c.id) && c.seats.includes(i) && (!p || known(p)[c.id])).map(c => {
       const us = without.map((x, k) => k === i ? c.id : x), z = totalOf(us, table_.them, table_.blue);
       const warn = us.includes(null) ? [] : [["damage mix", "nearly all one damage type"], ["front line", "no tank"]].filter(([k]) => k in room.checks && wrongness(k, us)).map(x => x[1]);
-      return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, known: p ? known(p)[c.id] : 0, about: [p ? `Mastery ${count(known(p)[c.id])}` : null, p && p.played[c.id] ? plural(p.played[c.id], "game") + " with the team" : null, ...warn].filter(Boolean).join(", ") };
+      return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, known: p ? known(p)[c.id] : 0, about: [p && p.played[c.id] ? plural(p.played[c.id], "game") + " with the team" : null, ...warn].filter(Boolean).join(", ") };
     }).sort((a, b) => b.known - a.known || b.z - a.z).slice(0, 8);  // what they know best comes first: strength must not push someone onto a champion they barely play
   }
   function banOptions() {
@@ -824,7 +836,7 @@ const DATA = /*DATA*/null;
     const label = `${group.startsWith("us") ? "Our" : "Their"} ${ban ? "ban " + (i + 1) : SEATS[i].toLowerCase()}: ${c ? c.name : "empty"}`;
     return h("button", { type: "button", class: "slot", "aria-pressed": String(at), "aria-label": label, on: { click() { table_.at = [group, i]; drawRoom(); const b = $("room").querySelector('.slot[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); if (narrow.matches) $("room").querySelector(".pick").scrollIntoView({ block: "start" }); } } },
       c ? portrait(c) : h("span", { class: "face", "aria-hidden": "true" }),
-      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i]), h("span", null, c ? c.name : "Empty")));
+      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i]), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "bad" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "small" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null));
   }
   const portrait = c => face(c.name, true);
 
@@ -851,11 +863,13 @@ const DATA = /*DATA*/null;
       h("h3", null, `${ours ? "Our" : "Their"} ${ban ? "ban" : SEATS[i].toLowerCase()}`),
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
-        h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? `What ${p.name} knows best comes first, by mastery points. The number on the right is champion strength only.` : "Strongest first, whoever plays it. Choose a player to see what they know best."),
+        h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? `What ${p.name} knows best comes first. The bar compares each champion with their most played one.` : "Strongest first, whoever plays it. Choose a player to see what they know best."),
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option", on: { click: () => put(o.c.id) } }, portrait(o.c),
-          h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
-          h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, ban ? "for them" : `to ${percentOf(o.z)}`)))))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
-        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "Points of win chance against the usual pick, if the player knows both equally well. It is not a reason to pick a champion they barely play.")],
+          h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), p ? h("span", { class: "meter", "aria-hidden": "true" }, h("i", { style: { width: 100 * o.known / best(p) + "%" } })) : null, o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
+          ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, "for them")) : [
+            p ? h("span", { class: "skill num" }, h("b", null, thousands(o.known)), h("span", { class: "small muted word" }, "mastery")) : null,
+            h("span", { class: "everyone num" }, h("span", null, everyone(o.c)), h("span", { class: "small muted word" }, "everyone"))])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
+        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "\"Everyone\" is how often the champion wins for all players near our rank, evened out for side, team mates and small samples. It says nothing about how well one of us plays it.")],
       grid);
   }
 
@@ -875,6 +889,7 @@ const DATA = /*DATA*/null;
       h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),
       h("p", { class: "room-why small num" }, why.map(t => h("span", null, t))),
       ...[...flags(us, "Us"), ...flags(them, "Them")].map(t => h("p", { class: "small" }, h("span", { class: "tag " + (t.startsWith("Us") ? "bad" : "good") }), t)),
+      [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small" }, h("span", { class: "tag bad" }), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : "",
       h("div", { class: "room" }, side_("us", "Us"), picker_(), side_("them", "Them")));
     gliding(box.querySelector(".choices"), "room-side");
   }
