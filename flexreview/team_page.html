@@ -286,9 +286,12 @@ figcaption { margin-top: 6px; }
 .option .what { flex: 1; min-width: 0; }
 .option b { font: 1.5rem/1 var(--big); }
 .option .gain { text-align: right; }
-.option .mastery, .option-head .mastery { flex: none; width: 68px; text-align: right; }
-.option .rate, .option-head .rate { flex: none; width: 84px; text-align: right; }
-.option .rate { font: 2rem/1 var(--big); }
+.option .rate, .option-head .rate { flex: none; width: 96px; text-align: right; }
+.option .rate b { display: block; font: 2rem/1 var(--big); }
+.option .rate .mastery { display: block; margin-top: 2px; font-size: var(--small-size); }
+.arrows { flex: none; display: inline-grid; place-items: center; width: 30px; }
+.arrows .mark { width: 24px; height: 27px; margin: 0; }
+.arrows.up { color: var(--well); } .arrows.down { color: #ff6a5e; } .arrows.level { color: var(--muted); }
 .option-head { display: flex; gap: 12px; padding: 0 8px 6px; border-bottom: 1px solid var(--line); }
 .option-head span:first-child { flex: 1; }
 /* Green: the player knows it well. Red: they barely know it. Used for mastery only. */
@@ -309,7 +312,7 @@ figcaption { margin-top: 6px; }
 @container (max-width: 1000px) {
   .room { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "us them" "pick pick"; gap: 24px 12px; }
 }
-@container (max-width: 560px) { .slot { gap: 6px; } .slot .face { width: 36px; height: 36px; } .bans { gap: 2px; } .bans .slot { padding: 1px; aspect-ratio: auto; height: 44px; } .bans .slot .face { height: auto; aspect-ratio: 1; } .room select { padding: 8px 4px; } }
+@container (max-width: 560px) { .slot .arrows { width: 18px; } .slot .arrows .mark { width: 16px; height: 18px; } .slot { gap: 6px; } .slot .face { width: 36px; height: 36px; } .bans { gap: 2px; } .bans .slot { padding: 1px; aspect-ratio: auto; height: 44px; } .bans .slot .face { height: auto; aspect-ratio: 1; } .room select { padding: 8px 4px; } }
 
 .games-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .games-list .word { white-space: normal; }
@@ -404,12 +407,12 @@ const DATA = /*DATA*/null;
   }
 
   // One chevron is a slight gap, two stacked a big one, a dash about equal.
-  function mark(far) {
+  function mark(far, words) {
     const n = within(far, -2, 2);
     const tops = Math.abs(n) === 1 ? [6] : [2, 9];
     const d = n === 0 ? "M2 8H12" : tops.map(y => n > 0 ? `M2 ${y + 5}L7 ${y}L12 ${y + 5}` : `M2 ${y}L7 ${y + 5}L12 ${y}`).join("");
     const label = n === 0 ? "about equal to the average pro" : `${Math.abs(n) === 1 ? "slightly" : "far"} ${n > 0 ? "above" : "below"} the average pro`;
-    return s("svg", { class: "mark", viewBox: "0 0 14 16", role: "img", "aria-label": label }, s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2.5 }));
+    return s("svg", { class: "mark", viewBox: "0 0 14 16", role: "img", "aria-label": words || label }, s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2.5 }));
   }
   const shadeWord = shade => shade > 0 ? "Good" : shade < 0 ? "Needs work" : null;
 
@@ -799,6 +802,13 @@ const DATA = /*DATA*/null;
   // How often a champion wins for everyone near our rank, evened out for side, team mates and small samples.
   const everyone = c => `${(50 + points(c.power)).toFixed(1)}%`;
   const thousands = n => `${Math.round(n / 1000)}K`;
+  // Mastery and win rate each count one up when high, one down when low: two arrows need both, and a high one cancels a low one.
+  const HIGH = 1;  // points of win rate above or below 50
+  function arrows(p, c) {
+    const skill = { well: 1, barely: -1 }[tier(p, c.id)] || 0, win = points(c.power), rate = win >= HIGH ? 1 : win <= -HIGH ? -1 : 0, n = skill + rate;
+    const say = (v, what) => `${v > 0 ? "high" : v < 0 ? "low" : "middling"} ${what}`;
+    return h("span", { class: "arrows " + (n > 0 ? "up" : n < 0 ? "down" : "level") }, mark(n, `${Math.abs(n) === 2 ? "Two arrows" : n ? "One arrow" : "Level"}${n ? n > 0 ? " up" : " down" : ""}: ${tier(p, c.id) ? say(skill, "mastery") + ", " : ""}${say(rate, "win rate")}`));
+  }
   const WELL = 50000, tier = (p, id) => !p || !id || !Object.keys(p.pool).length ? null : !p.pool[id] ? "barely" : p.pool[id] >= WELL ? "well" : "some";
   const barely = i => { const p = playerAt(i), id = table_.us[i]; return tier(p, id) === "barely"; };
 
@@ -846,7 +856,8 @@ const DATA = /*DATA*/null;
     const label = `${group.startsWith("us") ? "Our" : "Their"} ${ban ? "ban " + (i + 1) : SEATS[i].toLowerCase()}: ${c ? c.name : "empty"}`;
     return h("button", { type: "button", class: "slot" + (group === "us" && c ? " " + (tier(playerAt(i), id) || "") : ""), "aria-pressed": String(at), "aria-label": label, on: { click() { table_.at = [group, i]; drawRoom(); const b = $("room").querySelector('.slot[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); if (narrow.matches) $("room").querySelector(".pick").scrollIntoView({ block: "start" }); } } },
       c ? portrait(c) : h("span", { class: "face", "aria-hidden": "true" }),
-      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i]), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "mastery" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "mastery" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null));
+      ban ? null : h("span", { class: "what" }, h("span", { class: "small muted" }, SEATS[i]), h("span", null, c ? c.name : "Empty"), group === "us" && c && playerAt(i) ? (barely(i) ? h("span", { class: "mastery" }, `Under ${thousands(room.known)} mastery`) : known(playerAt(i))[id] ? h("span", { class: "mastery" }, `${thousands(known(playerAt(i))[id])} mastery`) : null) : null),
+      !ban && group === "us" && c ? arrows(playerAt(i), c) : null);
   }
   const portrait = c => face(c.name, true);
 
@@ -874,12 +885,12 @@ const DATA = /*DATA*/null;
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
         h("p", { class: "small muted" }, ban ? "Bans that would save us the most, given the roles they still have open." : p ? h("span", { class: "mastery-key" }, h("span", null, h("i"), `${p.name} knows it well, ${thousands(WELL)}+`), h("span", null, h("i", { class: "low" }), `Barely, under ${thousands(room.known)}`)) : "Strongest first, whoever plays it. Choose a player to see what they know best."),
-        options.length && !ban ? h("p", { class: "option-head small muted", "aria-hidden": "true" }, h("span", null, "Champion"), p ? h("span", { class: "mastery" }, "Mastery") : null, h("span", { class: "rate" }, "Win rate")) : null,
+        options.length && !ban ? h("p", { class: "option-head small muted", "aria-hidden": "true" }, h("span", null, "Champion"), h("span", { class: "rate" }, "Win rate")) : null,
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option" + (p && tier(p, o.c.id) === "well" ? " well" : ""), on: { click: () => put(o.c.id) } }, portrait(o.c),
           h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
           ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain)), h("span", { class: "small muted word" }, "for them")) : [
-            p ? h("span", { class: "mastery num" }, thousands(o.known)) : null, h("span", { class: "rate num" }, everyone(o.c))])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
-        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : "Win rate is for everyone near our rank, evened out for side, team mates and small samples. Gaps under about 2 points are too close to call.")],
+            arrows(p, o.c), h("span", { class: "rate num" }, h("b", null, everyone(o.c)), p ? h("span", { class: "mastery" }, thousands(o.known) + " mastery") : null)])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
+        note(ban ? "Points of win chance against the usual pick. Gaps under about 2 points are too close to call." : (p ? `Two arrows up: high mastery (${thousands(WELL)}+) and high win rate (${50 + HIGH}%+). One: only one of them. Down works the same way, for mastery under ${thousands(room.known)} and win rates of ${50 - HIGH}% or less. A dash: neither, or one of each. ` : "") + "Win rate is for everyone near our rank, evened out for side, team mates and small samples. Gaps under about 2 points are too close to call.")],
       grid);
   }
 
