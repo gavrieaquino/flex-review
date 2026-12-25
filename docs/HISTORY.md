@@ -225,3 +225,14 @@ The rules were written in `docs/plans/patterns.md` and committed before anything
 
 The overview now leads with the team's win streak. It counts Ranked Flex games (queue 440) with at least 3 of the roster on the same team, without remakes. A loss sets it to zero.
 These games are kept apart in `data/streak.json`. Everything else still uses games with at least 4 of us, so the practice goal and its baseline are untouched.
+
+## 2026-12-25 · Entry 21: tilt, tested once
+
+The owner asked how to measure tilt. The rules were committed before the run (`docs/plans/tilt.md`).
+
+- **Death chains: fail.** 52.6% of our deaths were followed by another within 3 minutes of coming back. The same deaths at random times would give 51.6%. The gap of 1.0 point ranges from -0.3 to 2.3.
+  Our opponents' gap was 1.5 (0.2 to 2.7). Pro teams' was -1.5 (-1.9 to -1.1), so pros die again soon a little less than chance. That last part is a yardstick, not a test.
+- **The game after a loss: fail** on all three measures. We won 19 of 40 after a loss and 28 of 45 after a win, which is no more than weaker sessions explain (p 0.60). Early deaths p 0.71, CS at 15 p 0.92.
+  After two losses in a row we won 9 of 12.
+- A death chain effect above about 2 points can be ruled out here. A small carry-over between games can't, with only 85 pairs.
+- The first run stopped while saving, before showing any result. It was fixed and run again with the same random seed, so it is the same single test.

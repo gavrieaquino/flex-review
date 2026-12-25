@@ -19,6 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 from flexreview import patterns, streak
+from flexreview.farm import farm
 from flexreview.game_report import prepare
 from flexreview.moments import clock, first_to_watch, player_lines, score, verdict
 from flexreview.paths import ROOT
@@ -134,16 +135,25 @@ def champion_data(name: str, games: list[dict], art: Art, tests: dict) -> list[d
     return out
 
 
-def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict, draft: dict) -> dict:
+def farm_data(d: dict, facts: dict | None) -> list[dict | None]:
+    """Farm against the usual for our five. CS is read at the last whole minute, gold and damage at the end."""
+    fr, us, info = d["g"]["frames"], d["us"], d["info"]
+    if not facts or not info.get("stats") or len(fr) < 16:
+        return [None] * 5
+    m = len(fr) - 2
+    return farm([fr[m][us + i][4] for i in range(5)], [fr[-1][us + i][2] for i in range(5)], [info["stats"][us + i]["damage"] for i in range(5)], [key_of(c) for c in info["champs"][us:us + 5]], m, facts)
+
+
+def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict, draft: dict, facts: dict | None = None) -> dict:
     """One game, from what game_report.prepare worked out."""
     g, info, m, us, champs, lead = d["g"], d["info"], d["m"], d["us"], d["champs"], first_to_watch(d["swings"])
     names = [n if ok else "Sub" for n, ok in zip(info["names"], info["roster"])]
-    people = []
+    people, fed = [], farm_data(d, facts)
     for i, (line, p) in enumerate(zip(player_lines(g, us == 0), d["players"])):
         stats = [{**{k: t[k] for k in ("label", "you", "pro", "usual", "shade", "far")}, "at": round(float(t["at"]), 1),
                   "usual_at": None if t["usual_at"] is None else round(float(t["usual_at"]), 1)} for t in p["table"]]
         people.append({"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "kda": [line["kills"], line["deaths"], line["assists"]], "gold15": line["gold15"],
-                       "good": p["good"], "work": [{"title": a, "text": b, "tip": c} for a, b, c in p["work"]], "stats": stats})
+                       "good": p["good"], "work": [{"title": a, "text": b, "tip": c} for a, b, c in p["work"]], "stats": stats, "farm": fed[i]})
     return {"id": number, "win": info["win"], "when": info["when"], "minutes": round(info["minutes"]), "headline": " ".join(headline(info["win"], d["wc"], info["minutes"])),
             "score": [list(row) for row in score(g, us == 0)],
             "team": [{"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "mine": bool(info["roster"][i])} for i in range(5)], "against": champs[5 - us:][:5],
@@ -199,7 +209,7 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
     for number, g in enumerate(order, 1):
         info = {**g["info"], "when": day(dt.datetime.fromtimestamp(g["info"]["date"] / 1000))}
         d = prepare(g, info, bench, pro_map, art, past)
-        done.append(game_data(number, d, bench, pro_map, levers, draft_data(g, d["us"], earlier, tests)))
+        done.append(game_data(number, d, bench, pro_map, levers, draft_data(g, d["us"], earlier, tests), tests.get("farm")))
         ready.append(d)
         champs.update(d["champs"])
         past += game_rows(g)  # only now, so a game is never compared with itself or a later one
@@ -211,7 +221,7 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": patterns.collect(ready, done, tests.get("setup"), practice), "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
+            "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": patterns.collect(ready, done, tests.get("setup"), practice), "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
 
 
 def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
@@ -258,6 +268,7 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
     room = load(root / "data" / "draft" / "room.json")
     if room.get("show") is True:  # only once its percentage passed: draft_room.judge_again
         out["room"] = room
+    out |= {"farm": load(root / "data" / "farm.json") or None, "farm_test": load(root / "reports" / "results" / "farm.json") or None, "tilt": load(root / "data" / "tilt.json") or None}
     out["streak"] = streak.streak(load(root / "data" / "streak.json"))
     out["setup"] = load(root / "reports" / "results" / "pro_setup.json")
     m = load(root / "data" / "draft" / "matchups.json")

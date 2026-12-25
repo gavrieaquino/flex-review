@@ -271,7 +271,7 @@ figcaption { margin-top: 6px; }
 .loss { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
 .loss > .big { font-size: 4rem; line-height: .9; }
 .bars > div { display: flex; gap: 8px; align-items: center; }
-.bars > div > span:first-child { flex: 0 0 auto; min-width: 36px; }
+.bars > div > span:first-child { flex: 0 0 auto; min-width: 56px; }
 .loss .bars > div > span:first-child { min-width: 96px; }
 .bars .pros { background: #fff; }
 .roles li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: center; }
@@ -280,6 +280,13 @@ figcaption { margin-top: 6px; }
 .bars .us { background: var(--good); }
 .bars .them { background: var(--bad); }
 summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.span { display: grid; gap: 4px; }
+.span-line { position: relative; height: 18px; }
+.span-line::before { content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 1px; background: var(--line); }
+.span-line i { position: absolute; }
+.zero { left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); }
+.reach { top: 7px; height: 4px; background: var(--muted); }
+.dot { top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--text); }
 .setup + .setup { margin-top: 56px; }
 .setup > h3 { margin-bottom: 6px; }
 .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
@@ -477,6 +484,9 @@ const DATA = /*DATA*/null;
     room: `Side, champion strength, and the role, damage and tank checks added together. Learned from ${NEAR} It passed on a second try and names the winner about 56% of the time.`,
     side: `How often each side won in ${NEAR}`,
     strength: `How much each champion adds or costs, ours minus theirs, from ${NEAR} An empty seat counts as the usual pick there.`,
+    farm: `Usual numbers: ${NEAR} CS is compared at the last full minute. "The other three" are the lanes and the jungle, without the support. It is a sum, so it can't show who took which wave. Damage is to champions only: it misses towers, tanking and protecting others.`,
+    tilt: `${OURS}. Each player's deaths are compared with the same number of deaths at random times in the same game, more often at minutes and win chances where players die more. "Again soon" is within 3 minutes of coming back.`,
+    farmtest: DATA.farm ? `${count(DATA.farm.games)} Ranked Flex games near our rank, at minute ${DATA.farm.minute}, with gold, XP, towers, dragons and Baron held level for both teams. The line is the range the true number is likely in. A link, not proof.` : "",
     losses: `Riot's match data for our games, sorted by our win chance each minute. The first type that fits is used. "When they lose" is the games we won, sorted the same way from the other team's side. The bars show each type's share of those losses.`,
     setups: `Everyone's last saved position at least 15 seconds before each dragon or Baron fell. "There" is within 3,500 units of the pit, the dashed ring on the maps. Base includes players who have died and are waiting to come back. Pros: ${PRO}.`,
     took: "How often a team got the dragon or Baron when it had more, equal or fewer players there. A link, not proof: teams that are winning also get there first.",
@@ -776,10 +786,35 @@ const DATA = /*DATA*/null;
           h("ul", { class: "points roles" }, [["More of us there than them", more, proMore, us.took.more.n], ["Fewer of us there than them", fewer, proFewer, us.took.fewer.n]].map(([label, x, y, n]) => h("li", null, h("strong", null, label, h("span", { class: "word small muted" }, `Happened ${plural(n, "time")}`)), twoBars([["Us", x, "us"], ["Pros", y, "pros"]])))),
           h("p", { class: "small muted" }, `The bars show how often the team then took ${name}.`))));
   }
+  function tiltSection(t) {
+    const n = t.next, share = ([a, b]) => `${a} of ${b}`;
+    const chain = t.pass ? `Yes, a little. We die again soon ${t.us.gap} points more often than the game explains.` : "No clear sign of it.";
+    return h("section", null, h("h2", null, "Do we tilt?", why("tilt")),
+      h("p", { class: "lead" }, h("strong", null, chain + " "), `After a death, we die again soon ${t.us.real}% of the time. The same deaths at random times would give ${t.us.expected}%.`),
+      h("div", { class: "columns two" },
+        h("div", null, h("h4", null, "Dying again within 3 minutes"), twoBars([["Real", Math.round(t.us.real), "us"], ["Random", Math.round(t.us.expected), "pros"]]),
+          h("p", { class: "small muted note" }, t.us.low <= 0 && t.us.high >= 0 ? `The gap is likely between ${t.us.low} and ${signed(t.us.high)} points, so it could be nothing.` : `The gap is likely between ${signed(t.us.low)} and ${signed(t.us.high)} points.`)),
+        h("div", null, h("h4", null, "The next game that session"), h("ul", { class: "points" },
+          h("li", { class: "row" }, h("span", null, "After a win"), h("strong", { class: "num nowrap" }, `won ${share(n.after_win)}`)),
+          h("li", { class: "row" }, h("span", null, "After a loss"), h("strong", { class: "num nowrap" }, `won ${share(n.after_loss)}`)),
+          h("li", { class: "row" }, h("span", null, "After two losses in a row"), h("strong", { class: "num nowrap" }, `won ${share(n.after_two)}`))),
+          h("p", { class: "small muted" }, Object.values(n.measures).some(m => m.pass) ? "Something does carry over from a loss." : "No clear carry-over in wins, early deaths or CS, once weaker sessions are allowed for."))),
+      h("p", { class: "small muted note" }, `Tested once, on ${count(t.games)} games. It looks at what we do, not how we feel.`));
+  }
+  function farmTestSection(f) {
+    const all = Object.entries(f.effects), sure = all.filter(([, e]) => e.pass), S_ = 6, X = v => 50 + 50 * Math.max(-S_, Math.min(S_, v)) / S_ + "%";
+    return h("section", null, h("h2", null, "Does taking extra farm help?", why("farmtest")),
+      h("p", { class: "lead" }, h("strong", null, sure.length ? sure.map(([k, e]) => `Extra farm on the ${k} goes with ${e.points > 0 ? "winning more" : "winning less"}.`).join(" ") + " " : "Who holds the farm makes no clear difference. "),
+        "This compares teams with the same total gold, where one player holds 5 more points of the team's farm than usual."),
+      h("ul", { class: "points roles" }, all.map(([k, e]) => h("li", null, h("strong", null, k.charAt(0).toUpperCase() + k.slice(1), h("span", { class: "word small muted" }, e.pass ? "Clear" : "Not clear")),
+        h("div", { class: "span" }, h("div", { class: "span-line", "aria-hidden": "true" }, h("i", { class: "zero" }), h("i", { class: "reach", style: { left: X(e.low), right: `calc(100% - ${X(e.high)})` } }), h("i", { class: "dot", style: { left: X(e.points) } })),
+          h("span", { class: "num small" }, `${signed(e.points)} points of win chance`))))),
+      h("p", { class: "small muted" }, "Left of the middle line is worse, right is better. Each game shows its own farm under Players."));
+  }
   function patternSections() {
     const d = DATA.patterns || {}, all = list(d.sessions);
     if (!all.length) return h("section", null, h("h2", null, "Patterns"), h("p", { class: "muted" }, "No games yet."));
-    return [sessionSection(all), lossSection(list(d.losses)), list(d.setups).length ? h("section", null, h("h2", null, "Before dragon and Baron", why("setups")), h("p", { class: "lead" }, "Each number is how many of the five players are in that place on average. The dashed ring is the area that counts as being there. Our base is always bottom left."), d.setups.map(setupBlock)) : null];
+    return [sessionSection(all), lossSection(list(d.losses)), list(d.setups).length ? h("section", null, h("h2", null, "Before dragon and Baron", why("setups")), h("p", { class: "lead" }, "Each number is how many of the five players are in that place on average. The dashed ring is the area that counts as being there. Our base is always bottom left."), d.setups.map(setupBlock)) : null, DATA.farm ? farmTestSection(DATA.farm) : null, DATA.tilt ? tiltSection(DATA.tilt) : null].filter(Boolean);
   }
 
   /* Win chance chart */
@@ -907,6 +942,15 @@ const DATA = /*DATA*/null;
     const mine = ps.findIndex(p => plays(g, p.name));
     return Math.max(0, mine);
   }
+  function farmSection(p) {
+    const f = p.farm;
+    if (!f) return null;
+    const by = v => `${Math.abs(v)} ${v < 0 ? "under" : "over"}`, others = `The other three were ${by(f.mates)} together`;
+    const text = { cost: `${others}, so a good part of it likely came from them.`, extra: `${others}, so it was mostly extra farm for the team.`, short: `${others}.`, usual: "That's about normal." }[f.kind];
+    return section(["Farm", why("farm")],
+      h("p", null, h("strong", null, `${count(f.cs)} CS, ${by(f.over)} the usual ${count(f.usual)} for ${show(p.champ)}. `), text),
+      f.damage == null ? null : h("p", { style: { "margin-top": "8px" } }, h("strong", null, f.damage < 33 ? "Low damage for the gold. " : f.damage > 67 ? "High damage for the gold. " : "Normal damage for the gold. "), `More per gold than ${f.damage}% of games on ${show(p.champ)}.`));
+  }
   function gamePlayers(g) {
     const ps = list(g.players);
     if (!ps.length) return [h("p", null, "There are no player numbers for this game.")];
@@ -922,6 +966,7 @@ const DATA = /*DATA*/null;
         h("p", null, `${cap(p.role)}, ${show(p.champ)}`),
         h("p", { class: "num" }, list(p.kda).length === 3 ? `${p.kda[0]} kills, ${p.kda[1]} deaths, ${p.kda[2]} assists. ` : "",
           p.gold15 == null ? "" : isNum(p.gold15) ? `Gold against their opponent at 15 minutes: ${p.gold15 > 0 ? "+" : ""}${Math.round(p.gold15).toLocaleString("en")}.` : `Gold against their opponent at 15 minutes: ${p.gold15}.`, why("player"))),
+      farmSection(p),
       section(["Went well", why("work")], good.length ? h("ul", { class: "bullets" }, good.map(x => h("li", null, cap(x)))) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
       section(["What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
       section(["Every stat", why("score")], stats.length ? [h("div", { class: "key small muted" }, h("span", null, h("i", { class: "you-mark" }), "This game"), h("span", null, h("i", { class: "pro-mark" }), "Average pro", why("pro")), h("span", null, h("i", { class: "usual-mark" }), "Their usual", why("usual"))), h("ul", null, stats.map(statLine))] : h("p", { class: "muted" }, "No stats for this player."))

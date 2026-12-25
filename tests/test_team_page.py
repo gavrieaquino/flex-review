@@ -49,7 +49,7 @@ LOOP = {"habit": "cs15", "name": "CS at 15 minutes", "now": 102.21, "target": 10
 
 def test_the_shape_is_the_one_in_the_plan():
     d = data([game(n, blue=n % 3 > 0) for n in range(9)], LOOP)
-    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room", "pro", "patterns", "streak"}
+    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room", "pro", "patterns", "streak", "tilt", "farm"}
     assert d["made"] == "24 December 2026, 03:20" and d["record"] == {"games": 9, "wins": 5, "losses": 4, "last": [5, 9]}
     assert set(d["practice"]) == {"name", "sentence", "start", "target", "level", "played", "of", "verdict", "tip"} and d["practice"]["start"] == 102
     assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions"))}
@@ -63,7 +63,7 @@ def test_the_shape_is_the_one_in_the_plan():
             assert all(set(p) == {"champ", "us", "x", "y"} and 0 <= p["x"] <= 100 and 0 <= p["y"] <= 100 for p in x["map"]["people"])
             assert sum(p["us"] for p in x["map"]["people"]) == 5 and all(set(k) == {"us", "x", "y"} for k in x["map"]["deaths"])
         for p in g["players"]:
-            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
+            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
             assert all(set(s) == {"label", "you", "pro", "usual", "shade", "far", "at", "usual_at"} for s in p["stats"])
         assert all(set(h) == {"label", "us", "them", "typical", "shade"} for h in g["habits"]) and all(set(f) == {"label", "us", "pro"} for f in g["firsts"])
     assert any(g["swings"] for g in d["games"]) and data([game(0)])["practice"] is None
@@ -251,3 +251,12 @@ def test_the_draft_room_needs_a_passed_percentage(tmp_path, show):
     assert ann["played"] and all(n > 0 for n in ann["played"].values())
     assert len(d["room"]["champs"]) == 10 and all(c["name"] in d["faces"] for c in d["room"]["champs"])
     assert SUB not in str(d["room"]) and "SECRET" not in str(d)
+
+
+def test_farm_is_only_shown_with_facts_and_never_for_the_support():
+    pace = [8 * m for m in (0, 5, 10, 15, 20, 25, 30, 35, 40)]
+    facts = {"cs": {f"{i}|*": pace for i in range(4)}, "rate": {}}
+    g = [game(1, cs=260)]
+    with_facts = collect(copy.deepcopy(g), BENCH, FULL_MAP, PRO, Faces(), tests={"farm": facts})["games"][0]["players"]
+    assert [p["farm"] is None for p in with_facts] == [False] * 4 + [True] and with_facts[0]["farm"]["over"] == 260 - 8 * 29 and with_facts[0]["farm"]["kind"] == "extra"
+    assert all(p["farm"] is None for p in data(g)["games"][0]["players"])
