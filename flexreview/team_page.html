@@ -568,7 +568,7 @@ const DATA = /*DATA*/null;
     draftgame: `The champions in this game, scored with ${NEAR}`,
     record: `${OURS}. Only games with the team, so other games on the champion are not counted.`,
     mastery: `Riot's lifetime mastery points${DATA.mastery ? ", saved on " + DATA.mastery : ""}. An old main can still score high.`,
-    room: `Side, champion strength, and the role, damage and tank checks added together. Learned from ${NEAR} It passed on a second try and names the winner about 56% of the time.`,
+    room: `Side, champion strength, and the role, damage and tank checks${D && D.mastery ? ", plus our own mastery," : ""} added together. Learned from ${NEAR} It names the winner about 56% of the time.${D && D.mastery ? " Adding mastery was tested on 3,377 more games and passed narrowly. A link, not proof." : " It passed on a second try."}`,
     wards: DATA.wards ? `${count(DATA.wards.games)} pro games from 2026 (Leaguepedia). Riot saves when a ward is placed, but not where, so this uses the wards placed within 3 seconds of a saved player position. Each one counts for the nearest bush within placing range, which is a good guess, not a certainty. The bushes are the usual ones: some dragon types change them later in a game. Blue trinkets are thrown from far away, so they have no map.` : "",
     farm: `Usual numbers: ${NEAR} CS is compared at the last full minute. "The other three" are the lanes and the jungle, without the support. It is a sum, so it can't show who took which wave. Damage is to champions only: it misses towers, tanking and protecting others.`,
     tilt: `${OURS}. Each player's deaths are compared with the same number of deaths at random times in the same game, more often at minutes and win chances where players die more. "Again soon" is within 3 minutes of coming back.`,
@@ -1138,6 +1138,11 @@ const DATA = /*DATA*/null;
   const checksOf = team => Object.entries(room.checks).reduce((sum, [k, v]) => sum + v.weight * wrongness(k, team), 0);
   const sideOf = blue => blue ? room.side : -room.side;
   const totalOf = (us, them, blue) => sideOf(blue) + strengthOf(us) - strengthOf(them) + checksOf(us) - checksOf(them);
+  // The same sum as draft_room.ours: our own mastery against what is usual in that role. The other team's is unknown, so it counts as usual.
+  const masteryOf = (us, who) => !room.mastery ? 0 : us.reduce((sum, c, i) => {
+    const p = c && room.roster.find(x => x.name === who[i]);
+    return p && Object.keys(p.pool).length ? sum + room.mastery.weight / 5 * (Math.log10(1000 + (p.pool[c] || p.low[c] || 0)) - room.mastery.usual[i]) : sum;
+  }, 0);
   const percentOf = z => `${Math.round(100 * chanceOf(z))}%`;
   const plus = (v, digits = 1) => { const x = Number(v.toFixed(digits)); return (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(digits); };
 
@@ -1361,14 +1366,14 @@ const DATA = /*DATA*/null;
   function drawRoom() {
     const box = $("room");
     if (!box) return;
-    const { us, them, blue } = table_, z = totalOf(us, them, blue), filled = [...us, ...them].filter(Boolean).length;
+    const { us, them, blue } = table_, skill = masteryOf(us, table_.who), z = totalOf(us, them, blue) + skill, moved = Math.round(100 * (chanceOf(z) - chanceOf(z - skill))), filled = [...us, ...them].filter(Boolean).length;
     const words = { role: ["on a champion outside its usual roles", "someone"], "damage mix": ["nearly all one damage type", ""], "front line": ["no tank", ""] };
     const flags = (team, who) => Object.keys(room.checks).filter(k => wrongness(k, team) === 1).map(k => k === "role" ? `${who}: someone outside their champion's usual roles` : `${who}: ${words[k][0]}`);
     const choice = (on, label) => h("button", { type: "button", "aria-pressed": String(blue === on), on: { click() { table_.blue = on; drawRoom(); $("room").querySelector('.room-controls [aria-pressed="true"]').focus({ preventScroll: true }); } } }, label);
     const last = games.find(g => g.draft && typeof g.draft.blue === "boolean"), input = h("input", { type: "file", accept: "image/*", class: "sr", tabindex: "-1", "aria-hidden": "true", on: { change(e) { usePicture(e.target.files[0]); e.target.value = ""; } } });
     box.replaceChildren(
       h("div", { class: "room-top" },
-        h("div", { class: "result", role: "status" }, !filled ? h("p", { class: "start" }, "Fill in the draft to see our chance to win") : [h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? "chance to win from the draft alone" : `chance to win so far, ${filled} of 10 picked`, why("room"))]),
+        h("div", { class: "result", role: "status" }, !filled ? h("p", { class: "start" }, "Fill in the draft to see our chance to win") : [h("p", { class: "big num" }, percentOf(z)), h("p", null, filled === 10 ? room.mastery ? "chance to win from the draft and our mastery" : "chance to win from the draft alone" : `chance to win so far, ${filled} of 10 picked`, why("room")), room.mastery && us.some(Boolean) ? h("p", { class: "small muted" }, moved ? `Our mastery ${moved > 0 ? "adds" : "takes off"} ${Math.abs(moved)} ${Math.abs(moved) === 1 ? "point" : "points"}` : "Our mastery is about usual") : null]),
         h("div", { class: "room-controls" }, input,
           h("button", { type: "button", class: "button" + (filled ? "" : " main"), on: { click: () => input.click() } }, "Read a screenshot"),
           !filled && last ? h("button", { type: "button", class: "button", on: { click: () => loadDraft(last) } }, "Use our last game") : null,
@@ -1379,7 +1384,7 @@ const DATA = /*DATA*/null;
         h("p", { class: "small said", role: "status" }, table_.said || (filled ? "" : "In champion select, press Alt + Print Screen, then Ctrl + V here. You can also drop a picture, or tap a role below.")),
       ...flags(us, "Us").map(x => h("p", { class: "small warn" }, bang(), x.replace("Us: ", "Our team: "))),
         flags(them, "").length ? h("p", { class: "small" }, flags(them, "Them").join(". ") + ".") : null,
-      [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small warn" }, bang(), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points. The win chance above doesn't count that.`) : ""),
+      [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small warn" }, bang(), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points.${room.mastery ? "" : " The win chance above doesn't count that."}`) : ""),
       h("div", { class: "room" }, side_("us", "Us"), picker_(), side_("them", "Them")));
     gliding(box.querySelector(".choices"), "room-side");
   }
@@ -1390,7 +1395,7 @@ const DATA = /*DATA*/null;
     const blueWins = Math.round(100 * chanceOf(room.side));
     return h("section", null, h("h2", { id: "draft-room", tabindex: "-1" }, "Draft room"), h("div", { id: "room", on: drop }),
       h("div", { class: "stack small muted", style: { "max-width": "90ch", "margin-top": "24px" } },
-        h("p", null, `Learned from ${count(room.games)} flex games near our rank, up to ${room.until}. It knows how strong champions are, not how well anyone plays them. Blue side won ${blueWins}% of those games.`),
+        h("p", null, `Learned from ${count(room.games)} flex games near our rank, up to ${room.until}. ${room.mastery ? "It counts champion strength and our own mastery. The other team's mastery is unknown, so it counts as usual for our rank." : "It knows how strong champions are, not how well anyone plays them."} Blue side won ${blueWins}% of those games.`),
         h("p", null, "A screenshot is read inside this page. It isn't sent anywhere, and no player names are read.")));
   }
 

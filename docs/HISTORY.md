@@ -319,3 +319,13 @@ The one run of the champion experience test, on 3,377 ranked flex games (planned
 - **The comfort check did not pass.** Teams with someone under 10,000 points won 3.3 points less often, but the range is -6.7 to +0.1. It stays out of "right" and "wrong".
 - **Mastery from one game:** about 1,780 points for a win and 793 for a loss, from 25 wins and 35 losses of ours. These were taken off first.
 - **Limits:** an association. People who play a champion a lot may also be better players. The effect is small, and some players appear in more than one game.
+
+## 2026-12-26 · Entry 30: our mastery is in the draft win chance
+
+The draft room now counts our own mastery. The other team's is unknown and is not looked up, so it counts as usual for our rank. Rule in `docs/plans/draft.md`, fixed before the check ran.
+
+- **Passed, narrowly.** On the 3,377 drafts, seen from one side at a time, the error went from 0.6836 to 0.6819. The rule asked for lower. The range, -0.0036 to +0.0003, just includes no gain.
+- **Honest, but only just:** the ten groups missed by 3.03 points on average, and a perfect model stays under 3.05. Drafts it called 36% won 39%, and drafts it called 41% won 46%.
+- It names the winner 56% of the time, and most drafts fall between 36% and 64%.
+- **Limits:** these are the same games that showed mastery matters, so the real check is on games played from now on. A link, not a cause.
+- The order of the suggestions has not changed: champions a player knows well still come first.
