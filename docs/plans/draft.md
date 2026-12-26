@@ -135,6 +135,16 @@ mark is easier to meet than the first one, so the page says this passed on a sec
 **Second try, 2026-12-25: passed.** Average miss 1.6 points (a perfect model stays under 2.8), and it beats side alone (error 0.6819 against 0.6890, range -0.0102 to
 -0.0039). It names the winner 56% of the time, and most drafts fall between 37% and 54% for blue.
 
+**Our mastery in the percentage, rule fixed on 2026-12-26 before running it.** Experience passed its own test the same day, with both teams' mastery known. In the draft room the
+other team's is unknown and is not looked up, so it counts as usual for our rank. That is a different sum, so the new percentage gets its own check:
+- Each of the 3,377 drafts is seen from both sides, using only that side's mastery. The draft part comes from ranked games before the first of them. What mastery is worth is learned in
+  five blocks by date, each checked on the one left out. Account level is held level while learning and is not used in the percentage.
+- Only the team's average is used, by role. The least experienced player is left out: it had almost no weight, and the comfort check did not pass.
+- It is used if the error is lower than today's percentage on the same games, and the ten groups miss by no more than a perfect model shows 95% of the time (one side per game). The
+  range of the difference is reported but doesn't decide, because whether mastery matters was already tested.
+- Known weakness: these are the same games that showed mastery matters. The real check is on games played after today.
+- If it fails, the percentage stays as it is.
+
 **Suggestions.** Picks: champions the chosen player has 10,000 or more mastery points on, in a role that holds 5% or more of that champion's games, with the ones they
 know well (50,000 points or more) first, then by win rate. Green marks those, and red marks a pick under 10,000. Arrows add the two up: high mastery and a win rate of 51% or
 more count one up each, mastery under 10,000 and 49% or less count one down each, and a dash means neither or one of each. All cut-offs are our choice, not findings. (Changed twice on

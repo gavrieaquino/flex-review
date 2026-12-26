@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from flexreview.research.draft_room import CHECKS, build, chance, honesty, judge_again, mark, shrink
+from flexreview.research.draft_room import CHECKS, build, chance, honesty, judge_again, judge_mastery, learn_mastery, mark, ours, own_side, shrink
 
 NAMES = [f"c{i}" for i in range(20)]
 INFO = {c: {"tank": i % 5 == 0, "control": 1} for i, c in enumerate(NAMES)}
@@ -52,3 +52,30 @@ def test_an_overconfident_percentage_is_caught():
 
 def test_the_second_try_only_passes_on_something_real():
     assert judge_again(drafts(8000, 0.8), INFO)["pass"] and not judge_again(drafts(8000, 0.0), INFO)["pass"]
+
+
+def with_mastery(n: int, effect: float, seed: int = 4) -> list[dict]:
+    """Drafts where each step of ten in a team's average mastery is worth `effect`. Points are saved after the game, 700 later."""
+    luck, out = np.random.default_rng(seed), drafts(n, 0.0, seed)
+    for d in out:
+        pts = 10 ** luck.uniform(3.5, 5.5, (2, 5))
+        z = effect * (np.log10(1000 + pts[0]).mean() - np.log10(1000 + pts[1]).mean())
+        d["win"], d["players"] = bool(luck.random() < 1 / (1 + np.exp(-z))), [[float(p) + 700, 200] for p in pts.ravel()]
+    return out
+
+
+def test_mastery_passes_when_real_and_its_size_is_found(room):
+    level = {**room, "side": 0.0, "usual": [0.0] * 5, "checks": {}, "champs": {c: {**v, "power": 0.0} for c, v in room["champs"].items()}}
+    ds = with_mastery(6000, 1.5)
+    assert judge_mastery(ds, level, (700, 700))["pass"]
+    y = np.array([d["win"] for d in ds], dtype=float)
+    m = learn_mastery(*own_side(ds, (700, 700)), np.zeros(len(y)), y)
+    assert 1.1 < m["weight"] < 1.8
+    known = {"mastery": m}
+    assert ours(known, [None] * 5) == 0 and ours(known, [200000] * 5) > 0 > ours(known, [0] * 5)
+    assert ours(known, [200000, None, None, None, None]) == pytest.approx(ours(known, [200000] * 5) / 5, rel=0.1)
+
+
+def test_mastery_noise_does_not_look_useful(room):
+    r = judge_mastery(with_mastery(6000, 0.0), room, (700, 700))
+    assert not r["mastery adds"]["pass"]

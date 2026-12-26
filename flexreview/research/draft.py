@@ -111,11 +111,11 @@ def sigmoid(z: np.ndarray) -> np.ndarray:
     return 1 / (1 + np.exp(-z))
 
 
-def fit(x: np.ndarray, y: np.ndarray, ridge: np.ndarray | float = 1e-6) -> tuple[np.ndarray, np.ndarray]:
-    """Logistic regression with a penalty per column. Returns the weights and their standard errors."""
+def fit(x: np.ndarray, y: np.ndarray, ridge: np.ndarray | float = 1e-6, base: np.ndarray | float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """Logistic regression with a penalty per column, on top of `base`, which is taken as given. Returns the weights and their standard errors."""
     b, pen = np.zeros(x.shape[1]), np.eye(x.shape[1]) * ridge
     for _ in range(40):
-        p = sigmoid(x @ b)
+        p = sigmoid(base + x @ b)
         h = (x * (p * (1 - p))[:, None]).T @ x + pen
         step = np.linalg.solve(h, x.T @ (y - p) - pen @ b)
         b += step
@@ -206,6 +206,11 @@ def run_checks(games: list[dict], info: dict[str, dict]) -> dict:
 
 # ---------- champion experience
 
+def collected() -> list[dict]:
+    """The drafts saved with everyone's mastery."""
+    return [json.loads(t) for f in sorted((ROOT / "data" / "draft").glob("part_*.jsonl.gz")) for t in gzip.decompress(f.read_bytes()).decode().split("\n")]
+
+
 def before_game(points: float, off: float = GAME) -> float:
     return max(0.0, points - off)
 
@@ -292,7 +297,7 @@ def main() -> None:
         out.write_text(json.dumps(r["result"], indent=1), encoding="utf-8")
         print(json.dumps(r["result"], indent=1))
     elif what == "experience":
-        drafts = [json.loads(t) for f in sorted((ROOT / "data" / "draft").glob("part_*.jsonl.gz")) for t in gzip.decompress(f.read_bytes()).decode().split("\n")]
+        drafts = collected()
         if len(drafts) < DRAFTS:
             raise SystemExit(f"{len(drafts):,} drafts are saved; the plan needs {DRAFTS:,}.")
         gain = measure(saved())

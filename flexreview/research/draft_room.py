@@ -1,9 +1,10 @@
 """The draft room: the numbers behind the draft win chance and the pick and ban suggestions. Plan: docs/plans/draft.md.
 
-A win chance here is champion strength, plus the draft checks if they add to it. It is learned from ranked games near the stack's rank.
+A win chance here is champion strength, plus the draft checks if they add to it, plus our own mastery once that passed. It is learned from ranked games near the stack's rank.
 
 Run:  .venv/Scripts/python.exe -m flexreview.research.draft_room test     do the checks add to champion strength, and is the percentage honest? (run, failed)
       .venv/Scripts/python.exe -m flexreview.research.draft_room again    the second try, with smaller gaps, on the newest games (runs once)
+      .venv/Scripts/python.exe -m flexreview.research.draft_room mastery  is the percentage still honest with our own mastery in it? (runs once)
       .venv/Scripts/python.exe -m flexreview.research.draft_room build    fit the numbers the page uses on all collected games
 """
 
@@ -16,11 +17,13 @@ from collections import Counter
 import numpy as np
 
 from flexreview.paths import ROOT
-from flexreview.research.draft import CHECK, KNOWN, OFF_ROLE, SEED, better, champions, error, fit, learn_facts, one_hot, one_sided, ranked, sigmoid, wrong
+from flexreview.research.draft import CHECK, KNOWN, OFF_ROLE, SEED, before_game, better, champions, collected, error, fit, key_of, learn_facts, one_hot, one_sided, ranked, sigmoid, taken_off, wrong
+from flexreview.research.mastery_gain import measure, saved
 
 CHECKS = ("role", "damage mix", "front line")  # the ones that passed in reports/results/draft_checks.json
 PENALTY = 100  # chosen inside the older games by draft.strength
 RESULT, SECOND, NUMBERS = ROOT / "reports" / "results" / "draft_room.json", ROOT / "reports" / "results" / "draft_room_2.json", ROOT / "data" / "draft" / "room.json"
+THIRD = ROOT / "reports" / "results" / "draft_room_mastery.json"
 
 
 def table(games: list[dict], names: list[str], facts: dict, checks: tuple[str, ...]) -> np.ndarray:
@@ -113,6 +116,54 @@ def build(games: list[dict], info: dict[str, dict], checks: tuple[str, ...], les
             "games": len(games), "until": max(g["date"] for g in games)}
 
 
+def own_side(drafts: list[dict], off: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
+    """Each game twice, as blue sees it and then as red does: the team's own mastery by seat on a log scale, and its account level."""
+    seats, level = np.zeros((2, len(drafts), 5)), np.zeros((2, len(drafts)))
+    for n, d in enumerate(drafts):
+        for side, gain in enumerate(taken_off(d, off)):
+            team = d["players"][5 * side : 5 * side + 5]
+            seats[side, n] = np.log10([1000 + before_game(p[0], gain) for p in team])
+            level[side, n] = np.log([max(1, p[1]) for p in team]).mean()
+    return seats, level
+
+
+def learn_mastery(seats: np.ndarray, level: np.ndarray, base: np.ndarray, y: np.ndarray) -> dict:
+    """What a team's own mastery is worth when the other team's is unknown, on top of the draft (`base`). Account level is held level, so an old account isn't read as practice."""
+    usual = seats.mean(axis=(0, 1))
+    x = np.column_stack([(seats - usual).mean(axis=2).ravel(), (level - level.mean()).ravel()])
+    return {"weight": float(fit(x, np.concatenate([y, 1 - y]), base=np.concatenate([base, -base]))[0][0]), "usual": usual.tolist()}
+
+
+def draft_gap(room: dict, drafts: list[dict]) -> np.ndarray:
+    """Blue's draft on the log-odds scale, without any mastery. A champion the room has too few games of counts as the usual pick."""
+    teams = [[c if (c := key_of(name)) in room["champs"] else None for name in d["champs"]] for d in drafts]
+    p = np.array([chance(room, t[:5], t[5:]) for t in teams])
+    return np.log(p / (1 - p))
+
+
+def judge_mastery(drafts: list[dict], room: dict, off: tuple[float, float]) -> dict:
+    """Five blocks by date, mastery learned from the other four. Our own side only, because the other team's mastery is never known."""
+    drafts = sorted(drafts, key=lambda d: d["date"])
+    y, base, (seats, level) = np.array([d["win"] for d in drafts], dtype=float), draft_gap(room, drafts), own_side(drafts, off)
+    block, add = np.arange(len(y)) * 5 // len(y), np.zeros((2, len(y)))
+    for b in range(5):
+        old, new = block != b, block == b
+        m = learn_mastery(seats[:, old], level[:, old], base[old], y[old])
+        add[:, new] = m["weight"] * (seats[:, new] - m["usual"]).mean(axis=2)
+    p = np.array([sigmoid(base + add[0]), sigmoid(-base + add[1])])
+    red = np.arange(len(y)) % 2  # one side per game for the honesty check, so no game counts twice
+    adds = better((error(p[0], y) + error(p[1], 1 - y)) / 2, error(sigmoid(base), y))
+    h = honesty(np.where(red, p[1], p[0]), np.where(red, 1 - y, y))
+    return {"games": len(y), "mastery adds": adds, **h, "right": float(np.mean([(p[0] > 0.5) == y, (p[1] > 0.5) == 1 - y])),
+            "most drafts fall between": np.round(100 * np.quantile(p, [0.05, 0.95]), 1).tolist(), "pass": adds["difference"] < 0 and h["honest"]}
+
+
+def ours(room: dict, points: list[float | None]) -> float:
+    """What our own mastery adds on the log-odds scale. An empty seat or an unknown player counts as usual. The page does the same sum."""
+    m = room["mastery"]
+    return m["weight"] / 5 * sum(np.log10(1000 + p) - m["usual"][i] for i, p in enumerate(points) if p is not None)
+
+
 def chance(room: dict, blue: list[str | None], red: list[str | None]) -> float:
     """Blue's win chance. An empty seat counts as the usual pick there. The page does the same sums in JavaScript."""
     z = room["side"]
@@ -136,19 +187,35 @@ def mark(room: dict, check: str, team: list[str | None]) -> float:
     return float(one_sided(team, {"dealt": {c: v["dealt"] for c, v in room["champs"].items()}}) > room["mix"])
 
 
+def gains() -> tuple[float, float]:
+    """Points a win and a loss add, from our own games."""
+    g = measure(saved())
+    if not g:
+        raise SystemExit("Not enough of our own games yet to know what a win and a loss add.")
+    return g["win"], g["loss"]
+
+
 def main() -> None:
     what = sys.argv[1] if len(sys.argv) > 1 else ""
-    out = {"test": RESULT, "again": SECOND}.get(what)
+    out = {"test": RESULT, "again": SECOND, "mastery": THIRD}.get(what)
     if out:
         if out.exists():
             raise SystemExit(f"This test has already been run: {out}. It runs once, so the answer can't be picked from several tries.")
-        games = ranked()
-        r = judge(games[:-CHECK], champions()) if what == "test" else judge_again(games, champions())
+        games, info = ranked(), champions()
+        if what == "mastery":
+            drafts = collected()
+            earlier = [g for g in games if g["date"] < min(d["date"] for d in drafts)]
+            r = judge_mastery(drafts, build(earlier, info, CHECKS, shrink(earlier, info)), gains())
+        else:
+            r = judge(games[:-CHECK], info) if what == "test" else judge_again(games, info)
         out.write_text(json.dumps(r, indent=1), encoding="utf-8")
         print(json.dumps(r, indent=1))
     elif what == "build":
         games, info = ranked(), champions()
         room = {**build(games, info, CHECKS, shrink(games, info)), "show": json.loads(SECOND.read_text(encoding="utf-8"))["pass"]}
+        if THIRD.exists() and json.loads(THIRD.read_text(encoding="utf-8"))["pass"]:
+            drafts = collected()
+            room["mastery"] = learn_mastery(*own_side(drafts, gains()), draft_gap(room, drafts), np.array([d["win"] for d in drafts], dtype=float))
         NUMBERS.write_text(json.dumps(room), encoding="utf-8")
         print(f"{len(room['champs'])} champions from {room['games']:,} games")
     else:
