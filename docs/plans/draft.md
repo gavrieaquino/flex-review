@@ -31,11 +31,16 @@ Riot gives lifetime mastery points for each player and champion, but only as the
 | Games | Extra download | Use |
 |---|---|---|
 | The 20,600 being collected | None, champions are already saved | Champion strength and the draft checks |
-| 4,000 new ones with mastery for all ten players | About 45,000 calls, 15 hours, after the current run | Champion experience |
+| 3,377 new ones with mastery for all ten players (planned: 4,000) | About 45,000 calls, 15 hours, after the current run | Champion experience |
 
 **How players are found (changed 2026-12-25, before any results).** Only about 1 in 24 listed players has played flex in the last day, so the download starts from the ranked
 list and then asks about the others in each game it finds. It used to go one step from the list. From 1,969 drafts on it goes up to three, because one step gave 75 drafts an hour.
 The cost: more games share players, and a game can sit a little outside Gold to Emerald. A saved rank is the listed player's, with one ~ for each step away.
+
+**3,377 games instead of 4,000 (changed 2026-12-26, before any results).** New games had become slow to find, so the owner stopped the download and chose to test on what was
+saved. Everything else in the test stays the same. Scaling the simulation numbers in this plan to 3,377 games, the comparison with side and account level alone finds a true accuracy
+of 54% about 94% of the time, 53% about 51% and 52% about 9%. The whole test, with its stricter rules, passes about 76 to 87% of the time at a true accuracy of 55%. These are
+estimates, not new simulations.
 
 Ids are used to ask for mastery and then dropped. No names or ids are saved with a game.
 
@@ -141,5 +146,5 @@ the pro project.
 
 1. Save our mastery at every pull, starting now, because it can't be recovered later.
 2. Let the current run finish. Test champions and the draft checks on it: the oldest 16,000 to learn, the newest 4,000 to check.
-3. Collect the 4,000 games with mastery, then test champion experience.
+3. Collect the games with mastery (3,377), then test champion experience.
 4. Add what passed to the report.

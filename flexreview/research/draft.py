@@ -20,7 +20,7 @@ import numpy as np
 from flexreview.paths import ROOT
 from flexreview.research.mastery_gain import measure, saved
 
-LEARN, CHECK, DRAFTS, SEED = 16000, 4000, 4000, 20261224
+LEARN, CHECK, DRAFTS, SEED = 16000, 4000, 3377, 20261224
 WIDE = 2.773  # standard errors for a 95% range shared by nine questions (the six checks and the three in matchups.py and pick_order.py)
 OFF_ROLE, KNOWN = 0.05, 50  # a role that holds under 5% of a champion's games, for champions with 50 or more
 MIX, SOFT = 0.90, 0.15  # the most one-sided tenth of teams by damage, the lowest 15% by crowd control
