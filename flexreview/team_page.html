@@ -118,6 +118,18 @@ section > h2 { margin-bottom: 20px; }
 .card.win[aria-current] { box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 9px var(--text); }
 .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; }
 
+/* Ask */
+.ask { max-width: calc(760px + 2 * var(--gutter)) !important; }
+.chat { display: grid; gap: 16px; }
+.asked { justify-self: end; max-width: 85%; padding: 10px 16px; background: var(--text); color: var(--bg); overflow-wrap: anywhere; scroll-margin-top: 16px; }
+.answer { padding-bottom: 8px; overflow-wrap: anywhere; }
+.answer .lead { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.next { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-form { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 24px; padding-block: 12px max(12px, env(safe-area-inset-bottom)); background: var(--bg); }
+.answer .watch-list { margin-top: 16px; }
+.ask-form input::placeholder { color: var(--muted); opacity: 1; }
+.ask-form input { flex: 1; min-width: 0; min-height: 48px; padding: 8px 14px; font: inherit; color: inherit; background: var(--raised); border: 0; }
+
 .people { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .card.person { container-type: inline-size; position: relative; padding: 0; gap: 0; overflow: hidden; }
 .person .art { aspect-ratio: 4 / 5; overflow: hidden; background: var(--raised); }
@@ -492,6 +504,8 @@ h2 .why, h3 .why { vertical-align: middle; }
 "use strict";
 const DATA = /*DATA*/null;
 
+/*ASK*/
+
 (() => {
   const $ = id => document.getElementById(id);
   const page = $("page"), panel = $("panel"), body = $("panel-body"), root = document.documentElement;
@@ -673,7 +687,7 @@ const DATA = /*DATA*/null;
   const same = (a, b) => a === b || Boolean(a && b && toHash(a) === toHash(b));
   // Three pages in one file. A game or player opens over the page you are on; a link to one also picks the page it belongs to.
   let view = "overview";
-  const VIEWS = [["overview", "Home"], ["games", "Games"], ["patterns", "Habits"], ...(DATA.room ? [["draft", "Draft room"]] : [])];
+  const VIEWS = [["overview", "Home"], ["games", "Games"], ["patterns", "Habits"], ...(DATA.room ? [["draft", "Draft"]] : []), ["ask", "Ask"]];
   function viewOf(v) { return v ? { game: "games", habit: "patterns" }[v.type] || "overview" : (VIEWS.find(x => "#" + x[0] === location.hash) || VIEWS[0])[0]; }
   function turnTo(name) {
     const changed = name !== view;
@@ -771,6 +785,7 @@ const DATA = /*DATA*/null;
         h("button", { type: "button", class: "button older", id: "older", on: { click() { limit = Infinity; const first = games.filter(passes)[FIRST]; applyFilter(); if (first) gameCards.get(first.id).focus({ preventScroll: true }); } } }, "Show older games"))),
       h("div", { class: "view", id: "view-patterns" }, patternSections()),
       room ? h("div", { class: "view", id: "view-draft" }, roomSection()) : null,
+      h("div", { class: "view", id: "view-ask" }, askSection()),
       h("footer", { class: "small muted" }, h("p", null, "Flex review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."))].flat().filter(Boolean));
     drawRoom();
     gliding(page.querySelector(".filters .choices"), "choices");
@@ -1428,6 +1443,39 @@ const DATA = /*DATA*/null;
       }))) : null].filter(Boolean);
   }
 
+  /* Ask: a typed question, answered from the data on this page. The answers are made in ask.js, this only shows them. */
+  const askIt = makeAsk(DATA), chat = h("div", { class: "chat", role: "log", "aria-label": "Questions and answers" });
+  let memory = {}, opener = null;
+  try { memory = { me: localStorage.getItem("flex-me") }; } catch { /* storage can be off */ }
+  function askSection() {
+    const field = h("input", { type: "text", id: "question", placeholder: "How do we do against Darius?", "aria-label": "Your question", autocomplete: "off", maxlength: 200, enterkeyhint: "send" });
+    const first = ["Why do we lose?", "What should I work on?", "What happened last game?"];
+    chat.replaceChildren(h("div", { class: "next" }, first.map(askButton)));
+    return h("section", { class: "ask" }, h("h2", null, "Ask about our games"), chat,
+      h("form", { class: "ask-form", on: { submit(e) { e.preventDefault(); const t = field.value.trim(); if (!t) return; field.value = ""; say_(t); } } }, field, h("button", { class: "button main" }, "Ask")),
+      h("p", { class: "small muted note" }, "Counted from our saved games, not by an AI. Your questions stay on this device."));
+  }
+  const askButton = t => h("button", { type: "button", class: "button", on: { click: () => say_(t) } }, t);
+  function say_(text, shown = text) {
+    let a;
+    try { a = askIt(text, memory); } catch { a = { say: "Something went wrong with that question.", note: "Try asking it another way.", memory }; }
+    memory = a.memory || memory;
+    try { if (memory.me) localStorage.setItem("flex-me", memory.me); } catch { /* storage can be off */ }
+    for (const old of chat.querySelectorAll(".next")) old.remove();  // only the newest answer has buttons
+    const asked_ = h("p", { class: "asked" }, shown);
+    const link = l => {
+      if (l.page) return h("a", { class: "watch-one", href: "#" + l.page }, h("strong", null, l.text), h("span", { class: "small muted" }, l.sub), playIcon());
+      const v = l.habit ? { type: "habit", key: l.habit } : l.player ? { type: "player", name: l.player } : { type: "game", id: l.game, who: l.who };
+      if (l.habit && !habits_.some(x => x.key === l.habit)) return null;
+      return h("a", { class: "watch-one", href: toHash(v), on: opens2(() => { opener = document.activeElement; if (l.at != null) toMoment(l.game, l.at); else go(v); }) }, h("strong", null, l.text), h("span", { class: "small muted" }, l.sub), playIcon());
+    };
+    const pick = name => h("button", { type: "button", class: "button", on: { click() { if (a.pickMe) { memory = { ...memory, me: name }; say_(a.again, name); } else say_(`${a.again} ${name}`, name); } } }, name);
+    chat.append(asked_, h("div", { class: "answer stack" }, h("p", { class: "lead" }, a.say, a.source ? why(a.source) : null), list(a.lines).length ? h("ul", { class: "stack" }, a.lines.map(x => h("li", null, x))) : null, a.note ? h("p", { class: "muted" }, a.note) : null,
+      list(a.links).length ? h("ul", { class: "watch-list" }, a.links.map(link).filter(Boolean).map(x => h("li", null, x))) : null),
+      list(a.pick).length ? h("div", { class: "next" }, a.pick.map(pick)) : list(a.next).length ? h("div", { class: "next" }, a.next.slice(0, 3).map(askButton)) : "");
+    asked_.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+  }
+
   /* Showing the panel */
   function around() {
     if (open.type === "habit") {
@@ -1479,7 +1527,8 @@ const DATA = /*DATA*/null;
     if (!v) {
       if (!before) return;
       document.title = pageTitle();
-      const back = old && old.getClientRects().length ? old : $("top");
+      const back = opener && opener.isConnected && opener.getClientRects().length ? opener : old && old.getClientRects().length ? old : $("top");
+      opener = null;
       back.focus({ preventScroll: true });
       back.scrollIntoView({ block: narrow.matches ? "center" : "nearest" });
       return;
@@ -1541,7 +1590,7 @@ const DATA = /*DATA*/null;
   // It waits while you are touching the page, watching a replay or have a draft filled in.
   let touched = Date.now(), newer = false;
   for (const e of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
-  const busy = () => Date.now() - touched < 10_000 || (playing && playing.busy()) || (view === "draft" && [...table_.us, ...table_.them].some(Boolean));
+  const busy = () => Date.now() - touched < 10_000 || (playing && playing.busy()) || (view === "draft" && [...table_.us, ...table_.them].some(Boolean)) || (view === "ask" && Boolean(chat.querySelector(".asked") || $("question").value));
   async function check() {
     if (!newer) { const got = await fetch("/version.txt", { cache: "no-store" }); if (!got.ok) throw new Error("no version"); newer = ![DATA.made, ""].includes((await got.text()).trim()); }
     return newer;

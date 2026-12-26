@@ -82,8 +82,11 @@ The decision coach (`research/coach`, `research/prices`) puts a win-chance price
 uses it yet. It learned from games that `research/collect_ranked` downloads, which is set to the Singapore server.
 
 The draft room on the team page (`research/draft_room`) gives a draft win chance from both teams' champions, with several options
-for the next pick or ban. It is for planning between games. Champion experience (`research/draft`, `research/collect_draft`) is still being
-tested and is not in the win chance yet.
+for the next pick or ban. It is for planning between games. Your own champion mastery counts in it, after passing its test
+(`research/draft`, `research/collect_draft`).
+
+The Ask page answers typed questions about your games, such as "how do we do against Darius?" (`flexreview/ask.js`). It counts from the
+page's own data, without AI, and says so when it can't answer.
 
 ## Where the data comes from
 

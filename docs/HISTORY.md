@@ -329,3 +329,11 @@ The draft room now counts our own mastery. The other team's is unknown and is no
 - It names the winner 56% of the time, and most drafts fall between 36% and 64%.
 - **Limits:** these are the same games that showed mastery matters, so the real check is on games played from now on. A link, not a cause.
 - The order of the suggestions has not changed: champions a player knows well still come first.
+
+## 2026-12-26 · Entry 31: a question box on the page
+
+The owner asked for the chatbot. The page has a new Ask page: type a question about our games and it is counted from the data on the page. There is no AI in it. Plan and rules in `docs/plans/ask.md`.
+
+- **Checked against the saved games:** 472 questions about champions, opponents, players, pairs and sides gave the same wins and games as a separate count of the raw files.
+- **It says when it can't answer**, and when it leaves out a name it doesn't know. It doesn't rank us against each other, help during a game or look up opponents.
+- **Limits:** it knows about 35 kinds of question. Unusual wording can still be read as a different question, so each answer says in full what was counted.

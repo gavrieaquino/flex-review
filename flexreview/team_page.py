@@ -33,6 +33,7 @@ from flexreview.team_summary import COLUMNS, aim, compare, pattern
 from flexreview.timeline import ROLES, read
 
 FONTS = "/*FONTS*/"  # where the fonts go
+ASK = "/*ASK*/"  # where the question box goes in, from ask.js
 SLOT = "/*DATA*/null"  # where the data goes in the template
 FIRSTS = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron")
 RANGE = ("points", "low", "high", "games")
@@ -304,7 +305,7 @@ def page(data: dict, template: str) -> str:
     if SLOT not in template:
         raise ValueError(f"the template has no {SLOT} for the data to go in")
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    return template.replace(FONTS, fonts()).replace(SLOT, text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+    return template.replace(FONTS, fonts()).replace(ASK, Path(__file__).with_name("ask.js").read_text(encoding="utf-8")).replace(SLOT, text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
 def main() -> None:

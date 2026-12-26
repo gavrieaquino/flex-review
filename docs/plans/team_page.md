@@ -29,6 +29,7 @@ session. The same file can later sit on a private website without changes. It st
 |---|---|
 | `flexreview/team_page.py` | Works out the data and writes `reports/private/flex_review.html` |
 | `flexreview/team_page.html` | The page: layout, style and script, with `/*DATA*/null` where the data goes |
+| `flexreview/ask.js` | Works out the answers on the Ask page, put in at `/*ASK*/` (`docs/plans/ask.md`) |
 
 ## Champions and draft
 
