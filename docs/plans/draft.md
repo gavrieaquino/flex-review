@@ -138,7 +138,7 @@ mark is easier to meet than the first one, so the page says this passed on a sec
 **Suggestions.** Picks: champions the chosen player has 10,000 or more mastery points on, in a role that holds 5% or more of that champion's games, with the ones they
 know well (50,000 points or more) first, then by win rate. Green marks those, and red marks a pick under 10,000. Arrows add the two up: high mastery and a win rate of 51% or
 more count one up each, mastery under 10,000 and 49% or less count one down each, and a dash means neither or one of each. All cut-offs are our choice, not findings. (Changed twice on
-2026-12-25. The first version sorted by win chance alone, which put strong champions a player barely knew above their mains, and the owner said that cost a game.) Experience sets the order and is not in the percentage, because its test hasn't run. Bans: how much stronger than the usual pick a champion is in the roles the
+2026-12-25. The first version sorted by win chance alone, which put strong champions a player barely knew above their mains, and the owner said that cost a game.) Experience sets the order and is not in the percentage. (Its test passed on 2026-12-26, so it can be added.) Bans: how much stronger than the usual pick a champion is in the roles the
 other team still has open, times how often it is picked there. Lane matchups and bans of someone's best champion are left out: neither predicted anything here or in
 the pro project.
 

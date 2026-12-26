@@ -307,3 +307,15 @@ The owner still found the page clunky, so it was checked against published guida
 - **Habits page:** a card for each finding with one number, opening at the side like a game, instead of five open charts. Four side facts were dropped from the page: the lead chart for teams we play, how often we took a dragon or Baron with more players there,
   being caught alone by role, and the blue bars. The numbers behind them have not changed.
 - **One look:** Habits and the draft room now match Home and Games. A red "!" marks what needs attention. The owner then picked look A of three: blue-black and cool white, with the fonts Anton and Barlow built into the page.
+
+## 2026-12-26 · Entry 29: knowing your champions goes with winning
+
+The one run of the champion experience test, on 3,377 ranked flex games (planned: 4,000; the owner changed it before any result was seen). Rules in `docs/plans/draft.md`.
+
+- **Passed.** Adding the team's mastery to side and account level lowers the error from 0.6898 to 0.6858 (difference -0.0040, 95% range -0.0071 to -0.0008). It names the winner 55% of the time.
+- **It also passed the stricter checks:** with the largest win bonus our own games allow (range -0.0065 to -0.0005), and without games that had a player under 5,000 points (1,545 games left,
+  80% of the effect kept, 50% needed). Average miss 2.6 points, against 3.1 allowed.
+- **Champion strength adds to it:** the error falls again, to 0.6818 (range -0.0070 to -0.0009).
+- **The comfort check did not pass.** Teams with someone under 10,000 points won 3.3 points less often, but the range is -6.7 to +0.1. It stays out of "right" and "wrong".
+- **Mastery from one game:** about 1,780 points for a win and 793 for a loss, from 25 wins and 35 losses of ours. These were taken off first.
+- **Limits:** an association. People who play a champion a lot may also be better players. The effect is small, and some players appear in more than one game.

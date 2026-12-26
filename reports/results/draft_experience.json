@@ -1,0 +1,71 @@
+{
+ "gain": {
+  "win": 1780.16,
+  "loss": 792.6857142857143,
+  "gap_high": 1136.5064206962209,
+  "wins": 25,
+  "losses": 35
+ },
+ "experience": {
+  "old": 0.6897550093624182,
+  "new": 0.6857940666230649,
+  "difference": -0.003960942739353482,
+  "low": -0.00711292134076885,
+  "high": -0.0008089641379381142,
+  "pass": true,
+  "games": 3377,
+  "right": 0.5496002368966538,
+  "games without new players": 1545,
+  "effect kept without new players": 0.796549186934221,
+  "comfort": {
+   "teams": 1654,
+   "points": -3.2928327643744035,
+   "low": -6.68602373412745,
+   "high": 0.13109654668178594,
+   "pass": false
+  },
+  "holds": true
+ },
+ "with the largest win bonus": {
+  "old": 0.6897550093624182,
+  "new": 0.6862379995857849,
+  "difference": -0.0035170097766332835,
+  "low": -0.006503986808421399,
+  "high": -0.0005300327448451683,
+  "pass": true,
+  "games": 3377,
+  "right": 0.5540420491560557,
+  "games without new players": 1551,
+  "effect kept without new players": 0.8741454963153363,
+  "comfort": {
+   "teams": 1648,
+   "points": -2.9280048422461515,
+   "low": -6.330629816783389,
+   "high": 0.5020528711543126,
+   "pass": false
+  },
+  "holds": true
+ },
+ "strength added": {
+  "old": 0.6857940666230649,
+  "new": 0.6818091016965865,
+  "difference": -0.003984964926478377,
+  "low": -0.007026682952398653,
+  "high": -0.0009432469005581012,
+  "pass": true
+ },
+ "gap": 2.6129947514720615,
+ "gap a perfect model would show": [
+  2.119780402599047,
+  3.068621145367577
+ ],
+ "honest": true,
+ "comfort passes": false,
+ "pass": true,
+ "weights": [
+  -0.16903124036281864,
+  -0.09064726749464688,
+  0.5128201557773888,
+  -0.05513592128917115
+ ]
+}
