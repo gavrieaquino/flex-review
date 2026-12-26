@@ -332,6 +332,7 @@ dl.score dd { font-size: 1.75rem; line-height: 1.1; }
 
 /* Habits: cards like the players', and each opens at the side like a game. */
 .cards.habits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards.habits:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cards + .cards { margin-top: 24px; }
 .card.habit { position: relative; padding: 0; gap: 0; overflow: hidden; }
 .habit .art { height: clamp(200px, 24cqw, 340px); overflow: hidden; background: var(--raised); }
@@ -380,7 +381,7 @@ dl.score dd { font-size: 1.75rem; line-height: 1.1; }
 #recap h4 { color: var(--muted); font-size: var(--small-size); font-weight: 400; }
 .tilt-facts > div + div { margin-top: 18px; }
 .tilt-facts dd { font-size: 2.25rem; line-height: 1; }
-@container (max-width: 700px) { .cards.habits { grid-template-columns: minmax(0, 1fr); } .habit .art { height: 180px; } }
+@container (max-width: 700px) { .cards.habits, .cards.habits:has(> :nth-child(4):last-child) { grid-template-columns: minmax(0, 1fr); } .habit .art { height: 180px; } }
 @container (max-width: 620px) { .pair { grid-template-columns: minmax(0, 1fr); } .map-picks .choices { width: 100%; } .map-picks button { flex: 1 1 auto; min-width: 0; padding-inline: 4px; font-size: var(--small-size); white-space: nowrap; } }
 
 /* Replay */
@@ -586,7 +587,7 @@ const DATA = /*DATA*/null;
     wards: DATA.wards ? `${count(DATA.wards.games)} pro games from 2026 (Leaguepedia). Riot saves when a ward is placed, but not where, so this uses the wards placed within 3 seconds of a saved player position. Each one counts for the nearest bush within placing range, which is a good guess, not a certainty. The bushes are the usual ones: some dragon types change them later in a game. Blue trinkets are thrown from far away, so they have no map.` : "",
     farm: `Usual numbers: ${NEAR} CS is compared at the last full minute. "The other three" are the lanes and the jungle, without the support. It is a sum, so it can't show who took which wave. Damage is to champions only: it misses towers, tanking and protecting others.`,
     tilt: `${OURS}. Each player's deaths are compared with the same number of deaths at random times in the same game, more often at minutes and win chances where players die more. "Again soon" is within 3 minutes of coming back.`,
-    farmtest: DATA.farm ? `${count(DATA.farm.games)} Ranked Flex games near our rank, at minute ${DATA.farm.minute}, with gold, XP, towers, dragons and Baron held level for both teams. The line is the range the true number is likely in. A link, not proof.` : "",
+    farmtest: DATA.farm ? `${count(DATA.farm.games)} Ranked Flex games near our rank, at minute ${DATA.farm.minute}, with gold, XP, towers, dragons and Baron held level for both teams.` : "",
     losses: `Riot's match data for our games, sorted by our win chance each minute. The first type that fits is used. "When they lose" is the games we won, sorted the same way from the other team's side. The bars show each type's share of those losses.`,
     setups: `Everyone's last saved position at least 15 seconds before each dragon or Baron fell. "There" is within 3,500 units of the pit, the dashed ring on the maps. Base includes players who have died and are waiting to come back. Pros: ${PRO}.`,
     session: `${OURS}. Games less than 3 hours apart are one session. "Usual" is our average over all games before it. A few games is a small sample.`,
@@ -856,9 +857,9 @@ const DATA = /*DATA*/null;
       h("dl", { class: "tilt-facts" }, [[`${share(n.after_win)}`, "won right after a win"], [`${share(n.after_loss)}`, "won right after a loss"], [`${share(n.after_two)}`, "won after two losses in a row"]].map(([v, label]) => h("div", null, h("dd", { class: "big num" }, v), h("dt", { class: "small muted" }, label)))), from_("tilt")] });
   }
   function farmTestSection(f) {
-    const all = Object.entries(f.effects), sure = all.filter(([, e]) => e.pass);
-    habit("farm", { title: "Does extra farm help?", label: sure.length ? cap(sure.map(([k, e]) => `${k}, ${e.points > 0 ? "yes" : "no"}`).join("; ")) : "No clear difference", body: () => [
-      h("p", null, "With the same total gold for the team, this is how our win chance changes when one player holds 5 more points of the team's farm than usual."),
+    const all = Object.entries(f.effects), best = all.filter(([, e]) => e.pass && e.points > 0).sort((a, b) => b[1].points - a[1].points)[0];
+    habit("farm", { title: "Does extra farm help?", label: best ? `Yes, for the ${best[0]}` : "No clear sign", body: () => [
+      h("p", null, "In games near our rank where the two teams were level, this is how much more or less often a team won when one player had 5 more points of its farm than usual. A link, not proof."),
       h("table", { class: "plain" }, h("tbody", null, all.map(([k, e]) => h("tr", null, h("th", { scope: "row" }, cap(k), small(e.pass ? "Clear" : "Could be luck")), h("td", { class: "nowrap" }, `${signed(e.points)} points`))))), from_("farmtest")] });
   }
   // Bushes are the real shapes from the game's map, in squares of 50 units. Brighter means more of that kind of ward. A bush with both kinds is split down the middle.

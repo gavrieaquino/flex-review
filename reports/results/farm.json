@@ -1,0 +1,61 @@
+{
+ "games": 19449,
+ "minute": 20,
+ "effects": {
+  "top laner": {
+   "points": -1.04,
+   "low": -2.09,
+   "high": 0.01,
+   "halves": [
+    -0.86,
+    -1.23
+   ],
+   "spread": 5.8,
+   "pass": false
+  },
+  "jungler": {
+   "points": -0.27,
+   "low": -1.71,
+   "high": 1.17,
+   "halves": [
+    -1.22,
+    0.69
+   ],
+   "spread": 4.5,
+   "pass": false
+  },
+  "mid laner": {
+   "points": -1.0,
+   "low": -2.18,
+   "high": 0.18,
+   "halves": [
+    -0.52,
+    -1.5
+   ],
+   "spread": 5.1,
+   "pass": false
+  },
+  "bot laner": {
+   "points": 3.96,
+   "low": 2.78,
+   "high": 5.14,
+   "halves": [
+    4.26,
+    3.66
+   ],
+   "spread": 5.3,
+   "pass": true
+  },
+  "biggest damage dealer": {
+   "points": 2.59,
+   "low": 1.39,
+   "high": 3.78,
+   "halves": [
+    2.92,
+    2.23
+   ],
+   "spread": 5.1,
+   "pass": true
+  }
+ }
+}

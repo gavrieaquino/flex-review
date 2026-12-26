@@ -337,3 +337,20 @@ The owner asked for the chatbot. The page has a new Ask page: type a question ab
 - **Checked against the saved games:** 472 questions about champions, opponents, players, pairs and sides gave the same wins and games as a separate count of the raw files.
 - **It says when it can't answer**, and when it leaves out a name it doesn't know. It doesn't rank us against each other, help during a game or look up opponents.
 - **Limits:** it knows about 35 kinds of question. Unusual wording can still be read as a different question, so each answer says in full what was counted.
+
+## 2026-12-27 · Entry 32: extra farm goes with winning for the bot laner, not for the top laner
+
+The farm test, on 19,449 nearby-rank games that reached minute 21. Rules in `docs/plans/farm.md`. Each number is the change in win chance when one player holds 5 more points of the
+team's farm than usual for their champion at minute 20, with gold, XP, towers and dragons level.
+
+| Who | Points of win chance | Range | Passed |
+|---|---|---|---|
+| Bot laner | +4.0 | +2.8 to +5.1 | Yes |
+| Whoever usually deals the most damage | +2.6 | +1.4 to +3.8 | Yes |
+| Top laner | -1.0 | -2.1 to 0.0 | No |
+| Mid laner | -1.0 | -2.2 to +0.2 | No |
+| Jungler | -0.3 | -1.7 to +1.2 | No |
+
+- **Two runs.** The first gave "not a number" for every question, because the Baron column is zero in every game at minute 20 and the code divided by its spread.
+  The fix was committed before the second run. The questions, games and pass rule did not change.
+- **Limits:** a link, not a cause. The biggest damage dealer is often the bot laner, so the two passes are not separate findings. The usual farm per champion now also shows for each player in our own games.
