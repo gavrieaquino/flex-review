@@ -70,7 +70,7 @@ def questions(all_games: list[dict]) -> tuple[np.ndarray, np.ndarray, np.ndarray
 
 def effect(at: np.ndarray, extra: np.ndarray, won: np.ndarray) -> tuple[float, float]:
     """The weight on one farm share difference, with its standard error, the position and side held level."""
-    scale = at.std(0)
+    scale = np.where(at.std(0) > 0, at.std(0), 1)  # a fact that is the same in every game, like Baron at minute 20, changes nothing
     x, b = np.column_stack([at / scale, np.ones(len(at)), extra]), np.zeros(at.shape[1] + 2)
     for _ in range(50):
         p = 1 / (1 + np.exp(-x @ b))
@@ -119,7 +119,7 @@ def main() -> None:
         raise SystemExit(f"{len(got)} games; the plan needs 20,000")
     table = json.dumps(facts(got))
     at, extra, won = questions(got)
-    text = json.dumps({"games": len(won), "minute": AT, "effects": judge(at, extra, won)}, indent=1)
+    text = json.dumps({"games": len(won), "minute": AT, "effects": judge(at, extra, won)}, indent=1, allow_nan=False)  # stops here, saving nothing, if there is no answer
     FACTS.write_text(table, encoding="utf-8")
     RESULT.write_text(text + "\n", encoding="utf-8")
     print(text)

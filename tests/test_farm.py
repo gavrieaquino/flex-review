@@ -39,6 +39,12 @@ def test_the_test_finds_a_planted_effect_and_nothing_else():
     assert not any(x["pass"] for x in judge(*questions(made_up(0.0))).values())
 
 
+def test_a_fact_that_never_varies_changes_nothing():
+    at, extra, won = questions(made_up(0.1))
+    flat = np.column_stack([at, np.zeros(len(at))])
+    assert np.allclose(effect(flat, extra[:, 0], won), effect(at, extra[:, 0], won))
+
+
 def test_usual_shares_and_the_error_size():
     got = usual([(0, "a", 10.0)] * 50 + [(0, "b", 30.0)] * 10)
     assert got[0, "a"] == 10 and (0, "b") not in got and abs(got[0, "*"] - 80 / 6) < 1e-9

@@ -16,6 +16,9 @@ With the team's position the same, does it go with winning when one player holds
 - Reported as points of win chance for 5 more percentage points of the team's farm, in a level game.
 - These games were used before for other questions. None of those looked at farm share.
 
+**Fix on 27 December, before any answer was seen.** The first run gave "not a number" for all five questions. No one can have killed Baron by minute 20, so that column is zero in every game,
+and the code divided by its spread. Such a column is now left unscaled, which changes nothing else. The questions, games and pass rule are the same, and the test is run again.
+
 ## What our own games show, without judging
 
 For the top laner, jungler, mid laner and bot laner in each game:
