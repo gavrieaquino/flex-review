@@ -18,10 +18,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 from flexreview.paths import ROOT
 from flexreview.pull_stack import FLEX, riot
-from flexreview.research.collect_ranked import TRIES, Store, describe, ladder, patch_of, put
+from flexreview.research.collect_ranked import TIERS, TOP, TRIES, Store, describe, ladder, patch_of, put
 
 OUT = ROOT / "data" / "drafts"
 PLACES = {"na1": "americas", "euw1": "europe", "kr": "asia"}  # the server players are listed on, and the region its matches are read from
+RANKS = (*TIERS, "DIAMOND", *TOP)  # Gold to Challenger
 DAYS, EACH, WORKERS, PART = 30, 10, 4, 500  # days back, games a player, players read at once in a region, games a file
 
 
@@ -66,7 +67,7 @@ def collect(place: str, key: str, store: Store, newest: list[str], enough) -> No
                         print(f"{place}: a full round of players gave nothing new, so stopping", flush=True)
                         break
                     at_ladder = store.total
-                    store.players = ladder(key, place)
+                    store.players = ladder(key, place, RANKS)
                     store.flush()
                 some = [store.players.pop() for _ in range(min(WORKERS * 4, len(store.players)))]
                 for read, games in pool.map(lambda x: read_player(PLACES[place], *x, key, newest, claim), some):

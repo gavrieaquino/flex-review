@@ -27,6 +27,7 @@ from flexreview.timeline import compact, extras
 OUT = ROOT / "data" / "ranked"
 PLATFORM, REGION, DAYS = "sg2", "sea", 30
 TIERS, DIVISIONS = ("GOLD", "PLATINUM", "EMERALD"), ("I", "II", "III", "IV")
+TOP = ("MASTER", "GRANDMASTER", "CHALLENGER")  # one list each, no divisions
 PAGES, EACH, PART, TRIES = 4, 8, 50, 60  # ladder pages per division, games per player, games per file, retries (rides out an outage)
 
 
@@ -100,11 +101,14 @@ class Store:
         put(self.state, json.dumps({"players": self.players, "seen": sorted(self.seen), "saved": self.saved, "parts": self.parts, "key": self.key}).encode())
 
 
-def ladder(key: str, platform: str = PLATFORM) -> list[list[str]]:
-    """Players from random pages of every division, mixed so each rank is read evenly."""
-    by_tier: dict[str, list] = {t: [] for t in TIERS}
-    for tier in TIERS:
-        for div in DIVISIONS:
+def ladder(key: str, platform: str = PLATFORM, tiers: tuple[str, ...] = TIERS) -> list[list[str]]:
+    """Players from random pages of every division, mixed so each rank is read evenly. Master and up have no divisions: one list each."""
+    by_tier: dict[str, list] = {t: [] for t in tiers}
+    for tier in tiers:
+        if tier in TOP:
+            found = riot(platform, f"/lol/league/v4/{tier.lower()}leagues/by-queue/RANKED_FLEX_SR", key, tries=TRIES) or {}
+            by_tier[tier] = [p["puuid"] for p in found.get("entries", []) if not p.get("inactive")]
+        for div in () if tier in TOP else DIVISIONS:
             top = 16
             for _ in range(PAGES):
                 page = random.randint(1, top)
@@ -113,7 +117,7 @@ def ladder(key: str, platform: str = PLATFORM) -> list[list[str]]:
                     top = max(1, page // 2)
                 by_tier[tier] += [p["puuid"] for p in found if not p.get("inactive")]
         by_tier[tier] = random.sample(sorted(set(by_tier[tier])), len(set(by_tier[tier])))
-    mixed = [[t, by_tier[t][i]] for i in range(max(map(len, by_tier.values()))) for t in TIERS if i < len(by_tier[t])]
+    mixed = [[t, by_tier[t][i]] for i in range(max(map(len, by_tier.values()))) for t in tiers if i < len(by_tier[t])]
     return mixed[::-1]  # read from the end, so a finished player can be popped
 
 

@@ -179,6 +179,10 @@ North America, Europe West and Korea at once, Gold to Emerald, the two newest pa
 - **Used for:** champion strength again, then team types and pairs. The rule for that test is written here before any of these games are looked at.
 - **Known weakness:** other regions may play differently. So any test is judged on games from our own server, which are never used to learn in the same step.
 
+- **Extended to Challenger** (asked for by the owner on 2026-12-27, about 7,000 drafts in, none analysed yet): players are now read evenly from Gold, Platinum, Emerald, Diamond, Master, Grandmaster
+  and Challenger, until the short top lists run out. The aim stays 100,000, so fewer of them are Gold to Emerald than first planned. The test below keeps its rule: all ranks teach together, and it is still
+  judged only on our own server's Gold to Emerald games, so high-rank habits that don't carry over to our level can't pass. The power check drew its drafts from Gold to Emerald, so it may be optimistic for this mix.
+
 ## Team types, pairs and counters
 
 Asked for by the owner on 2026-12-27. Rule written the same day, while the new games were still downloading and before any of them were looked at (`combos.py`).

@@ -2,7 +2,7 @@
 
 import json
 
-from flexreview.research import collect_more
+from flexreview.research import collect_more, collect_ranked
 from flexreview.research.collect_ranked import Store, load_all
 
 
@@ -32,8 +32,20 @@ def test_each_game_is_read_once_and_old_patches_stop_a_player(tmp_path, monkeypa
         return match("16.1.1" if "OLD" in path else "16.24.1")
 
     monkeypatch.setattr(collect_more, "riot", riot)
-    monkeypatch.setattr(collect_more, "ladder", lambda key, place: [["GOLD", "p1"], ["GOLD", "p2"]])
+    monkeypatch.setattr(collect_more, "ladder", lambda key, place, tiers: [["GOLD", "p1"], ["GOLD", "p2"]])
     store = Store(tmp_path, "k")
     collect_more.collect("na1", "k", store, ["16.24", "16.23"], lambda: False)  # stops by itself: the second round has nothing new
     assert sorted(set(asked)) == sorted(asked) and {"A", "B"} <= set(asked)
     assert len(load_all(tmp_path)) == 2 and Store(tmp_path, "k").saved == 2
+
+
+def test_players_come_from_every_rank_up_to_challenger(monkeypatch):
+    def riot(host, path, key, tries=5, **query):
+        if "by-queue" in path:
+            return {"entries": [{"puuid": path.split("/")[4]}, {"puuid": "away", "inactive": True}]}
+        return [{"puuid": path.split("/")[-2]}]
+
+    monkeypatch.setattr(collect_ranked, "riot", riot)
+    found = collect_ranked.ladder("k", "na1", collect_more.RANKS)
+    assert {t: who for t, who in found} == {"GOLD": "GOLD", "PLATINUM": "PLATINUM", "EMERALD": "EMERALD", "DIAMOND": "DIAMOND", "MASTER": "masterleagues", "GRANDMASTER": "grandmasterleagues", "CHALLENGER": "challengerleagues"}
+    assert {t for t, _ in collect_ranked.ladder("k")} == set(collect_ranked.TIERS)  # the older collector is unchanged
