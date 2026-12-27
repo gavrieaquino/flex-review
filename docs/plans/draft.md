@@ -157,6 +157,17 @@ or a finished team. The percentage itself doesn't use this. The checks passed th
 other team still has open, times how often it is picked there. Lane matchups and bans of someone's best champion are left out: neither predicted anything here or in
 the pro project.
 
+## Do pro games know something about our drafts?
+
+Asked for by the owner on 2026-12-27: give pro data more weight in the draft, because pros are our baseline. Rule fixed the same day, before running it (`pro_picks.py`).
+
+- **Pro numbers, from the 2026 games of the major leagues and international events:** how strong a champion is, with team strength and side held level, and how often it is picked or banned (log scale).
+- **The question:** on the 20,600 ranked flex games, do those two numbers together lower the error of today's percentage (side, champion strength, the three checks)? They sit under champion strength,
+  so where our rank has few games of a champion, the pro numbers count more. Five blocks by date, each predicted from the other four. Pro games are never the ones predicted.
+- **Pass:** the error is lower with the whole 95% range below zero. Then the pro numbers join champion strength in the suggestions, with the weight learned here, and the percentage gets its own check later.
+- **If it fails:** pro numbers may be shown next to a champion as a fact, but they don't move the order or the percentage. Each number alone is reported and decides nothing.
+- Known weakness: pro teams play around champions in ways five Gold players don't, and the pro year covers more patches than our games.
+
 ## Steps
 
 1. Save our mastery at every pull, starting now, because it can't be recovered later.
