@@ -100,7 +100,7 @@ class Store:
         put(self.state, json.dumps({"players": self.players, "seen": sorted(self.seen), "saved": self.saved, "parts": self.parts, "key": self.key}).encode())
 
 
-def ladder(key: str) -> list[list[str]]:
+def ladder(key: str, platform: str = PLATFORM) -> list[list[str]]:
     """Players from random pages of every division, mixed so each rank is read evenly."""
     by_tier: dict[str, list] = {t: [] for t in TIERS}
     for tier in TIERS:
@@ -108,7 +108,7 @@ def ladder(key: str) -> list[list[str]]:
             top = 16
             for _ in range(PAGES):
                 page = random.randint(1, top)
-                found = riot(PLATFORM, f"/lol/league/v4/entries/RANKED_FLEX_SR/{tier}/{div}", key, tries=TRIES, page=page) or []
+                found = riot(platform, f"/lol/league/v4/entries/RANKED_FLEX_SR/{tier}/{div}", key, tries=TRIES, page=page) or []
                 if not found:
                     top = max(1, page // 2)
                 by_tier[tier] += [p["puuid"] for p in found if not p.get("inactive")]

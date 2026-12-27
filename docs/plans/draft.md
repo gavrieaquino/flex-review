@@ -170,6 +170,15 @@ Asked for by the owner on 2026-12-27: give pro data more weight in the draft, be
 
 **Result, 2026-12-27: failed.** The error did not move (0.68313 both ways, range -0.00007 to +0.00008). Both weights came out slightly negative in all five blocks. Pro numbers stay out of the order and the percentage.
 
+## More drafts (asked for by the owner on 2026-12-27)
+
+With 20,600 games a pair of champions was on the same team about 28 times on average, far too few to say whether two champions fit together. `collect_more.py` gathers drafts only: one call a game, from
+North America, Europe West and Korea at once, Gold to Emerald, the two newest patches. Riot counts calls by region, and leaving our own server out keeps the page's automatic refresh working.
+
+- **Aim:** 100,000 drafts. Saved: patch, rank, region, champions, bans, damage by type, length and result. No names or player ids are saved with a game.
+- **Used for:** champion strength again, then team types and pairs. The rule for that test is written here before any of these games are looked at.
+- **Known weakness:** other regions may play differently. So any test is judged on games from our own server, which are never used to learn in the same step.
+
 ## Steps
 
 1. Save our mastery at every pull, starting now, because it can't be recovered later.
