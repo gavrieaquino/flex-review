@@ -60,6 +60,7 @@ To run one part, use `.venv\Scripts\python.exe -m flexreview.NAME` from this fol
 | `game_report` | Review and poster for the newest game. Add a match ID for another one |
 | `team_summary` | PDF on the whole team (needs 20 games) |
 | `team_page` | One page with every game, to open in a browser on a phone or PC |
+| `live_draft` | Fills in the draft room during champion select. It runs on your own PC, only reads, and never picks for you |
 | `stack_report` | Habits across all your games (needs 10 games) |
 | `practice` | How the current practice habit is going |
 | `practice start cs15` | Starts a practice loop (needs 40 games) |

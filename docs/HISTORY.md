@@ -396,3 +396,11 @@ The owner asked for more weight on pro data in the draft, since pros are our bas
 - **Failed.** How strong and how popular a champion is with pros (3,141 games from 2026) added nothing to what 20,600 games near our rank already say. Error 0.68313 with and without, range -0.00007 to +0.00008.
 - **If anything, the wrong way:** both weights were slightly negative in every block. That is too small to act on.
 - **So** the suggestions keep using games near our rank. Pros stay the yardstick for how we play: farm, deaths, vision, positions.
+
+## 2026-12-28 · Entry 37: live draft
+
+The owner asked for something like Porofessor. We built the champion select part and left the in-game overlay out, because live advice during a game is outside this project.
+
+- `live_draft.py` reads the current champion select from the League client on the owner's PC and fills in the draft room: roles, our players, bans, picks and whose turn it is. It only reads.
+- The client's data also holds what the other team hovers before locking in. That is ignored (`docs/plans/live_draft.md`).
+- Checked by playing back a real Ranked Flex draft in 16 recorded steps. The ban phase was checked with made-up steps, because the recording started after the bans.
