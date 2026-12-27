@@ -522,6 +522,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 .option .face { width: 42px; height: 42px; }
 .option .what { flex: 1; min-width: 0; }
 .option b { font: 1.5rem/1 var(--big); }
+.option .fit { display: block; } .option .fit.up { color: var(--well); } .option .fit.down { color: var(--bad); }
 .option .gain { text-align: right; }
 .option .rate, .option-head .rate { flex: none; width: 96px; text-align: right; }
 .option .rate b { display: block; font: 2rem/1 var(--big); }
@@ -657,9 +658,9 @@ const DATA = /*DATA*/null;
     work: `This player's numbers next to the average pro in the same role, and next to their own usual. Being well short of the pro average, or slipping from their usual, puts a number under what to work on. Pro numbers: ${PRO}.`,
     pro: `The average for this role in ${PRO}, counted the same way as ours. Sources: Leaguepedia and Oracle's Elixir.`,
     habits: `Us and them: Riot's match data. Typical pro winners: the middle value among winning teams in ${PRO}.`,
+    fit: `Champions the player has 50K mastery or more on come first. Then the order is win rate near our rank, moved up or down by what our other picks need: a tank, and a mix of physical and magic damage. Their picks don't change it, because matchups didn't predict wins when we tested them. Mastery is Riot's lifetime points${DATA.mastery ? ", saved on " + DATA.mastery : ""}, so an old main can still score high.`,
     draftgame: `The champions in this game, scored with ${NEAR}`,
     record: `${OURS}. Only games with the team, so other games on the champion are not counted.`,
-    mastery: `Riot's lifetime mastery points${DATA.mastery ? ", saved on " + DATA.mastery : ""}. An old main can still score high.`,
     room: `Side, champion strength, and the role, damage and tank checks${D && D.mastery ? ", plus our own mastery," : ""} added together. Learned from ${NEAR} It names the winner about 56% of the time.${D && D.mastery ? " Adding mastery was tested on 3,377 more games and passed narrowly. A link, not proof." : " It passed on a second try."}`,
     wards: DATA.wards ? `${count(DATA.wards.games)} pro games from 2026 (Leaguepedia). Riot saves when a ward is placed, but not where, so this uses the wards placed within 3 seconds of a saved player position. Each one counts for the nearest bush within placing range, which is a good guess, not a certainty. The bushes are the usual ones: some dragon types change them later in a game. Blue trinkets are thrown from far away, so they have no map.` : "",
     farm: `Usual numbers: ${NEAR} CS is compared at the last full minute. "The other three" are the lanes and the jungle, without the support. It is a sum, so it can't show who took which wave. Damage is to champions only: it misses towers, tanking and protecting others.`,
@@ -1393,13 +1394,46 @@ const DATA = /*DATA*/null;
   const playerAt = i => room.roster.find(p => p.name === table_.who[i]);
   const known = p => p ? p.pool : {};
 
+  /* Team fit: how likely the finished team is to have no tank, or nearly all one damage type. Open roles count as what people near our
+     rank usually play there. It orders the picks. The win chance above doesn't use it: that was tested with one usual number instead. */
+  const BIN = 500, lean = (c, kind) => c.dealt[kind] - room.mix * (c.dealt[0] + c.dealt[1]);  // above 0 for the team: nearly all that type
+  const leans = room ? [0, 1].map(kind => five().map((_, i) => { const m = new Map(); for (const c of room.champs) if (c.picked[i]) { const k = Math.round(lean(c, kind) / BIN); m.set(k, (m.get(k) || 0) + c.picked[i]); } return m; })) : [];
+  const noTank = room ? five().map((_, i) => 1 - room.champs.reduce((sum, c) => sum + (c.tank ? c.picked[i] : 0), 0)) : [];
+  const finishes = new Map();  // what the open roles usually add up to, worked out once for each set of open roles
+  function finish(open_, kind) {
+    const key = kind + ":" + open_.join("");
+    if (!finishes.has(key)) finishes.set(key, open_.reduce((all, i) => {
+      const next = new Map();
+      for (const [a, p] of all) for (const [b, q] of leans[kind][i]) next.set(a + b, (next.get(a + b) || 0) + p * q);
+      return next;
+    }, new Map([[0, 1]])));
+    return finishes.get(key);
+  }
+  function oneType(team, kind) {
+    const sum = team.reduce((s, id) => s + (id ? lean(champ.get(id), kind) : 0), 0);
+    let odds = 0;
+    for (const [k, p] of finish([0, 1, 2, 3, 4].filter(i => !team[i]), kind)) if (sum + k * BIN > 0) odds += p;
+    return odds;
+  }
+  function risks(team) {
+    const [physical, magic] = [0, 1].map(kind => oneType(team, kind));
+    return { "front line": team.some(id => id && champ.get(id).tank) ? 0 : team.reduce((p, id, i) => id ? p : p * noTank[i], 1), "damage mix": physical + magic, physical, magic };
+  }
+  const CLEAR = .15;  // a change in risk worth a word on the page
+  function fitOf(c, i, team) {
+    const others = team.map((x, k) => k === i ? null : x), before = risks(others), after = risks(others.map((x, k) => k === i ? c.id : x)), picked = others.filter(Boolean).length;
+    const worth = Object.entries(room.checks).reduce((sum, [k, v]) => sum + (k in after ? v.weight * after[k] : 0), c.power), about = [], type = after.physical > after.magic ? "physical" : "magic";
+    if (picked >= 2 && c.tank && before["front line"]) about.push([1, "gives us a tank"]);
+    if (picked === 4 && after["front line"]) about.push([-1, "leaves us with no tank"]);
+    const more = after["damage mix"] - before["damage mix"];
+    if (picked === 4 && after["damage mix"] || picked >= 2 && more > CLEAR) about.push([-1, `${picked === 4 ? "leaves us" : "could leave us"} with nearly all ${type} damage`]);
+    else if (picked >= 2 && more < -CLEAR) about.push([1, "balances our damage"]);
+    return { worth, about };
+  }
   function pickOptions(i) {
-    const used = usedNow(), p = playerAt(i), without = table_.us.map((c, k) => k === i ? null : c), base = totalOf(without, table_.them, table_.blue);
-    return room.champs.filter(c => (!used.has(c.id) || table_.us[i] === c.id) && c.seats.includes(i) && (!p || known(p)[c.id])).map(c => {
-      const us = without.map((x, k) => k === i ? c.id : x), z = totalOf(us, table_.them, table_.blue);
-      const warn = us.includes(null) ? [] : [["damage mix", "nearly all one damage type"], ["front line", "no tank"]].filter(([k]) => k in room.checks && wrongness(k, us)).map(x => x[1]);
-      return { c, gain: 100 * (chanceOf(z) - chanceOf(base)), z, known: p ? known(p)[c.id] : 0, about: warn.join(", ") };
-    }).sort((a, b) => (b.known >= WELL) - (a.known >= WELL) || b.c.power - a.c.power).slice(0, 5);  // what they know well comes first, so strength never pushes someone onto a champion they barely play
+    const used = usedNow(), p = playerAt(i);
+    return room.champs.filter(c => (!used.has(c.id) || table_.us[i] === c.id) && c.seats.includes(i) && (!p || known(p)[c.id])).map(c => ({ c, known: p ? known(p)[c.id] : 0, ...fitOf(c, i, table_.us) }))
+      .sort((a, b) => (b.known >= WELL) - (a.known >= WELL) || b.worth - a.worth).slice(0, 5);  // what they know well comes first, so strength never pushes someone onto a champion they barely play
   }
   function banOptions() {
     const used = usedNow(), open_ = [0, 1, 2, 3, 4].filter(i => !table_.them[i]);
@@ -1570,6 +1604,7 @@ const DATA = /*DATA*/null;
   function picker_() {
     const [group, i] = table_.at, ban = group.endsWith("Bans"), ours = group.startsWith("us"), filled = table_[group][i], used = usedNow(), p = !ban && ours ? playerAt(i) : null;
     const options = !ours ? [] : ban ? banOptions() : pickOptions(i);
+    const same = ban || options.length < 2 ? [] : options[0].about.map(x => x[1]).filter(text => options.every(o => o.about.some(x => x[1] === text)));  // said once, not on every line
     const grid = h("div", { class: "all", role: "group", "aria-label": "All champions" }), find = h("input", { type: "search", placeholder: "Find a champion", "aria-label": "Find a champion", autocomplete: "off" });
     const matching = () => { const q = find.value.toLowerCase().replace(/[^a-z0-9]/g, ""); return room.champs.filter(c => c.name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)); };
     const show_ = () => { grid.hidden = Boolean(options.length) && !table_.all && !find.value.trim(); const found = matching(); grid.replaceChildren(...(found.length ? found.map(c => h("button", { type: "button", "aria-label": c.name + (p && tier(p, c.id) === "well" ? `, ${p.name} knows it well` : ""), class: p && tier(p, c.id) === "well" ? "well" : null, title: c.name, disabled: used.has(c.id), on: { click: () => put(c.id) } }, portrait(c))) : [h("p", { class: "small muted", style: { "grid-column": "1 / -1" } }, "No champion by that name.")])); };
@@ -1583,9 +1618,10 @@ const DATA = /*DATA*/null;
           h("option", { value: "" }, "Anyone"), room.roster.map(p => h("option", { value: p.name, selected: table_.who[i] === p.name }, p.name)))) : null,
       h("div", { class: "pick-tools" }, find, filled ? h("button", { type: "button", class: "button", on: { click: () => put(null) } }, "Remove " + champ.get(filled).name) : null),
       !ours ? null : [
-        h("p", { class: "option-head small muted" }, h("span", null, ban ? ["Worth banning", why("bans")] : p ? [`Best for ${p.name}`, why("mastery")] : "Strongest first"), !options.length ? null : h("span", { class: "rate" }, ban ? "For them" : ["Win rate", ban ? null : why("rate")])),
+        h("p", { class: "option-head small muted" }, h("span", null, ban ? ["Worth banning", why("bans")] : p ? [`Best for ${p.name}`, why("fit")] : table_.us.some((c, k) => c && k !== i) ? ["Best for our team", why("fit")] : "Strongest first"), !options.length ? null : h("span", { class: "rate" }, ban ? "For them" : ["Win rate", ban ? null : why("rate")])),
+        same.length ? h("p", { class: "small muted", style: { margin: "8px" } }, `Every pick here ${same.join(" and ")}.`) : null,
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option" + (p && tier(p, o.c.id) === "well" ? " well" : ""), on: { click: () => put(o.c.id) } }, portrait(o.c),
-          h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), o.about ? h("span", { class: "small muted word wrap" }, o.about) : null),
+          h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), ban ? h("span", { class: "small muted word wrap" }, o.about) : o.about.filter(x => !same.includes(x[1])).map(([way, text]) => h("span", { class: "small word wrap fit " + (way > 0 ? "up" : "down") }, cap(text)))),
           ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain))) : [
             arrows(p, o.c), h("span", { class: "rate num" }, h("b", null, everyone(o.c)), p ? h("span", { class: "mastery" }, thousands(o.known) + " mastery") : null)])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
         note(ban ? "Points of win chance over the usual pick. Under about 2 is too close to call." : p ? "Green: they know it well. Two arrows: they know it well and it wins a lot." : "Choose who plays it to see what they know best."),

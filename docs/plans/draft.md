@@ -150,7 +150,10 @@ other team's is unknown and is not looked up, so it counts as usual for our rank
 **Suggestions.** Picks: champions the chosen player has 10,000 or more mastery points on, in a role that holds 5% or more of that champion's games, with the ones they
 know well (50,000 points or more) first, then by win rate. Green marks those, and red marks a pick under 10,000. Arrows add the two up: high mastery and a win rate of 51% or
 more count one up each, mastery under 10,000 and 49% or less count one down each, and a dash means neither or one of each. All cut-offs are our choice, not findings. (Changed twice on
-2026-12-25. The first version sorted by win chance alone, which put strong champions a player barely knew above their mains, and the owner said that cost a game.) Experience sets the order, and since 2026-12-26 it is in the percentage too. Bans: how much stronger than the usual pick a champion is in the roles the
+2026-12-25. The first version sorted by win chance alone, which put strong champions a player barely knew above their mains, and the owner said that cost a game.) Experience sets the order, and since 2026-12-26 it is in the percentage too. Since 2026-12-27 the order within each group is
+win rate plus team fit: how likely the finished team is to have no tank or nearly all one damage type, times what those checks cost in the percentage. Open roles count as what people near
+our rank usually play there, picked independently, which overstates the risk a little (15% end up one damage type this way, 10% in real games). A remark needs a change in risk of 15 points,
+or a finished team. The percentage itself doesn't use this. The checks passed their tests; this order has not been tested by itself. Their picks don't change it. Bans: how much stronger than the usual pick a champion is in the roles the
 other team still has open, times how often it is picked there. Lane matchups and bans of someone's best champion are left out: neither predicted anything here or in
 the pro project.
 

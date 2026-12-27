@@ -376,3 +376,12 @@ The owner then asked for CS and control wards too, so a player can run up to thr
 - **Private:** only the player picked on that device is asked, and the answers stay in that browser. Teammates who die in the same fight share the same drop, so it is not all down to one player.
 - **Arrows:** up and blue is good, down and red needs work, two arrows is a big gap, a dash is about level. Numbers line up on the right. In the draft room they stay green and red, because blue and red are the teams there.
 - **Light theme:** a switch at the top, kept on that device. Dark stays the default. Pictures keep their dark ground, and a win is always the inverted card. All text measured at a contrast of at least 4.5 to 1 (3 to 1 when large) in both themes.
+
+## 2026-12-27 · Entry 35: suggested picks follow our own team
+
+The owner asked whether the suggestions change with what is already picked. They hardly did: the order was mastery, then win rate. Now a missing tank or a team leaning to one damage type
+moves champions up or down, from the first pick on, and the reason is written next to the champion. Rule in `docs/plans/draft.md`.
+
+- **Mastery still comes first.** On our 120 past drafts with the players known, the top five changed in 33% to 65% of cases, but the first name in only 6% to 9%.
+- **Not used:** the other team's picks. Matchups did not predict wins here.
+- **Limits:** the tank and damage checks passed their tests, but this order as a whole has not been tested. The win chance is unchanged.
