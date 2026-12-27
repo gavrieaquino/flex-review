@@ -1,6 +1,6 @@
 """Is a team more than its five champions? Team types, pairs on the same team, and counters in a role. Plan: docs/plans/draft.md.
 
-Run:  .venv/Scripts/python.exe -m flexreview.research.combos power   how big would an effect have to be to be found? (made-up results only)
+Run:  .venv/Scripts/python.exe -m flexreview.research.combos power [games]   how big would an effect have to be to be found? (made-up results only)
       .venv/Scripts/python.exe -m flexreview.research.combos test    the real test, once
 """
 
@@ -160,7 +160,7 @@ def power(ours: list[dict], info: dict, far: dict, sizes=(50_000, 100_000), effe
             true = base + score(cols, sign, rng.normal(0, effect, n * n))
             pick = rng.integers(0, len(ours), size)
             y_new, y = (rng.random(size) < sigmoid(true[pick])).astype(float), (rng.random(len(ours)) < sigmoid(true)).astype(float)
-            r = judge(learn([ours[i] for i in pick], ours, info, far, y_new)[0]["pairs"], y, blocks)
+            r = judge(learn([{**ours[i], "minutes": float(m)} for i, m in zip(pick, rng.normal(30, 5, size))], ours, info, far, y_new)[0]["pairs"], y, blocks)
             out[f"{size:,} new games, pairs worth {effect}"] = {k: r[k] for k in ("difference", "high", "right", "pass")}
             print(size, effect, out[f"{size:,} new games, pairs worth {effect}"], flush=True)
     return out
@@ -169,7 +169,7 @@ def power(ours: list[dict], info: dict, far: dict, sizes=(50_000, 100_000), effe
 def main() -> None:
     what, info, far = sys.argv[1] if len(sys.argv) > 1 else "", champions(), ranged()
     if what == "power":
-        power(ranked(), info, far)
+        power(ranked(), info, far, *([(int(sys.argv[2]),)] if len(sys.argv) > 2 else []))
     elif what == "test":
         if RESULT.exists():
             raise SystemExit(f"This test has already been run: {RESULT}. It runs once, so the answer can't be picked from several tries.")

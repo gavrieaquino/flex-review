@@ -195,6 +195,7 @@ How it is judged:
 - **Pass:** the error is lower with the whole range below zero, and more of the number means more wins. The range is widened for three questions.
 - What passes joins the suggestions with its reason. The percentage then gets its own check for honesty. What fails is left out and said so.
 - Runs once, when the download is finished or stopped, on at least 50,000 new games.
+- **What it can find** (made-up winners on our real drafts, one try each): pairs worth about 1.2 points of win chance passed with 50,000 new games (barely) and with 100,000. With no effect, nothing passed.
 
 ## Steps
 
