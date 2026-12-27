@@ -301,7 +301,7 @@ def wards(root: Path) -> dict | None:
 
 def fonts() -> str:
     """The page's own fonts, inside the page, so nothing is fetched from anywhere. Both are free (OFL, see flexreview/fonts)."""
-    face = "@font-face {{ font-family: {}; font-weight: {}; src: url(data:font/woff2;base64,{}) format('woff2'); }}"
+    face = "@font-face {{ font-family: '{}'; font-weight: {}; src: url(data:font/woff2;base64,{}) format('woff2'); }}"
     files = sorted(Path(__file__).with_name("fonts").glob("*.woff2"))
     return "\n".join(face.format(*f.stem.split("-"), base64.b64encode(f.read_bytes()).decode()) for f in files)
 

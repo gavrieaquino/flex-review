@@ -385,3 +385,6 @@ moves champions up or down, from the first pick on, and the reason is written ne
 - **Mastery still comes first.** On our 120 past drafts with the players known, the top five changed in 33% to 65% of cases, but the first name in only 6% to 9%.
 - **Not used:** the other team's picks. Matchups did not predict wins here.
 - **Limits:** the tank and damage checks passed their tests, but this order as a whole has not been tested. The win chance is unchanged.
+
+**Fonts, the same day.** The owner liked the headline font (Anton) but not the text under it. The text is now Roboto Condensed, which shares its tall, narrow shape, one pixel larger.
+Barlow is gone.

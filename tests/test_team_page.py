@@ -208,7 +208,7 @@ def test_a_half_written_file_counts_as_missing(tmp_path):
 
 def test_the_fonts_are_inside_the_page():
     css = team_page.fonts()
-    assert css.count("@font-face") == 3 and "font-family: Anton; font-weight: 400" in css and "http" not in css
+    assert css.count("@font-face") == 3 and "font-family: 'Anton'; font-weight: 400" in css and "http" not in css
 
 
 def test_a_missing_template_is_said_plainly(monkeypatch, tmp_path):
