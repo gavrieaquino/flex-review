@@ -49,10 +49,10 @@ LOOP = {"habit": "cs15", "name": "CS at 15 minutes", "now": 102.21, "target": 10
 
 def test_the_shape_is_the_one_in_the_plan():
     d = data([game(n, blue=n % 3 > 0) for n in range(9)], LOOP)
-    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "hero", "room", "pro", "patterns", "streak", "tilt", "farm", "wards"}
+    assert set(d) == {"made", "record", "practice", "map", "faces", "players", "mastery", "games", "draft_note", "art", "splash", "hero", "room", "pro", "patterns", "streak", "tilt", "farm", "wards"}
     assert d["made"] == "24 December 2026, 03:20" and d["record"] == {"games": 9, "wins": 5, "losses": 4, "last": [5, 9]}
     assert set(d["practice"]) == {"name", "sentence", "start", "target", "level", "played", "of", "verdict", "tip"} and d["practice"]["start"] == 102
-    assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions", "twin", "goals"))}
+    assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions", "twin", "goals", "well", "form"))}
     assert set(d["players"][0]["stats"][0]) == {"label", "you", "pro", "shade", "far"} and set(d["players"][0]["work"][0]) == {"text", "tip"}
     for g in d["games"]:
         assert set(g) == {"id", "win", "when", "minutes", "headline", "score", "team", "against", "chance", "swings", "first", "players", "habits", "firsts", "swap", "draft", "replay"}

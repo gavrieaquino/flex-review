@@ -109,6 +109,18 @@ section > h2 { margin-bottom: 20px; }
 .steps.aim i.missed { align-self: end; height: 5px; border: 0; background: var(--text); }
 .aims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px 40px; }
 .aims h3 a { display: inline-block; padding: 10px 0; }
+.aims .stack + .stack { margin-top: 24px; }
+/* Home for one player: a shorter picture, their name, then what to work on next to what goes well. */
+.hero-foot.mine { flex-direction: row; justify-content: space-between; align-items: center; min-height: 0; margin: 0; padding-top: 20px; }
+.hero-foot.mine .pool { margin-top: 0; }
+.hero.mine .hero-art { height: clamp(200px, 25cqw, 380px); }
+.hero.mine .hero-title { font-size: min(15cqw, 170cqw / var(--letters), 190px); white-space: nowrap; }
+.both { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.both h2 { margin-bottom: 20px; }
+.both .lead { margin: -12px 0 20px; }
+@container (max-width: 700px) { .hero.mine .hero-art { height: 150px; } .both { grid-template-columns: minmax(0, 1fr); } }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pool .button { display: inline-flex; align-items: center; gap: 10px; }
 
 /* A wall of tiles that share their lines */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr)); gap: 1px; padding: 1px; }
@@ -574,7 +586,8 @@ const DATA = /*DATA*/null;
   const NEAR = D ? `${count(D.games)} Ranked Flex games on our server, Gold to Emerald, up to ${D.until}. Our own games are not in them.` : "Ranked Flex games near our rank";
   const SOURCES = {
     streak: DATA.streak ? `Ranked Flex games only, with at least ${DATA.streak.together} of our regulars on the same team. Solo/duo and remakes don't count. A loss sets it back to zero. Based on ${count(DATA.streak.games)} games up to ${DATA.streak.until}.` : "",
-    goal: `${OURS}. Each player picks one goal, set where they reached it about 4 times in 10 over their last 30 games in their main role. Only finished games in that role count. After 10 games it is raised, kept or changed. Ten games are few, so most changes could be luck.`,
+    well: `${OURS}. Compared with the average pro, with the opponents in the same role in the same games, or with your own earlier games. Only clear differences are shown, unless it says "closest to pros".`,
+    goal: `${OURS}. Each player picks up to three goals, set where they reached it about 4 times in 10 over their last 30 games in their main role. Only finished games in that role count. After 10 games it is raised, kept or changed. Ten games are few, so most changes could be luck.`,
     practice: `${OURS}. Start is our average over the 40 games before the goal was set, and now is our average since. The target was fixed at the start, as the smallest change that 20 games can show.`,
     replay: `${OURS}. Riot saves where everyone is once a minute, so the movement in between is a straight-line guess. Deaths are at their real time and place. Win chance: gold, XP, towers, dragons and Baron each minute, compared with ${PRO}.`,
     throws: `${OURS}. A lead is a win chance over 70%, going by ${PRO}. What went wrong first is the first lost fight, dragon, Baron or tower after we were last over 70%. A fight counts as lost if more of us died than of them. This shows what happened, not why.`,
@@ -759,21 +772,63 @@ const DATA = /*DATA*/null;
       h("div", { class: "stack" }, h("h3", null, show(p.name)), p.verdict ? h("p", null, h("strong", null, "Verdict: "), p.verdict) : null, tryLine(p.tip)));
   }
 
-  /* Goals: one each, only for players who agreed to show theirs. A game's result is looked up by its number. */
-  const aimOf = p => list(p && p.goals).slice(-1)[0], person = name => players.find(p => p.name === name);
-  const aimIn = (g, name) => { for (const a of list((person(name) || {}).goals)) { const x = a.done.find(d => d.id === g.id); if (x) return { ...x, title: a.title }; } return null; };
-  function aimState(a) {
-    const n = a.done.length, hits = a.done.filter(x => x.hit).length, old = `Before, ${a.before[0]} of ${a.before[1]}.`;
-    return a.waiting ? `Starts after our team practice, in ${plural(a.waiting, "game")}. ${old}` : n ? `Hit in ${hits} of ${plural(n, "game")}. ${old}` : `Counts from the next game as ${a.role}. ${old}`;
+  /* Goals: up to three each, only for players who agreed to show theirs. A game's result is looked up by its number. */
+  const aimsOf = p => list(p && p.goals).filter(a => a.now), person = name => players.find(p => p.name === name);
+  const aimsIn = (g, name) => list((person(name) || {}).goals).flatMap(a => a.done.filter(d => d.id === g.id).map(d => ({ ...d, title: a.title })));
+  const waits = a => `Starts in ${plural(a.waiting, "game")}, after our team practice.`;
+  function aimState(a, mine) {
+    const n = a.done.length, hits = a.done.filter(x => x.hit).length, old = `Before that, ${a.before[0]} of ${a.before[1]}.`;
+    const last = mine ? `You did this in ${a.before[0]} of your last ${a.before[1]} games.` : `Reached in ${a.before[0]} of the last ${a.before[1]} games.`;
+    return a.waiting ? mine ? last : `${waits(a)} ${last}` : n ? `Hit in ${hits} of ${plural(n, "game")}. ${old}` : `Counts from the next game as ${a.role}. ${last}`;
   }
-  function aimBox(a) {
+  function aimBox(a, tip, mine) {
     const n = a.done.length, hits = a.done.filter(x => x.hit).length;
-    return [h("div", { class: "steps aim", role: "img", "aria-label": `${hits} hit and ${n - hits} missed, ${a.of - n} still to play` }, Array.from({ length: a.of }, (_, i) => h("i", { class: i >= n ? null : a.done[i].hit ? "on" : "missed" }))),
-      h("p", { class: "small muted note" }, aimState(a)), a.verdict ? h("p", null, a.verdict) : null];
+    return h("div", { class: "stack" }, h("strong", null, a.title),
+      a.waiting ? null : h("div", { class: "steps aim", role: "img", "aria-label": `${hits} hit and ${n - hits} missed, ${a.of - n} still to play` }, Array.from({ length: a.of }, (_, i) => h("i", { class: i >= n ? null : a.done[i].hit ? "on" : "missed" }))),
+      h("p", { class: "small muted" }, aimState(a, mine)), a.verdict ? h("p", null, a.verdict) : null, tip ? tryLine(a.tip) : null);
   }
-  function aimSection() {
-    const mine = players.filter(aimOf);
-    return mine.length ? h("section", null, h("h2", null, "Our own goals", why("goal")), h("div", { class: "aims" }, mine.map(p => { const v = { type: "player", name: p.name }; return h("div", null, h("h3", null, h("a", { href: toHash(v), on: opens(() => v) }, show(p.name))), h("p", null, aimOf(p).title), aimBox(aimOf(p))); }))) : null;
+  function aimSection(me) {
+    const those = players.filter(p => p !== me && aimsOf(p).length);
+    return those.length ? h("section", null, h("h2", null, me ? "Everyone else's goals" : "Our own goals", why("goal")), h("div", { class: "aims" }, those.map(p => { const v = { type: "player", name: p.name }; return h("div", null, h("h3", null, h("a", { href: toHash(v), on: opens(() => v) }, show(p.name))), aimsOf(p).map(a => aimBox(a))); }))) : null;
+  }
+
+  /* Who is looking: picked from our players, kept on this device only. Home then starts with them. */
+  let memory = {}, choosing = false;
+  try { memory = { me: localStorage.getItem("flex-me") }; } catch { /* storage can be off */ }
+  function setMe(name) {
+    memory = memory.me === name ? memory : { me: name }; choosing = false;  // a follow-up question must not carry on about someone else
+    try { if (name) localStorage.setItem("flex-me", name); else localStorage.removeItem("flex-me"); } catch { /* storage can be off */ }
+    drawHome();
+  }
+  function pool(me) {
+    const pick = (name, ...kids) => h("button", { type: "button", class: "button", "aria-pressed": String(name === (me ? me.name : null)), on: { click() { setMe(name); $("top").focus({ preventScroll: true }); scrollTo(0, 0); } } }, ...kids);
+    return h("section", { id: "pool" }, h("h2", { tabindex: "-1" }, "Who are you?"), h("p", { class: "muted" }, "Home then shows what you do well and what to work on. It's only remembered on this device."),
+      h("div", { class: "pool" }, players.map(p => pick(p.name, face(p.champ, true), show(p.name))), me ? pick(null, "Whole team") : null));
+  }
+  function myHero(p) {
+    const g = games.find(x => plays(x, p.name)), theirs = games.filter(x => plays(x, p.name)), k = DATA.streak, splash = (DATA.splash || {})[p.champ];
+    const v = () => ({ type: "game", id: g.id, who: list(g.players).findIndex(q => q.name === p.name) }), aims = aimsOf(p), worse = list((p.form || {}).worse), well = list(p.well);
+    const tips = aims.length ? [] : list(p.work);
+    return [h("div", { class: "hero mine" }, h("div", { class: "hero-art" }, isImage(splash) ? h("img", { src: splash, alt: "" }) : null), h("p", { class: "hero-title big", style: { "--letters": Math.max(4, show(p.name).length) } }, show(p.name))),
+      h("div", { class: "hero-foot mine" }, h("p", { class: "num" }, `You won ${theirs.filter(x => x.win).length} of ${plural(theirs.length, "game")} with the team.`, h("br"), k ? [k.now ? `Our win streak is ${count(k.now)}, our longest ${count(k.best)}.` : `Our longest win streak is ${count(k.best)}.`, why("streak")] : null),
+        h("div", { class: "pool" }, h("button", { type: "button", class: "button", id: "who", on: { click() { choosing = !choosing; drawHome(); (choosing ? $("pool").querySelector("h2") : $("who")).focus(); } } }, choosing ? "Cancel" : "Not you?"), g ? h("a", { class: "button main", href: toHash(v()), on: opens(v) }, "Review my last game") : null)),
+      choosing ? pool(p) : h("section", { class: "both" },
+        h("div", null, h("h2", null, "Work on", why(aims.length ? "goal" : "work")), aims.some(a => a.waiting) ? h("p", { class: "muted lead" }, waits(aims.find(a => a.waiting))) : null, h("ul", { class: "points" },
+          worse.map(x => h("li", { class: "stack" }, h("h3", null, bang("Slipping"), `${show(x.label)} is slipping`), h("p", null, `${show(x.now)} in your last 10 games, ${show(x.before)} before.`))),
+          aims.map(a => h("li", null, aimBox(a, true, true))),
+          tips.map(w => { const [, label, rest] = show(w.text).match(/^([^:]+): (.+)$/) || [null, "", show(w.text)]; return h("li", { class: "stack" }, label ? h("h3", null, label) : null, h("p", null, label ? "You average " + rest : rest), tryLine(w.tip)); }), worse.length + aims.length + tips.length ? null : h("li", { class: "muted" }, "Nothing stood out in the numbers."))),
+        h("div", null, h("h2", null, "Doing well", why("well")), well.length ? h("ul", { class: "points" }, well.map(w => h("li", { class: "stack" }, h("h3", null, show(w.title)), h("p", null, show(w.text))))) : h("p", { class: "muted" }, "Too few games in one role to say yet.")))];
+  }
+  function home() {
+    const me = person(memory.me);
+    return [me ? myHero(me) : [hero(), players.length ? pool(null) : null],
+      h("section", null, h("h2", null, me ? "What the team is practising" : "What we're practising", why("practice")), practiceBox(DATA.practice)),
+      aimSection(me),
+      h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet."))].flat(Infinity).filter(Boolean);
+  }
+  function drawHome() {
+    $("view-overview").replaceChildren(...home());
+    if (open && cardOf(open)) cardOf(open).setAttribute("aria-current", "true");
   }
 
   /* The newest game, large, over the art of our player with the most kills */
@@ -797,10 +852,7 @@ const DATA = /*DATA*/null;
     } } }, label);
     page.replaceChildren(...[
       h("header", null, h("div", { class: "top" }, h("h1", { id: "top", tabindex: "-1" }, "Flex review"), h("nav", { class: "pages", "aria-label": "Pages" }, VIEWS.map(([key, label]) => h("a", { id: "to-" + key, href: "#" + key }, label))), DATA.made ? h("div", { class: "fresh" }, h("p", { class: "small muted", role: "status" }, `Updated ${DATA.made}`), /^http/.test(location.protocol) ? h("button", { type: "button", class: "button", id: "update", on: { click: update } }, "Update") : null) : null)),
-      h("div", { class: "view", id: "view-overview" }, hero(),
-      h("section", null, h("h2", null, "What we're practising", why("practice")), practiceBox(DATA.practice)),
-      aimSection(),
-      h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet."))),
+      h("div", { class: "view", id: "view-overview" }, home()),
       h("div", { class: "view", id: "view-games" }, h("section", null, h("h2", null, "Games"),
         h("div", { class: "filters" },
           h("div", { class: "choices glide", role: "group", "aria-label": "Show games by result" }, choice("all", "All"), choice("wins", "Wins"), choice("losses", "Losses")),
@@ -1081,14 +1133,14 @@ const DATA = /*DATA*/null;
       h("div", { class: "tilt-line", role: "img", "aria-label": `Died at ${d.map(x => Math.floor(x[0] / 60) + ":" + String(x[0] % 60).padStart(2, "0")).join(", ")}.` }, d.map((x, i) => h("i", { class: "death" + (hot(i) ? " hot" : ""), style: { left: X(x[0]) } }))));
   }
   function playerRow(g, p, shown) {
-    const work = list(p.work), good = list(p.good), stats = list(p.stats), t = p.tilt || {}, k = list(p.kda), aim = aimIn(g, p.name), tried = aim ? `Goal ${aim.hit ? "hit" : "missed"}` : work[0] && (work[0].title || "").replace(/^Next step: /, "");
+    const work = list(p.work), good = list(p.good), stats = list(p.stats), t = p.tilt || {}, k = list(p.kda), aims = aimsIn(g, p.name), hits = aims.filter(a => a.hit).length, tried = aims.length > 1 ? `${hits} of ${aims.length} goals hit` : aims.length ? `Goal ${hits ? "hit" : "missed"}` : work[0] && (work[0].title || "").replace(/^Next step: /, "");
     const row = h("details", { class: "fold person-row", open: shown || null }, h("summary", null, face(p.champ, true),
       h("span", { class: "fold-title" }, show(p.name), h("span", { class: "small muted num" }, `${show(p.champ)}, ${k.join(" / ")}`)),
       h("span", { class: "fold-answer small" }, t.warn ? h("span", { class: "warn" }, bang("Tilt warning"), `${t.worst} deaths in a row`) : null, tried ? h("span", null, tried) : good.length ? h("span", null, "Good game") : null)),
       h("div", { class: "fold-body" },
         t.warn ? h("p", { class: "warn" }, bang("Tilt warning"), `Tilt warning: ${t.worst} deaths in a row from ${t.from} to ${t.to}, with no kill or assist in between.`) : null,
-        aim ? h("div", null, h("h4", null, `Goal ${aim.hit ? "hit" : "missed"}`), h("p", null, `${aim.title}. This game: ${aim.text}.`)) : null,
-        work.length ? h("div", null, h("h4", null, aim ? "Also noticed" : "Work on"), workList(work)) : null,
+        aims.map(a => h("div", null, h("h4", null, `Goal ${a.hit ? "hit" : "missed"}`), h("p", null, `${a.title}. This game: ${a.text}.`))),
+        work.length ? h("div", null, h("h4", null, aims.length ? "Also noticed" : "Work on"), workList(work)) : null,
         good.length ? h("div", null, h("h4", null, "Went well"), good.map(x => h("p", null, cap(x) + "."))) : null,
         farmSection(p), t.deaths ? deathLine(g, p) : null,
         stats.length ? h("table", { class: "plain" }, h("thead", null, h("tr", null, ["", "This game", "Usual", "Pro"].map(x => h("th", { scope: "col" }, x || h("span", { class: "sr" }, "Stat"))))),
@@ -1456,10 +1508,11 @@ const DATA = /*DATA*/null;
         x.pro ? h("td", null, show(x.pro.name), small(`${show(x.pro.team)}, ${plural(x.pro.games, "game")}`)) : h("td", { class: "muted" }, "No pro played it"))))) : null);
   }
   function playerPanel(p) {
-    const aim = aimOf(p), stats = list(p.stats), work = list(p.work).filter(x => !aim || !show(x.text).startsWith(aim.stat + ":")), theirs = games.filter(g => plays(g, p.name));
+    const aims = aimsOf(p), stats = list(p.stats), work = list(p.work).filter(x => !aims.some(a => show(x.text).startsWith(a.stat + ":"))), theirs = games.filter(g => plays(g, p.name));
     return [
-      aim ? section(["Goal", why("goal")], h("p", null, h("strong", null, aim.title)), aimBox(aim), tryLine(aim.tip)) : null,
-      section([aim ? "Later" : "What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
+      aims.length ? section([aims.length > 1 ? "Goals" : "Goal", why("goal")], h("div", { class: "aims" }, aims.map(a => aimBox(a, true)))) : null,
+      work.length || !aims.length ? section([aims.length ? "Later" : "What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")) : null,
+      list(p.well).length ? section(["Doing well", why("well")], workList(p.well)) : null,
       stats.length ? section(["Next to a pro", why("pro")], h("table", { class: "plain" }, h("thead", null, h("tr", null, ["", "Usual", "Pro"].map(x => h("th", { scope: "col" }, x || h("span", { class: "sr" }, "Stat"))))),
         h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label)), h("td", { class: tone(t.shade) }, show(t.you), t.shade ? h("span", { class: "sr" }, t.shade > 0 ? " good" : " needs work") : null), h("td", null, show(t.pro)))))), h("p", { class: "small muted note" }, "Red needs work, blue is good. Nobody is expected to match a pro.")) : null,
       champions(p), proTwin(p),
@@ -1471,8 +1524,7 @@ const DATA = /*DATA*/null;
 
   /* Ask: a typed question, answered from the data on this page. The answers are made in ask.js, this only shows them. */
   const askIt = makeAsk(DATA), chat = h("div", { class: "chat", role: "log", "aria-label": "Questions and answers" });
-  let memory = {}, opener = null;
-  try { memory = { me: localStorage.getItem("flex-me") }; } catch { /* storage can be off */ }
+  let opener = null;
   function askSection() {
     const field = h("input", { type: "text", id: "question", placeholder: "How do we do against Darius?", "aria-label": "Your question", autocomplete: "off", maxlength: 200, enterkeyhint: "send" });
     const first = ["Why do we lose?", "What should I work on?", "What happened last game?"];
@@ -1483,10 +1535,11 @@ const DATA = /*DATA*/null;
   }
   const askButton = t => h("button", { type: "button", class: "button", on: { click: () => say_(t) } }, t);
   function say_(text, shown = text) {
+    const was = memory.me;
     let a;
     try { a = askIt(text, memory); } catch { a = { say: "Something went wrong with that question.", note: "Try asking it another way.", memory }; }
     memory = a.memory || memory;
-    try { if (memory.me) localStorage.setItem("flex-me", memory.me); } catch { /* storage can be off */ }
+    if (memory.me && memory.me !== was) setMe(memory.me);  // Home follows
     for (const old of chat.querySelectorAll(".next")) old.remove();  // only the newest answer has buttons
     const asked_ = h("p", { class: "asked" }, shown);
     const link = l => {
@@ -1495,7 +1548,7 @@ const DATA = /*DATA*/null;
       if (l.habit && !habits_.some(x => x.key === l.habit)) return null;
       return h("a", { class: "watch-one", href: toHash(v), on: opens2(() => { opener = document.activeElement; if (l.at != null) toMoment(l.game, l.at); else go(v); }) }, h("strong", null, l.text), h("span", { class: "small muted" }, l.sub), playIcon());
     };
-    const pick = name => h("button", { type: "button", class: "button", on: { click() { if (a.pickMe) { memory = { ...memory, me: name }; say_(a.again, name); } else say_(`${a.again} ${name}`, name); } } }, name);
+    const pick = name => h("button", { type: "button", class: "button", on: { click() { if (a.pickMe) { setMe(name); say_(a.again, name); } else say_(`${a.again} ${name}`, name); } } }, name);
     chat.append(asked_, h("div", { class: "answer stack" }, h("p", { class: "lead" }, a.say, a.source ? why(a.source) : null), list(a.lines).length ? h("ul", { class: "stack" }, a.lines.map(x => h("li", null, x))) : null, a.note ? h("p", { class: "muted" }, a.note) : null,
       list(a.links).length ? h("ul", { class: "watch-list" }, a.links.map(link).filter(Boolean).map(x => h("li", null, x))) : null),
       list(a.pick).length ? h("div", { class: "next" }, a.pick.map(pick)) : list(a.next).length ? h("div", { class: "next" }, a.next.slice(0, 3).map(askButton)) : "");

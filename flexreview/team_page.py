@@ -29,6 +29,7 @@ from flexreview.poster import ROLE_NAMES, Art, headline
 from flexreview.practice import current, sentence
 from flexreview.replay import replay
 from flexreview.research.draft import KNOWN, NEW, key_of, wrong
+from flexreview.strengths import strengths
 from flexreview.team_summary import COLUMNS, aim, compare, pattern
 from flexreview.timeline import ROLES, read
 
@@ -167,7 +168,9 @@ def player_data(games: list[dict], past: list, pros: dict, art: Art, tests: dict
                 z = (-1 if k in FEWER else 1) * (p["mean"][k] - pro["mean"][k]) / max(pro["sd"][k], 1e-6)
                 stats.append({"label": label, "you": f.format(p["mean"][k]), "pro": f.format(pro["mean"][k]), "shade": -1 if z <= -SHORT else 1 if z >= 0 else 0, "far": arrow_count(p["mean"][k], pro, k)})
             work = [{"text": f"{compare(k, p, pros)}.{aim(k, p)}", "tip": tip} for k, tip in p["work"]]
-        out.append({"name": n, "role": role, "games": count, "champ": art.name(champ), "stats": stats, "work": work, "champions": champion_data(n, games, art, tests)})
+        aims = tuple(g["goal"] for g in tests.get("goals", []) if g["name"] == n and not g.get("stopped"))
+        good = strengths(past, p, pros[p["seat"]], ROLES.index(p["seat"]), aims) if p else strengths(past, None, {}, 0)
+        out.append({"name": n, "role": role, "games": count, "champ": art.name(champ), "stats": stats, "work": work, **good, "champions": champion_data(n, games, art, tests)})
     return out
 
 
@@ -214,7 +217,7 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "wards": tests.get("wards"), "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": {**patterns.collect(ready, done, tests.get("setup"), practice), "throws": throws.data(ready, habits.get("throws")), "deaths": deaths.data(ready, habits.get("deaths"))}, "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
+            "wards": tests.get("wards"), "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "splash": {p["champ"]: art.art("splash", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": {**patterns.collect(ready, done, tests.get("setup"), practice), "throws": throws.data(ready, habits.get("throws")), "deaths": deaths.data(ready, habits.get("deaths"))}, "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
 
 
 def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:

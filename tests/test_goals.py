@@ -13,9 +13,13 @@ def past(n: int = 40) -> list[dict]:
 
 def test_the_line_is_the_one_reached_about_4_times_in_10():
     x = q.offer(past(), "a", PROS)
-    assert [(g["goal"], g["line"], g["before"]) for g in x] == [("cs15", 105.0, [15, 30])]  # 110 was reached 9 times, 105 is exactly half
+    assert [(g["goal"], g["line"], g["before"]) for g in x] == [("cs15", 110.0, [9, 30])]  # 105 was reached 15 times, just as far from 4 in 10, so the harder one
     assert q.line_for("deaths15", [0, 1, 2, 3, 4] * 6) == (1.0, 12) and q.line_for("deaths15", [3.0] * 30) is None
     assert q.offer(past(), "e", PROS) == [] and q.offer(past(10), "a", PROS) == [] and q.offer(past(), "nobody", PROS) == []  # a support, too few games, no games
+
+
+def test_the_harder_line_wins_a_tie():
+    assert q.line_for("pinks", [3.0] * 10 + [2.0] * 4 + [0.0] * 16) == (3.0, 10)  # 10 and 14 of 30 are as far from 4 in 10
 
 
 def test_a_game_counts_only_after_the_start_and_in_the_role():
@@ -35,9 +39,9 @@ def test_the_verdict_comes_after_ten_and_says_when_it_could_be_luck():
     def run(hits: int, n: int = 10) -> str | None:
         return q.follow(GOAL, [game(101 + i, 110 if i < hits else 100) for i in range(n)])["verdict"]
 
-    assert run(9, 9) is None and run(8) == "Clearly more often than before. Time to raise it."
-    assert run(7) == "The change could be luck. Time to raise it." and "Keep going" in run(4) and "easier" in run(3)
-    assert run(8, 14) == run(8) and abs(q.chance(10, 10, [0, 30]) - 1 / 847660528) < 1e-12
+    assert run(9, 9) is None and run(9) == "Clearly more often than before. Time to raise it."
+    assert run(8) == "The change could be luck. Time to raise it." and "Keep going" in run(4) and "easier" in run(3)
+    assert run(9, 14) == run(9) and abs(q.chance(10, 10, [0, 30]) - 1 / 847660528) < 1e-12
 
 
 def test_a_new_goal_keeps_the_old_results():
@@ -45,6 +49,22 @@ def test_a_new_goal_keeps_the_old_results():
     a, b = q.by_player([GOAL, new], [game(d, 107) for d in (120, 140, 160)])["a"]
     assert [x["hit"] for x in a["done"]] == [True, True] and [x["hit"] for x in b["done"]] == [False]
     assert q.replaced([GOAL], new, unplayed=True) == [new] and q.replaced([GOAL], new, unplayed=False) == [GOAL, new] and q.replaced([{**GOAL, "name": "b"}], new, unplayed=True)[0]["name"] == "b"
+
+
+def test_goals_of_different_kinds_run_side_by_side():
+    other = {**GOAL, "goal": "deaths15", "line": 1.0, "started": 130}
+    games = [game(d, 107) for d in (120, 140, 160)]
+    a, b = q.by_player([GOAL, other], games)["a"]
+    assert (a["key"], a["now"], len(a["done"]), b["key"], b["now"], len(b["done"])) == ("cs15", True, 3, "deaths15", True, 2)
+    a, b, c = q.by_player([{**GOAL, "stopped": 150}, other, {**other, "started": 150}], games)["a"]
+    assert (a["now"], len(a["done"]), b["now"], len(b["done"]), c["now"], len(c["done"])) == (False, 2, False, 1, True, 1)
+    assert q.replaced([GOAL, other], {**GOAL, "started": 170}, unplayed=True)[0] is other
+
+
+def test_a_fourth_goal_is_refused_and_so_is_restarting_one_halfway():
+    now = [{"key": k, "title": k, "done": [], "verdict": None} for k in ("cs15", "deaths15", "pinks")]
+    assert "Stop one first" in q.refusal(now, "alone") and q.refusal(now, "cs15") is None and q.refusal(now[:2], "alone") is None
+    assert "still running" in q.refusal([{**now[0], "done": [1]}], "cs15") and q.refusal([{**now[0], "done": [1]}], "pinks") is None and q.refusal([{**now[0], "done": [1], "verdict": "x"}], "cs15") is None
 
 
 def test_words():

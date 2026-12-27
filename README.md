@@ -13,7 +13,8 @@ You get:
 - a team summary (PDF) with a page for each player
 - a ranked list of team habits across all your games
 - a practice loop: pick one habit, play 20 games, get one verdict
-- one goal each: every new game marks it hit or missed, next to how often the player used to hit it
+- up to three goals each: every new game marks them hit or missed, next to how often the player used to hit them
+- a Home screen for each player: what to work on, and what they do well
 
 ## Setup
 

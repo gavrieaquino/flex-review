@@ -61,9 +61,13 @@ def test_the_rest_is_the_games_before_for_the_last_ones():
 
 def test_a_players_own_goal():
     d = data()
-    d["players"][0]["goals"] = [{"title": "At most 1 death before minute 15", "tip": "Back off.", "role": "top", "of": 10, "done": [{"id": 1, "hit": True, "text": ""}, {"id": 2, "hit": False, "text": ""}], "before": [12, 30], "waiting": 0, "verdict": None}]
-    out = subprocess.run(["node", "-e", RUN, str(ROOT / "flexreview" / "ask.js")], input=json.dumps({"data": d, "chats": [{"me": "Ann", "say": ["am I hitting my goal?"]}, {"me": "Ben", "say": ["what is my goal"]}]}), capture_output=True, text=True, encoding="utf-8", check=True)
-    [[mine], [none]] = json.loads(out.stdout)
+    d["players"][0]["goals"] = [{"title": "At most 1 death before minute 15", "tip": "Back off.", "role": "top", "of": 10, "done": [{"id": 1, "hit": True, "text": ""}, {"id": 2, "hit": False, "text": ""}], "before": [12, 30], "waiting": 0, "verdict": None, "now": True}]
+    d["players"][0]["goals"].insert(0, {**d["players"][0]["goals"][0], "title": "Old", "now": False})
+    d["players"][3]["goals"] = [d["players"][0]["goals"][1], {**d["players"][0]["goals"][1], "title": "Buy at least 3 control wards", "done": [], "waiting": 4}]
+    out = subprocess.run(["node", "-e", RUN, str(ROOT / "flexreview" / "ask.js")], input=json.dumps({"data": d, "chats": [{"me": "Ann", "say": ["am I hitting my goal?"]}, {"me": "Ben", "say": ["what is my goal"]}, {"me": "Dee", "say": ["what are my goals"]}]}), capture_output=True, text=True, encoding="utf-8", check=True)
+    [[mine], [none], [both]] = json.loads(out.stdout)
+    assert both["say"] == "You have 2 goals." and both["lines"] == ["At most 1 death before minute 15. Hit in 1 of 2 games. Before: 12 of 30.",
+                                                                    "Buy at least 3 control wards. Starts after our team practice, in 4 games. Before: 12 of 30."]
     assert mine["say"] == "At most 1 death before minute 15." and mine["lines"] == ["Hit in 1 of 2 games, out of 10.", "Before: 12 of 30."]
     assert none["say"] == "You have no goal on the page yet." and says("what is our goal?")[0].startswith("We're working on")
 

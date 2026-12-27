@@ -355,12 +355,16 @@ team's farm than usual for their champion at minute 20, with gold, XP, towers an
   The fix was committed before the second run. The questions, games and pass rule did not change.
 - **Limits:** a link, not a cause. The biggest damage dealer is often the bot laner, so the two passes are not separate findings. The usual farm per champion now also shows for each player in our own games.
 
-## 2026-12-27 · Entry 33: one goal each
+## 2026-12-27 · Entry 33: our own goals, and a Home screen for each of us
 
 The owner reminded us what this is for: getting better, and answering for it. The page gave everyone tips but never checked whether they were followed. In the last 60 games each regular
 got 6 to 8 different tips in 10 games, and a tip came back the next game 44% of the time, against 40% in random order. Rules in `docs/plans/goals.md`, written before anyone picked a goal.
 
-- **What's new:** a player picks one goal, and every finished game in their main role marks it hit or missed. It shows on Home, first in their game reviews, on their player page and in Ask.
+The owner then asked for CS and control wards too, so a player can run up to three goals, and for Home to start with whoever is looking.
+
+- **What's new:** a player picks goals, and every finished game in their main role marks each one hit or missed. It shows on Home, first in their game reviews, on their player page and in Ask.
 - **It starts with the owner only.** Nobody else's goal is shown until they agree. It waits for the team's CS practice to end, 4 games from now.
-- **Limits:** 10 games are few. The page only says a player clearly got better when luck alone would do as well less than 5% of the time. From 4 in 10, that takes 8 hits.
+- **Limits:** 10 games are few. The page only says a player clearly got better when luck alone would do as well less than 1.7% of the time (5% shared by three goals). From 12 of 30 before, that takes 9 hits; from 15 of 30, all 10.
+- **Home for each of us:** pick your name and Home shows your goals next to what you do well. The choice stays on that device. "Doing well" means at pro level, clearly ahead of the opponents in the same role,
+  or clearly better lately (`flexreview/strengths.py`). Players are not compared with each other.
 - **Suggested and not built:** saying why you died after each game, and a weekly check-in for the group chat.
