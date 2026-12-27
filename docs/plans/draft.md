@@ -179,6 +179,23 @@ North America, Europe West and Korea at once, Gold to Emerald, the two newest pa
 - **Used for:** champion strength again, then team types and pairs. The rule for that test is written here before any of these games are looked at.
 - **Known weakness:** other regions may play differently. So any test is judged on games from our own server, which are never used to learn in the same step.
 
+## Team types, pairs and counters
+
+Asked for by the owner on 2026-12-27. Rule written the same day, while the new games were still downloading and before any of them were looked at (`combos.py`).
+
+Champion strength is a sum, one number per champion, so it can't say that two champions are worth more together or that one kind of team beats another. Three questions, each asked once:
+- **Types.** Each champion gets four plain facts: how many abilities stop someone, whether it attacks from range, whether Riot calls it a tank, and whether it does better in long games than
+  short ones (learned from the new games). A team is the sum. Tested: every product of two facts inside a team, and every pairing of one fact on our team against another on theirs.
+- **Pairs.** Every two champions on the same team, whatever their roles.
+- **Counters.** Every two champions facing each other in a role. This failed before on 20,600 games, so this is a second try with about five times as many.
+
+How it is judged:
+- All of it is learned from the new games, on top of champion strength in those games. How careful to be with small samples is chosen inside the new games.
+- Then each answer becomes one number per draft. It is added to today's percentage on the 20,600 games from our own server, in five blocks by date. Those games teach nothing except how much that number counts.
+- **Pass:** the error is lower with the whole range below zero, and more of the number means more wins. The range is widened for three questions.
+- What passes joins the suggestions with its reason. The percentage then gets its own check for honesty. What fails is left out and said so.
+- Runs once, when the download is finished or stopped, on at least 50,000 new games.
+
 ## Steps
 
 1. Save our mastery at every pull, starting now, because it can't be recovered later.
