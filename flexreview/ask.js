@@ -92,6 +92,7 @@ function makeAsk(DATA, now = new Date()) {
     ["rankus", t => /\b(who|which (player|one|of us)|whos)\b.*\b(worst|best player|best one|better player|carr(y|ies|ied|ying)|ints?|inting|inter|feeds?|feeding|feeder|blame|fault|trolls?|trolling|kick|bench|sucks?|bad|hardstuck|weakest|strongest player)\b|\b(worst|best) player\b|\bwho is (the )?(best|worst|better)$|\bwhose fault\b|\bmvp\b|\bcompare\b/.test(t)],
     ["streak", t => /\bstreaks?\b|\bin a row\b/.test(t) && !/\btilt/.test(t)],
     ["tilt", t => /\btilt(ed|ing|s)?\b|\bafter (a |an |two |we )?(loss|losing|lose|losses)\b/.test(t)],
+    ["goal", (t, q) => /\b(goals?|target)\b/.test(t) && (q.me || q.players.length === 1)],
     ["practice", (t, q) => /\b(practi[cs](e|es|ing)|goal|target)\b/.test(t) && !q.players.length && !q.me],
     ["twin", t => /\btwin\b|\bpros?\b.*\b(like me|similar|watch|look up|copy|learn from|study)\b|\b(watch|look up|copy|learn from|study)\b.*\bpros?\b|\bwhich pro\b|\bwhat pro\b|\bplays? (the )?(most )?like\b/.test(t)],
     ["wards", (t, q) => /\bwards?\b|\bwarding\b/.test(t) && /\b(where|pros?|spots?|place|bush|bushes)\b/.test(t) && !/\bhow many\b/.test(t)],
@@ -195,6 +196,11 @@ function makeAsk(DATA, now = new Date()) {
       future() { return { say: "I can't predict that.", note: "I can tell you how it has gone so far.", next: ["What's our record?", "What are we working on?"] }; },
       rankus() { return { say: "I don't rank us against each other.", lines: ["Roles do different jobs, so the numbers can't settle it. I can compare each of us with pros in the same role."], next: ["What should I work on?", "What are we working on?", "Why do we lose?"] }; },
       streak() { const s = DATA.streak; return s ? { say: s.now ? `We're on ${s.now === 8 || s.now === 11 || s.now === 18 ? "an" : "a"} ${s.now}-win streak.` : "We have no streak right now.", lines: [s.now && s.now === s.best ? "That's our longest so far." : `Our longest is ${s.best}.`], source: "streak", next: ["How did the last 20 games go?"] } : null; },
+      goal() {
+        const a = list(one.goals).slice(-1)[0], n = a ? a.done.length : 0;
+        if (!a) return { say: `${who} ${is("has", "have")} no goal on the page yet.`, next: [`What should ${ask1} work on?`] };
+        return { say: `${a.title}.`, lines: [a.waiting ? `It starts after our team practice, in ${plural(a.waiting, "game")}.` : n ? `Hit in ${a.done.filter(x => x.hit).length} of ${plural(n, "game")}, out of ${a.of}.` : `It counts from the next game as ${a.role}.`, `Before: ${a.before[0]} of ${a.before[1]}.`, a.verdict || ""].filter(Boolean), note: a.tip, source: "goal", links: [playerLink(one)], next: [`What should ${ask1} work on?`] };
+      },
       practice() { const p = DATA.practice; return p ? { say: `We're working on ${low(p.name)}.`, lines: [`Now ${p.level ?? p.start}. We started at ${p.start} and the target is ${p.target}.`, `${p.played} of ${p.of} games played.`, p.verdict || ""].filter(Boolean), note: p.tip, source: "practice", next: ["Why do we lose?", "What should I work on?"] } : { say: "No practice goal is set right now.", next: ["Why do we lose?"] }; },
       twin() { if (!one) return nobody(); const t = one.twin, c = t && list(t.watch).filter(w => w.pro && (!q.champs.length || q.champs.includes(w.champ))); if (!t || !(t.pro || c.length)) return { say: `I have no pro match for ${one.name} yet.`, links: [playerLink(one)] };
         return { say: q.champs.length && c.length ? `For ${c[0].champ}, look up ${c[0].pro.name} (${c[0].pro.team}).` : t.pro ? `${t.pro.name} (${t.pro.team}) plays most like ${you ? "you" : one.name}.` : `For ${c[0].champ}, look up ${c[0].pro.name}.`, lines: q.champs.length ? [] : c.slice(0, 4).map(w => `${w.champ}: ${w.pro.name}, ${w.pro.team}`), source: "twin", links: [playerLink(one)], next: [`What should ${ask1} work on?`] }; },

@@ -59,6 +59,15 @@ def test_the_rest_is_the_games_before_for_the_last_ones():
     assert a["lines"] == ["In the games before that: 4 of 14 games."]
 
 
+def test_a_players_own_goal():
+    d = data()
+    d["players"][0]["goals"] = [{"title": "At most 1 death before minute 15", "tip": "Back off.", "role": "top", "of": 10, "done": [{"id": 1, "hit": True, "text": ""}, {"id": 2, "hit": False, "text": ""}], "before": [12, 30], "waiting": 0, "verdict": None}]
+    out = subprocess.run(["node", "-e", RUN, str(ROOT / "flexreview" / "ask.js")], input=json.dumps({"data": d, "chats": [{"me": "Ann", "say": ["am I hitting my goal?"]}, {"me": "Ben", "say": ["what is my goal"]}]}), capture_output=True, text=True, encoding="utf-8", check=True)
+    [[mine], [none]] = json.loads(out.stdout)
+    assert mine["say"] == "At most 1 death before minute 15." and mine["lines"] == ["Hit in 1 of 2 games, out of 10.", "Before: 12 of 30."]
+    assert none["say"] == "You have no goal on the page yet." and says("what is our goal?")[0].startswith("We're working on")
+
+
 def test_a_name_made_of_common_words():
     a = talk("how does will win do", "how can we win more", "what should Ann work on", "what about will win")
     assert a[0]["say"] == "will win won 8 of 24 games (33%), mostly mid."

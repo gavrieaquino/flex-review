@@ -56,6 +56,7 @@ The page does the same sums as `draft_room.chance`.
   faces: {ChampionName: "data:image..."},     // each portrait once
   art: {ChampionName: "data:image..."},       // tall art for each player's most played champion
   hero: null | "data:image...",               // wide art: our player with the most kills in the newest game
+  // each player also has goals: [{title, tip, stat, role, of, done: [{id, hit, text}], before: [hits, games], waiting, verdict}], oldest first
   players: [{name, role, games, champ, stats: [{label, you, pro, shade, far}], work: [{text, tip}],
              champions: [{champ, role, games, wins, losses, mastery | null,               // most games first
                           overall: null | {points, low, high, games}, cost | null}]}],    // null unless the test passed

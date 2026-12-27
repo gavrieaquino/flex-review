@@ -13,6 +13,7 @@ You get:
 - a team summary (PDF) with a page for each player
 - a ranked list of team habits across all your games
 - a practice loop: pick one habit, play 20 games, get one verdict
+- one goal each: every new game marks it hit or missed, next to how often the player used to hit it
 
 ## Setup
 
@@ -61,6 +62,9 @@ To run one part, use `.venv\Scripts\python.exe -m flexreview.NAME` from this fol
 | `stack_report` | Habits across all your games (needs 10 games) |
 | `practice` | How the current practice habit is going |
 | `practice start cs15` | Starts a practice loop (needs 40 games) |
+| `goals` | How each player's own goal is going |
+| `goals options NAME` | Up to three goals that fit a player |
+| `goals start NAME GOAL` | Starts one, once they agree to have it shown |
 
 A game counts when at least four of the roster played on the same team. Set `min_together` in `stack.json` to 5 to leave out
 games with a sub.

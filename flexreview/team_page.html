@@ -105,6 +105,10 @@ section > h2 { margin-bottom: 20px; }
 .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin-top: 16px; }
 .steps i { height: 18px; border: 1px solid var(--dim); }
 .steps i.on { background: var(--text); border-color: var(--text); }
+/* Goals: a full bar is a hit, a low one a miss, an outline is still to play. */
+.steps.aim i.missed { align-self: end; height: 5px; border: 0; background: var(--text); }
+.aims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px 40px; }
+.aims h3 a { display: inline-block; padding: 10px 0; }
 
 /* A wall of tiles that share their lines */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr)); gap: 1px; padding: 1px; }
@@ -570,6 +574,7 @@ const DATA = /*DATA*/null;
   const NEAR = D ? `${count(D.games)} Ranked Flex games on our server, Gold to Emerald, up to ${D.until}. Our own games are not in them.` : "Ranked Flex games near our rank";
   const SOURCES = {
     streak: DATA.streak ? `Ranked Flex games only, with at least ${DATA.streak.together} of our regulars on the same team. Solo/duo and remakes don't count. A loss sets it back to zero. Based on ${count(DATA.streak.games)} games up to ${DATA.streak.until}.` : "",
+    goal: `${OURS}. Each player picks one goal, set where they reached it about 4 times in 10 over their last 30 games in their main role. Only finished games in that role count. After 10 games it is raised, kept or changed. Ten games are few, so most changes could be luck.`,
     practice: `${OURS}. Start is our average over the 40 games before the goal was set, and now is our average since. The target was fixed at the start, as the smallest change that 20 games can show.`,
     replay: `${OURS}. Riot saves where everyone is once a minute, so the movement in between is a straight-line guess. Deaths are at their real time and place. Win chance: gold, XP, towers, dragons and Baron each minute, compared with ${PRO}.`,
     throws: `${OURS}. A lead is a win chance over 70%, going by ${PRO}. What went wrong first is the first lost fight, dragon, Baron or tower after we were last over 70%. A fight counts as lost if more of us died than of them. This shows what happened, not why.`,
@@ -754,6 +759,23 @@ const DATA = /*DATA*/null;
       h("div", { class: "stack" }, h("h3", null, show(p.name)), p.verdict ? h("p", null, h("strong", null, "Verdict: "), p.verdict) : null, tryLine(p.tip)));
   }
 
+  /* Goals: one each, only for players who agreed to show theirs. A game's result is looked up by its number. */
+  const aimOf = p => list(p && p.goals).slice(-1)[0], person = name => players.find(p => p.name === name);
+  const aimIn = (g, name) => { for (const a of list((person(name) || {}).goals)) { const x = a.done.find(d => d.id === g.id); if (x) return { ...x, title: a.title }; } return null; };
+  function aimState(a) {
+    const n = a.done.length, hits = a.done.filter(x => x.hit).length, old = `Before, ${a.before[0]} of ${a.before[1]}.`;
+    return a.waiting ? `Starts after our team practice, in ${plural(a.waiting, "game")}. ${old}` : n ? `Hit in ${hits} of ${plural(n, "game")}. ${old}` : `Counts from the next game as ${a.role}. ${old}`;
+  }
+  function aimBox(a) {
+    const n = a.done.length, hits = a.done.filter(x => x.hit).length;
+    return [h("div", { class: "steps aim", role: "img", "aria-label": `${hits} hit and ${n - hits} missed, ${a.of - n} still to play` }, Array.from({ length: a.of }, (_, i) => h("i", { class: i >= n ? null : a.done[i].hit ? "on" : "missed" }))),
+      h("p", { class: "small muted note" }, aimState(a)), a.verdict ? h("p", null, a.verdict) : null];
+  }
+  function aimSection() {
+    const mine = players.filter(aimOf);
+    return mine.length ? h("section", null, h("h2", null, "Our own goals", why("goal")), h("div", { class: "aims" }, mine.map(p => { const v = { type: "player", name: p.name }; return h("div", null, h("h3", null, h("a", { href: toHash(v), on: opens(() => v) }, show(p.name))), h("p", null, aimOf(p).title), aimBox(aimOf(p))); }))) : null;
+  }
+
   /* The newest game, large, over the art of our player with the most kills */
   function hero() {
     const g = games[0];
@@ -777,6 +799,7 @@ const DATA = /*DATA*/null;
       h("header", null, h("div", { class: "top" }, h("h1", { id: "top", tabindex: "-1" }, "Flex review"), h("nav", { class: "pages", "aria-label": "Pages" }, VIEWS.map(([key, label]) => h("a", { id: "to-" + key, href: "#" + key }, label))), DATA.made ? h("div", { class: "fresh" }, h("p", { class: "small muted", role: "status" }, `Updated ${DATA.made}`), /^http/.test(location.protocol) ? h("button", { type: "button", class: "button", id: "update", on: { click: update } }, "Update") : null) : null)),
       h("div", { class: "view", id: "view-overview" }, hero(),
       h("section", null, h("h2", null, "What we're practising", why("practice")), practiceBox(DATA.practice)),
+      aimSection(),
       h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet."))),
       h("div", { class: "view", id: "view-games" }, h("section", null, h("h2", null, "Games"),
         h("div", { class: "filters" },
@@ -1058,13 +1081,14 @@ const DATA = /*DATA*/null;
       h("div", { class: "tilt-line", role: "img", "aria-label": `Died at ${d.map(x => Math.floor(x[0] / 60) + ":" + String(x[0] % 60).padStart(2, "0")).join(", ")}.` }, d.map((x, i) => h("i", { class: "death" + (hot(i) ? " hot" : ""), style: { left: X(x[0]) } }))));
   }
   function playerRow(g, p, shown) {
-    const work = list(p.work), good = list(p.good), stats = list(p.stats), t = p.tilt || {}, k = list(p.kda), tried = work[0] && (work[0].title || "").replace(/^Next step: /, "");
+    const work = list(p.work), good = list(p.good), stats = list(p.stats), t = p.tilt || {}, k = list(p.kda), aim = aimIn(g, p.name), tried = aim ? `Goal ${aim.hit ? "hit" : "missed"}` : work[0] && (work[0].title || "").replace(/^Next step: /, "");
     const row = h("details", { class: "fold person-row", open: shown || null }, h("summary", null, face(p.champ, true),
       h("span", { class: "fold-title" }, show(p.name), h("span", { class: "small muted num" }, `${show(p.champ)}, ${k.join(" / ")}`)),
       h("span", { class: "fold-answer small" }, t.warn ? h("span", { class: "warn" }, bang("Tilt warning"), `${t.worst} deaths in a row`) : null, tried ? h("span", null, tried) : good.length ? h("span", null, "Good game") : null)),
       h("div", { class: "fold-body" },
         t.warn ? h("p", { class: "warn" }, bang("Tilt warning"), `Tilt warning: ${t.worst} deaths in a row from ${t.from} to ${t.to}, with no kill or assist in between.`) : null,
-        work.length ? h("div", null, h("h4", null, "Work on"), workList(work)) : null,
+        aim ? h("div", null, h("h4", null, `Goal ${aim.hit ? "hit" : "missed"}`), h("p", null, `${aim.title}. This game: ${aim.text}.`)) : null,
+        work.length ? h("div", null, h("h4", null, aim ? "Also noticed" : "Work on"), workList(work)) : null,
         good.length ? h("div", null, h("h4", null, "Went well"), good.map(x => h("p", null, cap(x) + "."))) : null,
         farmSection(p), t.deaths ? deathLine(g, p) : null,
         stats.length ? h("table", { class: "plain" }, h("thead", null, h("tr", null, ["", "This game", "Usual", "Pro"].map(x => h("th", { scope: "col" }, x || h("span", { class: "sr" }, "Stat"))))),
@@ -1432,9 +1456,10 @@ const DATA = /*DATA*/null;
         x.pro ? h("td", null, show(x.pro.name), small(`${show(x.pro.team)}, ${plural(x.pro.games, "game")}`)) : h("td", { class: "muted" }, "No pro played it"))))) : null);
   }
   function playerPanel(p) {
-    const stats = list(p.stats), work = list(p.work), theirs = games.filter(g => plays(g, p.name));
+    const aim = aimOf(p), stats = list(p.stats), work = list(p.work).filter(x => !aim || !show(x.text).startsWith(aim.stat + ":")), theirs = games.filter(g => plays(g, p.name));
     return [
-      section(["What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
+      aim ? section(["Goal", why("goal")], h("p", null, h("strong", null, aim.title)), aimBox(aim), tryLine(aim.tip)) : null,
+      section([aim ? "Later" : "What to work on", why("work")], work.length ? workList(work) : h("p", { class: "muted" }, "Nothing stood out in the numbers.")),
       stats.length ? section(["Next to a pro", why("pro")], h("table", { class: "plain" }, h("thead", null, h("tr", null, ["", "Usual", "Pro"].map(x => h("th", { scope: "col" }, x || h("span", { class: "sr" }, "Stat"))))),
         h("tbody", null, stats.map(t => h("tr", null, h("th", { scope: "row" }, show(t.label)), h("td", { class: tone(t.shade) }, show(t.you), t.shade ? h("span", { class: "sr" }, t.shade > 0 ? " good" : " needs work") : null), h("td", null, show(t.pro)))))), h("p", { class: "small muted note" }, "Red needs work, blue is good. Nobody is expected to match a pro.")) : null,
       champions(p), proTwin(p),

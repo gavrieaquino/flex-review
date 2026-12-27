@@ -19,7 +19,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from flexreview import deaths, patterns, streak, throws, twins
+from flexreview import deaths, goals, patterns, streak, throws, twins
 from flexreview.farm import farm
 from flexreview.game_report import prepare
 from flexreview.moments import clock, death_runs, first_to_watch, player_lines, score, verdict
@@ -206,7 +206,8 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
     people = player_data(games, past, bench["players"], art, tests)
     shown = {key_of(c): art.name(c) for g in order for c in g["info"]["champs"]}
     alike = twins.data(order, people, shown, dict(zip(ROLE_NAMES, ROLES)), key_of, tests.get("pros"))
-    people = [{**p, "twin": alike.get(p["name"])} for p in people]
+    aims = goals.by_player(tests.get("goals", []), order)
+    people = [{**p, "twin": alike.get(p["name"]), "goals": aims.get(p["name"], [])} for p in people]
     habits = tests.get("pro_habits") or {}
     room = room_data(tests, people, art)
     champs.update(c["name"] for c in (room or {"champs": []})["champs"])  # the draft room shows everyone
@@ -275,6 +276,7 @@ def optional(root: Path, champions: dict[str, str]) -> dict:
     if room.get("show") is True:  # only once its percentage passed: draft_room.judge_again
         out["room"] = room
     out |= {"wards": wards(root), "farm": load(root / "data" / "farm.json") or None, "farm_test": load(root / "reports" / "results" / "farm.json") or None, "tilt": load(root / "data" / "tilt.json") or None}
+    out["goals"] = load(root / "data" / "goals.json").get("goals", [])
     out["streak"] = streak.streak(load(root / "data" / "streak.json"))
     out |= {"pro_habits": load(root / "reports" / "results" / "pro_habits.json"), "pros": load(root / "data" / "pro_styles.json").get("pros")}
     out["setup"] = load(root / "reports" / "results" / "pro_setup.json")
