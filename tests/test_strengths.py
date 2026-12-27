@@ -20,19 +20,19 @@ def run(late: dict | None = None, n: int = 40, **level: float) -> dict:
 def test_pro_level_comes_first_and_at_most_three():
     got = run(share=14, vision=12, cs15=11, setup=10.5)
     assert [w["title"] for w in got["well"]] == ["Joins the fights", "Wards well", "Farms well early"] and got["form"] is None
-    assert got["well"][0]["text"] == "In on 14% of kills, pro average 10%"
+    assert got["well"][0] == {"title": "Joins the fights", "note": "In on our kills", "you": "14%", "them": "pros 10%", "closest": False}
 
 
 def test_closest_is_only_for_when_there_is_nothing_else():
     one = run(share=14, vision=9)["well"]
-    assert [w["title"] for w in one] == ["Joins the fights"] and run(vision=9)["well"][0]["text"].startswith("Vision score 9.0")
+    assert [w["title"] for w in one] == ["Joins the fights"] and run(vision=9)["well"][0]["closest"] and run(vision=9)["well"][0]["you"] == "9.0"
     short = run()
     assert [w["title"] for w in short["well"]] == ["Closest to pros"] and len(short["work"]) == 2
 
 
 def test_nothing_is_both_a_strength_and_something_to_work_on():
     got = run(late={"cs15": 5.0}, cs15=2.0)  # better lately, and still what is furthest from pros
-    assert got["work"][0][0] == "cs15" and [x["label"] for x in got["form"]["better"]] == ["CS at 15"] and not any("CS at 15" in w["title"] + w["text"] for w in got["well"])
+    assert got["work"][0][0] == "cs15" and [x["label"] for x in got["form"]["better"]] == ["CS at 15"] and not any("CS by minute 15" in w["note"] for w in got["well"])
 
 
 def test_a_goal_is_not_also_a_strength():
@@ -54,13 +54,13 @@ def test_ahead_of_the_same_role_is_counted_game_by_game():
     assert list(ahead(past, "a", 0, "top")) == ["vision"] and ahead(past[:14], "a", 0, "top") == {} and ahead([(n, r, b, a) for n, r, a, b in past], "a", 0, "top") == {}
     p = pattern(past, "a", {"top": PRO})
     well = strengths(past, p, PRO, 0)["well"]
-    assert ("vision" in {k for k, _ in p["work"]}) or (well[0]["title"] == "Wards well" and "opponents in that role" in well[0]["text"])
+    assert ("vision" in {k for k, _ in p["work"]}) or (well[0]["title"] == "Wards well" and well[0]["them"].startswith("opponents"))
 
 
 def test_form_knows_which_way_is_better():
     got = run(late={"alone": 12.5, "share": 5.0}, share=7.0)
     assert got["form"] == {"better": [{"label": "Times caught alone", "now": got["form"]["better"][0]["now"], "before": got["form"]["better"][0]["before"]}], "worse": got["form"]["worse"]}
-    assert [x["label"] for x in got["form"]["worse"]] == ["In on kills"] and "Getting better: times caught alone" in [w["title"] for w in got["well"]]
+    assert [x["label"] for x in got["form"]["worse"]] == ["In on kills"] and any(w["title"] == "Getting better" and w["note"].startswith("Times caught alone") for w in got["well"])
 
 
 def test_form_is_rarely_wrong_when_nothing_changed():

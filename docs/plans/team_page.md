@@ -85,7 +85,8 @@ The page does the same sums as `draft_room.chance`.
 
 - `patterns.throws`, `patterns.deaths`: from `flexreview/throws.py` and `flexreview/deaths.py`, next to pros in `reports/results/pro_habits.json`.
 - Each game has `replay` (`flexreview/replay.py`): places each minute, kills and what was taken, our five first. Each swing has `start`, in seconds.
-- Each player has `well`: up to three `{title, text}`, and `form`: null or `{better, worse}` with `{label, now, before}` (`flexreview/strengths.py`, 27 December).
+- Each player has `well`: up to three `{title, note, you, them, closest}`, and `form`: null or `{better, worse}` with `{label, now, before}` (`flexreview/strengths.py`, 27 December).
+  Each game has `code`, a name that never changes, and each player in a game has `why`: up to three `{t, at, before, after, place, text}` (`flexreview/own_deaths.py`).
   `splash` holds wide art for each player's most played champion.
 - Each player has `twin` (`flexreview/twins.py`), or nothing without `data/pro_styles.json`.
 

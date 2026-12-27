@@ -368,3 +368,11 @@ The owner then asked for CS and control wards too, so a player can run up to thr
 - **Home for each of us:** pick your name and Home shows your goals next to what you do well. The choice stays on that device. "Doing well" means at pro level, clearly ahead of the opponents in the same role,
   or clearly better lately (`flexreview/strengths.py`). Players are not compared with each other.
 - **Suggested and not built:** saying why you died after each game, and a weekly check-in for the group chat.
+
+## 2026-12-27 · Entry 34: explain your own deaths, one arrow language, and a light theme
+
+- **Explain your own deaths:** after a game, Home shows the player's up to three deaths where our win chance fell the most, on a map. They tap why: went too far, didn't see them, bad fight, or nothing I could do.
+  From 5 answers they see their own pattern, and from 10 a thing to try if one answer clearly leads. Rules in `docs/plans/own_deaths.md`, written before looking at which deaths it picks.
+- **Private:** only the player picked on that device is asked, and the answers stay in that browser. Teammates who die in the same fight share the same drop, so it is not all down to one player.
+- **Arrows:** up and blue is good, down and red needs work, two arrows is a big gap, a dash is about level. Numbers line up on the right. In the draft room they stay green and red, because blue and red are the teams there.
+- **Light theme:** a switch at the top, kept on that device. Dark stays the default. Pictures keep their dark ground, and a win is always the inverted card. All text measured at a contrast of at least 4.5 to 1 (3 to 1 when large) in both themes.

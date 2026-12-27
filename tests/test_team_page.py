@@ -55,13 +55,13 @@ def test_the_shape_is_the_one_in_the_plan():
     assert {frozenset(p) for p in d["players"]} == {frozenset(("name", "role", "games", "champ", "stats", "work", "champions", "twin", "goals", "well", "form"))}
     assert set(d["players"][0]["stats"][0]) == {"label", "you", "pro", "shade", "far"} and set(d["players"][0]["work"][0]) == {"text", "tip"}
     for g in d["games"]:
-        assert set(g) == {"id", "win", "when", "minutes", "headline", "score", "team", "against", "chance", "swings", "first", "players", "habits", "firsts", "swap", "draft", "replay"}
+        assert set(g) == {"id", "code", "win", "when", "minutes", "headline", "score", "team", "against", "chance", "swings", "first", "players", "habits", "firsts", "swap", "draft", "replay"}
         assert [set(t) for t in g["team"]] == [{"name", "role", "champ", "mine"}] * 5 and len(g["against"]) == 5
         assert not {t["champ"] for t in g["team"]} & set(g["against"]) and all(0 <= v <= 100 for v in g["chance"])
         for x in g["swings"]:
             assert set(x) == {"at", "good", "title", "story", "pro", "before", "after", "start", "from", "to"}
         for p in g["players"]:
-            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm", "tilt"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
+            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm", "tilt", "why"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
             assert all(set(s) == {"label", "you", "pro", "usual", "shade", "far", "at", "usual_at"} for s in p["stats"])
         assert all(set(h) == {"label", "us", "them", "typical", "shade"} for h in g["habits"]) and all(set(f) == {"label", "us", "pro"} for f in g["firsts"])
     assert any(g["swings"] for g in d["games"]) and data([game(0)])["practice"] is None

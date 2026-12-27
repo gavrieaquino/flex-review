@@ -14,7 +14,7 @@ You get:
 - a ranked list of team habits across all your games
 - a practice loop: pick one habit, play 20 games, get one verdict
 - up to three goals each: every new game marks them hit or missed, next to how often the player used to hit them
-- a Home screen for each player: what to work on, and what they do well
+- a Home screen for each player: what to work on, what they do well, and why they died in the last game, in their own words
 
 ## Setup
 

@@ -24,11 +24,11 @@ from flexreview.team_summary import COLUMNS
 
 MOST, ENOUGH, RECENT, BEFORE, NEED = 3, 1, 10, 30, 15
 SHOWN = {k: (label, f) for label, k, f in COLUMNS} | {"deaths": ("Deaths", "{:.1f}"), "alone": ("Times caught alone", "{:.1f}")}
-# the strength as a title, and the start of its numbers
+# the strength as a title, and what its number counts
 WORDS = {
-    "cs15": ("Farms well early", "{} CS at 15"), "cs_late": ("Keeps farming after 15", "{} CS a minute after 15"), "deaths15": ("Stays alive early", "{} deaths before 15 a game"),
-    "deaths": ("Doesn't die much", "{} deaths a game"), "alone": ("Rarely caught alone", "Caught alone {} times a game"), "share": ("Joins the fights", "In on {} of kills"),
-    "setup": ("Gets to dragon and Baron in time", "There before {} of dragons and Barons"), "vision": ("Wards well", "Vision score {} a minute"), "pinks": ("Buys control wards", "{} control wards a game"),
+    "cs15": ("Farms well early", "CS by minute 15"), "cs_late": ("Keeps farming after 15", "CS a minute after 15"), "deaths15": ("Stays alive early", "Deaths before minute 15"),
+    "deaths": ("Doesn't die much", "Deaths a game"), "alone": ("Rarely caught alone", "Times caught alone a game"), "share": ("Joins the fights", "In on our kills"),
+    "setup": ("Gets to dragon and Baron in time", "There before dragon or Baron"), "vision": ("Wards well", "Vision score a minute"), "pinks": ("Buys control wards", "Control wards a game"),
 }
 
 
@@ -83,23 +83,26 @@ def strengths(past: list, p: dict | None, pro: dict, seat: int, goals: tuple[str
     if taken & {"deaths15", "deaths"}:
         taken |= {"deaths15", "deaths"}
 
-    def add(k: str, title: str, text: str) -> None:
+    def add(k: str, title: str, more: str, you: float, them: str, closest: bool = False) -> None:
         if k not in taken and len(well) < MOST:
-            well.append({"title": title, "text": text})
+            well.append({"title": title, "note": WORDS[k][1] + more, "you": shown(k, you), "them": them, "closest": closest})
             taken.update(("deaths15", "deaths") if k in ("deaths15", "deaths") else (k,))
 
-    best, shown = sorted(p["gap"], key=lambda k: -p["gap"][k]), lambda k, v: SHOWN[k][1].format(v)
+    def shown(k: str, v: float) -> str:
+        return SHOWN[k][1].format(v)
+
+    best = sorted(p["gap"], key=lambda k: -p["gap"][k])
     for k in best:
         if p["gap"][k] >= 0:
-            add(k, WORDS[k][0], f"{WORDS[k][1].format(shown(k, p['mean'][k]))}, pro average {shown(k, pro['mean'][k])}")
+            add(k, WORDS[k][0], "", p["mean"][k], f"pros {shown(k, pro['mean'][k])}")
     beats = ahead(past, p["name"], seat, p["seat"])
     for k in sorted(beats, key=lambda k: -beats[k][0]):
         _, mine, theirs, n = beats[k]
-        add(k, WORDS[k][0], f"{WORDS[k][1].format(shown(k, mine))}, opponents in that role {shown(k, theirs)}, over {n} games")
+        add(k, WORDS[k][0], f", over {n} games", mine, f"opponents {shown(k, theirs)}")
     for k, (way, now, old) in moved.items():
         if way > 0:
-            add(k, f"Getting better: {SHOWN[k][0][0].lower() if k != 'cs15' and k != 'cs_late' else 'C'}{SHOWN[k][0][1:]}", f"{shown(k, now)} in the last {RECENT} games, {shown(k, old)} before")
+            add(k, "Getting better", f", last {RECENT} games", now, f"before {shown(k, old)}")
     for k in best:
         if len(well) < ENOUGH:
-            add(k, "Closest to pros", f"{WORDS[k][1].format(shown(k, p['mean'][k]))}, pro average {shown(k, pro['mean'][k])}")
+            add(k, "Closest to pros", "", p["mean"][k], f"pros {shown(k, pro['mean'][k])}", closest=True)
     return {"well": well, "form": form if moved else None}
