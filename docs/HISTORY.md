@@ -388,3 +388,11 @@ moves champions up or down, from the first pick on, and the reason is written ne
 
 **Fonts, the same day.** The owner liked the headline font (Anton) but not the text under it. The text is now Roboto Condensed, which shares its tall, narrow shape, one pixel larger.
 Barlow is gone.
+
+## 2026-12-27 · Entry 36: pro champion numbers don't help our drafts
+
+The owner asked for more weight on pro data in the draft, since pros are our baseline. Rule written and committed before the one run (`docs/plans/draft.md`, `pro_picks.py`).
+
+- **Failed.** How strong and how popular a champion is with pros (3,141 games from 2026) added nothing to what 20,600 games near our rank already say. Error 0.68313 with and without, range -0.00007 to +0.00008.
+- **If anything, the wrong way:** both weights were slightly negative in every block. That is too small to act on.
+- **So** the suggestions keep using games near our rank. Pros stay the yardstick for how we play: farm, deaths, vision, positions.

@@ -168,6 +168,8 @@ Asked for by the owner on 2026-12-27: give pro data more weight in the draft, be
 - **If it fails:** pro numbers may be shown next to a champion as a fact, but they don't move the order or the percentage. Each number alone is reported and decides nothing.
 - Known weakness: pro teams play around champions in ways five Gold players don't, and the pro year covers more patches than our games.
 
+**Result, 2026-12-27: failed.** The error did not move (0.68313 both ways, range -0.00007 to +0.00008). Both weights came out slightly negative in all five blocks. Pro numbers stay out of the order and the percentage.
+
 ## Steps
 
 1. Save our mastery at every pull, starting now, because it can't be recovered later.
