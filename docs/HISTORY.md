@@ -439,3 +439,12 @@ The owner chose it after the CS loop ended. Rule in `practice.json`, saved befor
   "No clear change" is therefore likely even if we get a little better. In date order it called an improvement in 2 of 14 overlapping past windows with nobody practising, so a pass does not show that practice is why.
 - **Fixed before any game counted:** the written rule said "above zero improved", which is the wrong way round for deaths. The code already had it right. The name now says "per player", because other cards count the whole team.
 - Personal goals that are already running keep counting. New ones wait until this loop ends (`docs/plans/goals.md`).
+
+## 2026-12-29 · Entry 42: team types, pairs and counters don't improve the draft percentage
+
+The download finished with 100,112 new drafts, and the test ran once by the rule written on 27 December (`docs/plans/draft.md`, `combos.py`).
+
+- **All three failed.** Team types, pairs on the same team and lane counters each lowered the error a little on our own server's 20,600 games, but every range includes no change at all.
+- **What that means:** any effect is too small to show here. The power check would have found pairs worth about 1.2 points of win chance. It was one try on Gold to Emerald drafts, so it may be optimistic.
+- **So** the suggestions and the percentage stay as they are, and the draft room does not claim that a pair or a counter wins games.
+- **Not tested yet:** whether the new games give a better champion strength. That needs its own rule first.

@@ -219,6 +219,17 @@ How it is judged:
 - Runs once, when the download is finished or stopped, on at least 50,000 new games.
 - **What it can find** (made-up winners on our real drafts, one try each): pairs worth about 1.2 points of win chance passed with 50,000 new games (barely) and with 100,000. With no effect, nothing passed.
 
+**Result, 2026-12-29: all three failed**, on 100,112 new games. Error today: 0.68313.
+
+| Question | Change in error | Range |
+|---|---|---|
+| Types | -0.00003 | -0.00028 to +0.00021 |
+| Pairs | -0.00015 | -0.00049 to +0.00019 |
+| Counters | -0.00021 | -0.00058 to +0.00015 |
+
+All three leaned the right way in every block, so something small may be there, but none could be told from luck. The share of winners named right stayed at 55.6%.
+Nothing joins the suggestions or the percentage.
+
 ## Steps
 
 1. Save our mastery at every pull, starting now, because it can't be recovered later.
