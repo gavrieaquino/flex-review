@@ -158,7 +158,7 @@ section > h2 { margin-bottom: 20px; }
 .button.play svg { width: 12px; height: 14px; }
 #theme, #update { white-space: nowrap; }
 .whys { display: flex; flex-wrap: wrap; gap: 8px; }
-.whys .button[aria-pressed=true] { background: var(--text); color: var(--bg); }
+.whys .button[aria-pressed=true], .on-tonight .button[aria-pressed=true] { background: var(--text); color: var(--bg); }
 .tally { display: grid; grid-template-columns: max-content minmax(60px, 420px) max-content; gap: 10px 16px; align-items: center; margin: 0 0 16px; }
 .tally i { display: block; height: 18px; background: var(--text); min-width: 1px; }
 @container (max-width: 480px) { .tally { grid-template-columns: max-content minmax(40px, 1fr) max-content; } }
@@ -487,6 +487,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 .room-top .result { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 14px; }
 .room-top > .balance, .room-top > .small { flex-basis: 100%; }
 .room-top .start { font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.room-top .on-tonight { flex-basis: 100%; }
 .room-top .said { color: var(--muted); }
 .room-top .said:empty { display: none; }
 .move { margin-top: 12px; }
@@ -530,6 +531,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 .arrows { flex: none; display: inline-grid; place-items: center; width: 30px; }
 .arrows .mark { width: 24px; height: 27px; margin: 0; }
 .arrows.up { color: var(--well); } .arrows.down { color: var(--bad); } .arrows.level { color: var(--muted); }
+.option .rate .with-us { color: var(--text); }
 .option-head { display: flex; gap: 12px; padding: 0 8px 6px; border-bottom: 1px solid var(--line); }
 .option-head span:first-child { flex: 1; }
 /* Green: the player knows it well. Red: they barely know it. Used for mastery only. */
@@ -542,6 +544,7 @@ h2 .why, h3 .why { vertical-align: middle; }
 .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; max-height: 420px; overflow-y: auto; margin-top: 12px; padding: 4px; }
 .all button { padding: 0; border: 0; background: none; aspect-ratio: 1; }
 .all .face { width: 100%; height: 100%; }
+.on-tonight .button:disabled { opacity: .45; cursor: default; }
 .all button:disabled { opacity: .2; cursor: default; }
 @media (hover: hover) { .option:hover .name { text-decoration: underline; text-underline-offset: 3px; } .all button:hover:not(:disabled) .face, .slot:hover { outline: 2px solid var(--text); } }
 @container (max-width: 1000px) {
@@ -660,6 +663,8 @@ const DATA = /*DATA*/null;
     pro: `The average for this role in ${PRO}, counted the same way as ours. Sources: Leaguepedia and Oracle's Elixir.`,
     habits: `Us and them: Riot's match data. Typical pro winners: the middle value among winning teams in ${PRO}.`,
     fit: `Champions the player has 50K mastery or more on come first. Then the order is win rate near our rank, moved up or down by what our other picks need: a tank, and a mix of physical and magic damage. Their picks don't change it, because matchups didn't predict wins when we tested them. Mastery is Riot's lifetime points${DATA.mastery ? ", saved on " + DATA.mastery : ""}, so an old main can still score high.`,
+    change: "Every other champion each player has 10K mastery or more on, tried one at a time in the same role. This is the biggest gain in the win chance above. It is the best of many tries, so the real gain is probably smaller. It skips the bans only if they are filled in.",
+    lineup: `${OURS}. Everyone gets the role where the five together are closest to what they usually play. Wins are not counted.`,
     draftgame: `The champions in this game, scored with ${NEAR}`,
     record: `${OURS}. Only games with the team, so other games on the champion are not counted.`,
     room: `Side, champion strength, and the role, damage and tank checks${D && D.mastery ? ", plus our own mastery," : ""} added together. Learned from ${NEAR} It names the winner about 56% of the time.${D && D.mastery ? " Adding mastery was tested on 3,377 more games and passed narrowly. A link, not proof." : " It passed on a second try."}`,
@@ -1446,6 +1451,31 @@ const DATA = /*DATA*/null;
     }).filter(o => o.cost > 0).sort((a, b) => b.cost - a.cost).slice(0, 5);
   }
 
+  /* Who plays what: the five who are on, each in the role that fits the five best by how often they play it with us. Wins are not used. */
+  function lineup(names) {
+    const people = names.map(n => room.roster.find(p => p.name === n)).filter(Boolean).slice(0, 5);
+    let best = five(), most = -Infinity;
+    const place_ = (k, seats, sum) => {
+      if (k === people.length) { if (sum > most) { most = sum; best = seats.slice(); } return; }
+      const p = people[k], all = p.roles.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < 5; i++) if (!seats[i]) { seats[i] = p.name; place_(k + 1, seats, sum + Math.log((p.roles[i] + .5) / (all + 2.5))); seats[i] = null; }
+    };
+    place_(0, five(), 0);
+    return best;
+  }
+  // The one swap that adds the most to the win chance, to a champion its player knows. The percentage itself is not touched.
+  const MATTERS = 2;  // points of win chance
+  function bestChange() {
+    const { us, them, who, blue } = table_, used = usedNow(), chance = team => chanceOf(totalOf(team, them, blue) + masteryOf(team, who)), now = chance(us);
+    let best = null;
+    us.forEach((old, i) => { for (const c of room.champs) {
+      if (used.has(c.id) || !c.seats.includes(i) || !known(playerAt(i))[c.id]) continue;
+      const gain = 100 * (chance(us.map((x, k) => k === i ? c.id : x)) - now);
+      if (!best || gain > best.gain) best = { i, from: old, to: c.id, gain };
+    } });
+    return best;
+  }
+
   // Which seat each champion usually plays, best for the team as a whole. Empty places stay empty.
   function seated(ids) {
     let best = null, most = -Infinity;
@@ -1663,7 +1693,7 @@ const DATA = /*DATA*/null;
         options.length ? h("ul", null, options.map(o => h("li", null, h("button", { type: "button", class: "option" + (p && tier(p, o.c.id) === "well" ? " well" : ""), on: { click: () => put(o.c.id) } }, portrait(o.c),
           h("span", { class: "what" }, h("span", { class: "name" }, o.c.name), ban ? h("span", { class: "small muted word wrap" }, o.about) : o.about.filter(x => !same.includes(x[1])).map(([way, text]) => h("span", { class: "small word wrap fit " + (way > 0 ? "up" : "down") }, cap(text)))),
           ban ? h("span", { class: "gain num" }, h("b", null, plus(o.gain))) : [
-            arrows(p, o.c), h("span", { class: "rate num" }, h("b", null, everyone(o.c)), p ? h("span", { class: "mastery" }, thousands(o.known) + " mastery") : null)])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
+            arrows(p, o.c), h("span", { class: "rate num" }, h("b", null, everyone(o.c)), p ? h("span", { class: "mastery" }, thousands(o.known) + " mastery") : null, p && list(p.record[o.c.id]).length ? h("span", { class: "mastery with-us" }, `${p.record[o.c.id].join("-")} with us`) : null)])))) : h("p", { class: "note" }, ban ? "Their team is full, so there is nothing left to ban." : "Nobody in this pool fits. Choose another player or find a champion below."),
         note(ban ? "Points of win chance over the usual pick. Under about 2 is too close to call." : p ? "Green: they know it well. Two arrows: they know it well and it wins a lot." : "Choose who plays it to see what they know best."),
         table_.all || options.length === 0 ? null : h("button", { type: "button", class: "button older", on: { click() { table_.all = true; drawRoom(); $("room").querySelector(".all button:not(:disabled)").focus({ preventScroll: true }); } } }, "Show all champions")],
       grid);
@@ -1687,12 +1717,27 @@ const DATA = /*DATA*/null;
           h("button", { type: "button", class: "button", "aria-expanded": String(table_.bans), on: { click(e) { table_.bans = !table_.bans; if (!table_.bans && table_.at[0].endsWith("Bans")) table_.at = ["us", 0]; drawRoom(); $("room").querySelector("[aria-expanded]").focus({ preventScroll: true }); } } }, table_.bans ? "Hide bans" : "Add bans"),
           filled && live !== "draft" ? h("button", { type: "button", class: "button", on: { click() { table_ = { ...table_, us: five(), them: five(), usBans: five(), themBans: five(), at: ["us", 0], exact: false, said: "" }; drawRoom(); } } }, "Clear") : null),
         !filled ? null : h("div", { class: "balance", "aria-hidden": "true" }, h("i", { style: { width: 100 * chanceOf(z) + "%" } })),
+        !filled && live !== "draft" ? whosOn() : null,
+        filled === 10 && live !== "draft" ? changeLine() : null,
         h("p", { class: "small said", role: "status" }, table_.said || (filled ? "" : "In champion select, press Alt + Print Screen, then Ctrl + V here. You can also drop a picture, or tap a role below.")),
       ...flags(us, "Us").map(x => h("p", { class: "small warn" }, bang(), x.replace("Us: ", "Our team: "))),
         flags(them, "").length ? h("p", { class: "small" }, flags(them, "Them").join(". ") + ".") : null,
       [0, 1, 2, 3, 4].some(barely) ? h("p", { class: "small warn" }, bang(), `${[0, 1, 2, 3, 4].filter(barely).map(i => `${table_.who[i]} on ${champ.get(us[i]).name}`).join(", ")}: under ${count(room.known)} mastery points.${room.mastery ? "" : " The win chance above doesn't count that."}`) : ""),
       h("div", { class: "room" + (live === "draft" ? " live" : "") }, side_("us", "Us"), picker_(), side_("them", "Them")));
     gliding(box.querySelector(".choices"), "room-side");
+  }
+  function changeLine() {
+    const x = bestChange();
+    return !x ? null : h("p", { class: "small" }, x.gain < MATTERS ? "No single pick would have changed much." : `Best single change: ${champ.get(x.to).name} instead of ${champ.get(x.from).name} in the ${SEATS[x.i].toLowerCase()} role, about ${Math.round(x.gain)} points more.`, why("change"));
+  }
+  function whosOn() {
+    const on = table_.who.filter(Boolean);
+    return h("div", { class: "on-tonight" }, h("p", { class: "small muted" }, on.length === 5 ? "Playing tonight. Tap someone to take them out." : `Playing tonight. ${5 - on.length} more to choose.`, why("lineup")),
+      h("div", { class: "pool", role: "group", "aria-label": "Playing tonight" }, room.roster.map(p => h("button", { type: "button", class: "button", "aria-pressed": String(on.includes(p.name)), disabled: on.length === 5 && !on.includes(p.name), on: { click() {
+        table_.who = lineup(on.includes(p.name) ? on.filter(n => n !== p.name) : [...on, p.name]);
+        drawRoom();
+        [...$("room").querySelectorAll(".on-tonight .pool button")].find(b => b.textContent === p.name).focus({ preventScroll: true });
+      } } }, p.name))));
   }
   function roomSection() {
     if (!room) return null;

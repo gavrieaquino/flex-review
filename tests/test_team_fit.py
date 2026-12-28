@@ -71,3 +71,38 @@ def test_the_risk_of_an_unfinished_team_matches_counting_every_finish():
     got = ask('risks([null, "jgAd", "midAd", "botAp", null])')
     assert got["damage mix"] == pytest.approx(sum(x > ROOM["mix"] for x in share) / 4)
     assert got["front line"] == pytest.approx(0.25)
+
+
+def people(**roles):
+    return {**ROOM, "side": 0, "usual": [0] * 5, "mastery": None, "roster": [{"name": n, "roles": r, "pool": {}, "low": {}} for n, r in roles.items()]}
+
+
+def helpers(code: str, room: dict):
+    page = (ROOT / "flexreview" / "team_page.html").read_text(encoding="utf-8")
+    sums = re.search(r"  function wrongness\(.*?(?=\n  const percentOf)", page, re.DOTALL).group(0)
+    who = re.search(r"  /\* Who plays what:.*?(?=\n  // Which seat each champion)", page, re.DOTALL).group(0)
+    before = f"const room = {json.dumps(room)}, champ = new Map(room.champs.map(c => [c.id, c])), five = () => [null, null, null, null, null], known = p => p ? p.pool : {{}}, chanceOf = z => 1 / (1 + Math.exp(-z));\n" \
+             "let table_ = { blue: true, us: five(), them: five(), usBans: five(), who: five() }; const usedNow = () => new Set([...table_.us, ...table_.them, ...table_.usBans].filter(Boolean)), playerAt = i => room.roster.find(p => p.name === table_.who[i]);\n"
+    out = subprocess.run(["node", "-e", f"{before}{sums}\n{who}\nconsole.log(JSON.stringify({code}))"], capture_output=True, text=True, encoding="utf-8", check=False)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+def test_the_lineup_gives_everyone_the_role_that_fits_the_five():
+    room = people(Ann=[0, 0, 30, 0, 0], Bo=[2, 0, 20, 0, 0], Cy=[0, 9, 0, 0, 0], Di=[0, 0, 0, 5, 5], Ed=[0, 0, 0, 0, 40], Flo=[0, 0, 0, 0, 0])
+    assert helpers('lineup(["Ann", "Bo", "Cy", "Di", "Ed"])', room) == ["Bo", "Cy", "Ann", "Di", "Ed"]  # two mid laners: the one who also plays top moves
+    assert helpers('lineup(["Ed", "Di", "Cy", "Bo", "Ann"])', room) == ["Bo", "Cy", "Ann", "Di", "Ed"]  # whoever was tapped first
+    assert helpers('lineup(["Ann", "Nobody"])', room) == [None, None, "Ann", None, None]
+    assert sorted(helpers('lineup(["Ann", "Flo", "Cy", "Di", "Ed"])', room)) == ["Ann", "Cy", "Di", "Ed", "Flo"]  # someone new still gets a seat
+
+
+def test_the_best_change_is_one_the_player_knows_and_is_free():
+    room = people(Ann=[0, 0, 9, 0, 0])
+    room["roster"][0]["pool"] = {"midAd": 60000}
+    team = '(table_.us = ["topTank", "jgAd", "midAp", "botAd", "supTank"], table_.them = ["topMage", "jgAp", null, "botAp", "supMage"], table_.who[2] = "Ann", '
+    got = helpers(team + "bestChange())", room)
+    assert (got["i"], got["from"], got["to"]) == (2, "midAp", "midAd")
+    assert got["gain"] < 0  # it would make the team all physical, and the page then says nothing would have changed much
+    assert helpers(team + 'table_.usBans[0] = "midAd", bestChange())', room) is None
+    room["roster"][0]["pool"] = {}
+    assert helpers(team + "bestChange())", room) is None

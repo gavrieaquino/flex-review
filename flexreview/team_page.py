@@ -229,16 +229,21 @@ def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
     champs = [{"id": c, "name": art.name(c), **{k: v[k] for k in ("power", "games", "seats", "picked", "dealt", "tank")}} for c, v in room["champs"].items()]
     pools, ids = tests.get("mastery", {}), {key_of(c["name"]): c["id"] for c in champs}
 
-    def played(p: dict) -> dict[str, int]:
-        n: Counter = Counter()
+    def record(p: dict) -> dict[str, list[int]]:
+        out: dict[str, list[int]] = {}
         for c in p["champions"]:
             if key_of(c["champ"]) in ids:
-                n[ids[key_of(c["champ"])]] += c["games"]
-        return dict(n)
+                both = out.setdefault(ids[key_of(c["champ"])], [0, 0])
+                both[0] += c["wins"]
+                both[1] += c["losses"]
+        return out
+
+    def roles(p: dict) -> list[int]:
+        return [sum(c["games"] for c in p["champions"] if c["role"] == r) for r in ROLE_NAMES]
 
     return {"champs": sorted(champs, key=lambda c: c["name"]), "side": room["side"], "usual": room["usual"], "mix": room["mix"], "checks": room["checks"], "games": room["games"],
             "until": day(dt.datetime.fromtimestamp(room["until"] / 1000)), "known": NEW, "mastery": room.get("mastery"),
-            "roster": [{"name": p["name"], "seat": ROLE_NAMES.index(p["role"]), "pool": {c: n for c, n in pools.get(p["name"], {}).items() if n >= NEW and c in room["champs"]}, "low": {c: n for c, n in pools.get(p["name"], {}).items() if 0 < n < NEW and c in room["champs"]}, "played": played(p)} for p in people]}
+            "roster": [{"name": p["name"], "seat": ROLE_NAMES.index(p["role"]), "pool": {c: n for c, n in pools.get(p["name"], {}).items() if n >= NEW and c in room["champs"]}, "low": {c: n for c, n in pools.get(p["name"], {}).items() if 0 < n < NEW and c in room["champs"]}, "record": record(p), "roles": roles(p)} for p in people]}
 
 
 def load(path: Path) -> dict:

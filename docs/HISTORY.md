@@ -404,3 +404,12 @@ The owner asked for something like Porofessor. We built the champion select part
 - `live_draft.py` reads the current champion select from the League client on the owner's PC and fills in the draft room: roles, our players, bans, picks and whose turn it is. It only reads.
 - The client's data also holds what the other team hovers before locking in. That is ignored (`docs/plans/live_draft.md`).
 - Checked by playing back a real Ranked Flex draft in 16 recorded steps. The ban phase was checked with made-up steps, because the recording started after the bans.
+
+## 2026-12-28 · Entry 38: own record, best single change and tonight's lineup
+
+Three helpers in the draft room, from the list of ideas offered to the owner. Rules in `docs/plans/draft.md`. The win chance and the order of the suggestions are unchanged.
+
+- **Own record:** each suggested pick shows the player's wins and losses on it with the stack.
+- **Best single change:** once the draft is complete, the one swap that would have added the most, to a champion that player knows. It is the best of many tries, so it leans high, and the page says so.
+- **Tonight's lineup:** tap who is playing, and each gets the role where the five together are closest to what they usually play. Wins are not used.
+- **Not tested:** whether following any of the three wins more games.

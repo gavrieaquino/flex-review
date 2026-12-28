@@ -157,6 +157,16 @@ or a finished team. The percentage itself doesn't use this. The checks passed th
 other team still has open, times how often it is picked there. Lane matchups and bans of someone's best champion are left out: neither predicted anything here or in
 the pro project.
 
+## Three helpers around the draft (2026-12-28)
+
+None of them changes the percentage or the order of the suggestions, and none is a finding.
+
+- **Own record.** Next to a suggested pick: that player's wins and losses on the champion in our games with the stack. A fact, never a reason to move a pick, because a handful of games says little.
+- **Best single change.** Once all ten picks are in and champion select is over: the one champion swap that adds the most to the win chance, in the same role, only to a champion that player has 10,000 or more
+  mastery points on, and not one already picked or banned. Under 2 points it says that no single change would have mattered much. It names the role, not the player. It is the most out of many tries, so it leans high.
+- **Tonight's lineup.** Pick who is on, and everyone gets the role where the five together are closest to what they usually play with the stack: the highest product of each player's share of games in their role, with half a game
+  added to every role. Wins are not used, so it never says who is better at a role.
+
 ## Do pro games know something about our drafts?
 
 Asked for by the owner on 2026-12-27: give pro data more weight in the draft, because pros are our baseline. Rule fixed the same day, before running it (`pro_picks.py`).
