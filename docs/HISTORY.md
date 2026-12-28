@@ -428,3 +428,14 @@ The owner asked early on what we do right and wrong in drafts. Until now the pag
 - **No draft problem stands out** in 126 games. Nearly all one damage type: 10% of our drafts, 10% for teams near our rank. No tank: 12% against 19%, not a clear difference.
 - **Clearly better than usual:** someone outside their champion's usual roles in 6% of our drafts, against 16%.
 - **So** draft shape is not where our practice time should go. This only covers the three checks that passed their test, not which champions we pick.
+
+## 2026-12-28 · Entry 41: second practice loop, deaths before 15 minutes
+
+The owner chose it after the CS loop ended. Rule in `practice.json`, saved before the first game. One verdict after the next 20 games, none before.
+
+- **The start is 2.3 deaths per player**, over the newest 40 games. Around 1.7 would be a clear improvement.
+- **The start already includes our recent progress.** The 86 games before those 40 averaged 2.7. So this asks whether we improve further, not whether this week's drop lasts.
+- **Checked on our own 126 games in random order**, 3,000 tries: with no real change it says "improved" 3.2% of the time and "worse" 2.0%. It catches a real drop of 0.3 only 22% of the time, 0.6 58% and 0.8 85%.
+  "No clear change" is therefore likely even if we get a little better. In date order it called an improvement in 2 of 14 overlapping past windows with nobody practising, so a pass does not show that practice is why.
+- **Fixed before any game counted:** the written rule said "above zero improved", which is the wrong way round for deaths. The code already had it right. The name now says "per player", because other cards count the whole team.
+- Personal goals that are already running keep counting. New ones wait until this loop ends (`docs/plans/goals.md`).

@@ -40,6 +40,12 @@ def test_fewer_deaths_counts_as_better():
             p.rows = p_rows
 
 
+def test_the_written_rule_matches_the_direction_of_the_habit(monkeypatch):
+    monkeypatch.setattr(p, "rows", lambda g, habit: [("a", 0, float(g["info"]["date"] % 3))])
+    rule = {h: p.freeze([game(d, 100) for d in range(60)], h, 1000)[0] for h in p.HABITS}
+    assert "above zero improved" in rule["cs15"]["verdict_rule"] and "below zero improved" in rule["deaths15"]["verdict_rule"]
+
+
 def test_a_different_lineup_is_not_mistaken_for_a_change():
     old = [game(d, 130 if d % 2 else 80, "abcde" if d % 2 else "vwxyz") for d in range(60)]
     rule, base = p.freeze(old, "cs15", 1000)

@@ -28,8 +28,8 @@ RULE, GAMES, BASE = ROOT / "practice.json", 20, 40
 # name, seats counted (0-4 top to support), better when: +1 higher, -1 lower, number format. Only habits that 20 games can judge.
 HABITS = {
     "cs15": ("CS at 15 minutes", (0, 1, 2, 3), 1, "{:.0f}", "Everyone but the support: push the wave in before you leave lane, and take a camp or wave on the way back."),
-    "deaths15": ("Deaths before 15 minutes", (0, 1, 2, 3, 4), -1, "{:.1f}", "Back off sooner when the enemy jungler isn't showing."),
-    "alone": ("Times caught alone", (0, 1, 2, 3, 4), -1, "{:.1f}", "Before going past your last ward, check that someone can reach you."),
+    "deaths15": ("Deaths before 15 minutes, per player", (0, 1, 2, 3, 4), -1, "{:.1f}", "Back off sooner when the enemy jungler isn't showing."),
+    "alone": ("Times caught alone, per player", (0, 1, 2, 3, 4), -1, "{:.1f}", "Before going past your last ward, check that someone can reach you."),
 }
 
 
@@ -89,7 +89,8 @@ def freeze(games: list[dict], habit: str, now: float) -> tuple[dict, dict]:
     need = 2.8 * float(np.std(base["before"], ddof=1)) * (1 / BASE + 1 / GAMES) ** 0.5
     return {"habit": habit, "name": HABITS[habit][0], "better": "higher" if HABITS[habit][2] > 0 else "lower", "started": now, "date": dt.datetime.fromtimestamp(now / 1000).strftime("%Y-%m-%d"),
             "baseline_games": BASE, "practice_games": GAMES, "now": round(base["level"], 2), "target": round(base["level"] + HABITS[habit][2] * need, 2),
-            "verdict_rule": "Welch 95% interval of the change in how far each game is from the players' own usual: above zero improved, below zero worse, otherwise no clear change",
+            "verdict_rule": "Welch 95% interval of the change in how far each game is from the players' own usual: "
+                            + ("above zero improved, below zero worse" if HABITS[habit][2] > 0 else "below zero improved, above zero worse") + ", otherwise no clear change",
             "fingerprint": hashlib.sha256(json.dumps(base, sort_keys=True).encode()).hexdigest()}, base
 
 
