@@ -29,3 +29,6 @@ Otherwise it says it could be luck. A hit goal is not proof that it wins games, 
 - A player's goal is shown only after they agree, because the whole team sees it. It starts with the owner's.
 - Everyone is compared with their own past games. Goals are never put in order of who does best.
 - Names, goals and results stay in `data/goals.json`, which git ignores.
+
+**Arrows once a goal counts (2026-12-28).** Until then the arrow is the gap to the average pro. After that it compares the share of games hit with the player's own share before, and only from 4 games on. Within 10 points
+is about level. It used to keep the pro gap, so one hit out of one game was shown in red.

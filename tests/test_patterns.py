@@ -5,7 +5,7 @@ from collections import Counter
 
 import pytest
 
-from flexreview.patterns import by_kind, clear, kept, loss_type, place, sessions, setups
+from flexreview.patterns import by_kind, clear, kept, last_week, loss_type, place, sessions, setups
 from flexreview.timeline import PITS
 from tests.test_review import game as made_up
 from tests.test_team_page import DAY, data, game
@@ -51,6 +51,11 @@ def test_a_long_break_starts_a_new_session():
     assert sessions(at) == [[0, 1, 2], [3, 4]] and sessions([]) == []
 
 
+def test_a_week_is_seven_days_up_to_the_newest_game():
+    at = [{"info": {"date": d * DAY + DAY // 2, "minutes": 30}} for d in (0, 6, 7, 13, 14, 20)]
+    assert last_week(at) == ([4, 5], [2, 3]) and last_week([]) == ([], [])
+
+
 def test_only_what_repeats_in_most_games_is_kept():
     assert [x[0] for x in kept(Counter({"a": 3, "b": 2, "c": 1}), 4)] == ["a"]
 
@@ -65,6 +70,9 @@ def test_the_recap_matches_the_games():
     assert games == before and [s["ids"] for s in p["sessions"]] == [[2, 3, 4, 5, 6], [1]]
     assert sum(x["count"] for x in p["losses"]) == d["record"]["losses"] and p["setups"] == []
     assert all(not by_id[g["id"]]["win"] for x in p["losses"] for g in x["games"])
+    week = p["week"]
+    assert (week["games"], week["wins"]) == (len(d["games"]), d["record"]["wins"]) and week["before"] == {"games": 0, "wins": 0}
+    assert not any(n in str(week) for n in ("Ann", "Sub"))  # it goes to the group chat, so nobody is named
     for s in p["sessions"]:
         assert s["wins"] == sum(by_id[i]["win"] for i in s["ids"]) and "Sub" not in {x["name"] for x in s["players"]} and len(s["watch"]) <= 3
         for w in s["watch"]:

@@ -29,3 +29,9 @@ Shown for us and pro teams (opponents were dropped the same day to keep it simpl
 - **Better than usual:** a session average at least half a usual game-to-game spread better than our games before it. It needs 2 games in the session and 10 before it.
 - **Practice goal:** the session's average, next to the start and the target. It never gives a verdict early.
 - **Three moments to rewatch:** the biggest drops in win chance, at most one per game unless the session has fewer than three games.
+
+## Weekly check-in (2026-12-28)
+
+A few lines on Home, with a button that copies them for the group chat. It covers the seven days up to the newest game: our result and the week before's, the practice number next to its target,
+one thing better than usual, one habit that was below target in more than half of the games, and the biggest drop to rewatch. It uses the session recap's rules, so nothing new is judged.
+It is about the team only: no player is named, because it is made to be shared.

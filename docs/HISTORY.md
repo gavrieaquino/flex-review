@@ -413,3 +413,10 @@ Three helpers in the draft room, from the list of ideas offered to the owner. Ru
 - **Best single change:** once the draft is complete, the one swap that would have added the most, to a champion that player knows. It is the best of many tries, so it leans high, and the page says so.
 - **Tonight's lineup:** tap who is playing, and each gets the role where the five together are closest to what they usually play. Wins are not used.
 - **Not tested:** whether following any of the three wins more games.
+
+## 2026-12-28 · Entry 39: the first practice verdict, and a weekly check-in
+
+- **First practice loop finished: no clear change.** Over 20 games CS at 15 minutes was 2.3 higher than our usual, with a range of -1.7 to +6.3. The rule was fixed on 23 December, before the games. It may have helped a
+  little or not at all, and 20 games can't tell. The owner chooses what to practise next.
+- **Our week:** a few lines on Home, and a button that copies them for the group chat. Seven days up to the newest game, about the team only. Rules in `docs/plans/patterns.md`.
+- **Fixed:** once a personal goal started counting, its arrow still showed the gap to pros, so one hit out of one was red. It now compares with the player's own past, from 4 games on (`docs/plans/goals.md`).

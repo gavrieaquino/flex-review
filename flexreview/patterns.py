@@ -164,9 +164,28 @@ def recap(run: list[int], prepared: list[dict], pages: list[dict], nums: list[di
             "watch": [{"id": pages[i]["id"], "swing": next(j for j, y in enumerate(prepared[i]["swings"]) if y is x), "at": clock(x["start"]), "title": x["title"], "before": round(x["before"]), "after": round(x["after"])} for _, i, x in chosen]}
 
 
+def last_week(prepared: list[dict]) -> tuple[list[int], list[int]]:
+    """The games of the seven days up to the newest one, and those of the seven days before that."""
+    if not prepared:
+        return [], []
+    days = [dt.datetime.fromtimestamp(d["info"]["date"] / 1000).date() for d in prepared]
+    ago = [(days[-1] - x).days for x in days]
+    return [i for i, a in enumerate(ago) if a < 7], [i for i, a in enumerate(ago) if 7 <= a < 14]
+
+
+def week_data(prepared: list[dict], pages: list[dict], nums: list[dict], practice: dict | None) -> dict | None:
+    """The weekly check-in: about the team only, because it is made to be pasted in the group chat."""
+    now, before = last_week(prepared)
+    if not now:
+        return None
+    r = recap(now, prepared, pages, nums, practice["habit"] if practice else None)
+    return {"from": pages[now[0]]["when"], "to": pages[now[-1]]["when"], "games": len(now), "wins": r["wins"], "before": {"games": len(before), "wins": sum(pages[i]["win"] for i in before)},
+            "goal": practice["format"].format(r["goal"]) if practice and r["goal"] is not None else None, "habit": next(iter(r["habits"]), None), "better": next((b for b in r["better"] if not (practice and b["label"] == BETTER.get(practice["habit"], ("",))[0])), None), "watch": next(iter(r["watch"]), None)}
+
+
 def collect(prepared: list[dict], pages: list[dict], pro: dict | None, practice: dict | None) -> dict:
     nums = [team_numbers(d) for d in prepared]
     past = [recap(r, prepared, pages, nums, practice["habit"] if practice else None) for r in sessions(prepared)][::-1]
     for s in past:
         s["goal"] = practice["format"].format(s["goal"]) if s["goal"] is not None else None
-    return {"losses": how_we_lose(prepared), "setups": setup_data(prepared, pro) if pro else [], "sessions": past}
+    return {"losses": how_we_lose(prepared), "setups": setup_data(prepared, pro) if pro else [], "sessions": past, "week": week_data(prepared, pages, nums, practice)}

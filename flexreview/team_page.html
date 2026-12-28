@@ -135,6 +135,7 @@ section > h2 { margin-bottom: 20px; }
 .steps.aim i.missed { align-self: end; height: 5px; border: 0; background: var(--bad); }
 .aims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px 40px; }
 .aims h3 a { display: inline-block; padding: 10px 0; }
+.aims .fact + .fact { margin-top: 24px; }
 .aims .stack + .stack { margin-top: 24px; }
 /* Home for one player: a shorter picture, their name, then what to work on next to what goes well. */
 .hero-foot.mine { flex-direction: row; justify-content: space-between; align-items: center; min-height: 0; margin: 0; padding-top: 20px; }
@@ -487,6 +488,9 @@ h2 .why, h3 .why { vertical-align: middle; }
 .room-top .result { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 14px; }
 .room-top > .balance, .room-top > .small { flex-basis: 100%; }
 .room-top .start { font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.week { margin: 16px 0; } .week > div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+.week dt { flex: 0 0 200px; color: var(--muted); } .week dd { flex: 1 1 240px; margin: 0; }
+.week-foot { display: flex; flex-wrap: wrap; gap: 12px; }
 .room-top .on-tonight { flex-basis: 100%; }
 .room-top .said { color: var(--muted); }
 .room-top .said:empty { display: none; }
@@ -663,6 +667,7 @@ const DATA = /*DATA*/null;
     pro: `The average for this role in ${PRO}, counted the same way as ours. Sources: Leaguepedia and Oracle's Elixir.`,
     habits: `Us and them: Riot's match data. Typical pro winners: the middle value among winning teams in ${PRO}.`,
     fit: `Champions the player has 50K mastery or more on come first. Then the order is win rate near our rank, moved up or down by what our other picks need: a tank, and a mix of physical and magic damage. Their picks don't change it, because matchups didn't predict wins when we tested them. Mastery is Riot's lifetime points${DATA.mastery ? ", saved on " + DATA.mastery : ""}, so an old main can still score high.`,
+    week: `${OURS}, from the seven days up to our newest game. "Kept coming up" is a habit below target in more than half of the games. "Better than usual" is compared with all our earlier games. A week is a small sample.`,
     change: "Every other champion each player has 10K mastery or more on, tried one at a time in the same role. This is the biggest gain in the win chance above. It is the best of many tries, so the real gain is probably smaller. It skips the bans only if they are filled in.",
     lineup: `${OURS}. Everyone gets the role where the five together are closest to what they usually play. Wins are not counted.`,
     draftgame: `The champions in this game, scored with ${NEAR}`,
@@ -850,18 +855,24 @@ const DATA = /*DATA*/null;
     return h("div", { class: "practice" },
       h("div", null, h("dl", { class: "facts num" }, fact("Now", p.level == null ? p.start : p.level, "now"), fact("Start", p.start), fact("Target", p.target)),
         h("div", { class: "steps", role: "img", "aria-label": `${show(p.played)} of ${show(p.of)} games played` }, Array.from({ length: of }, (_, i) => h("i", { class: i < played ? "on" : null }))),
-        h("p", { class: "small muted note" }, `${show(p.played)} of ${show(p.of)} games played`)),
-      h("div", { class: "stack" }, h("h3", null, show(p.name)), p.verdict ? h("p", null, h("strong", null, "Verdict: "), p.verdict) : null, tryLine(p.tip)));
+        h("p", { class: "small muted note" }, p.verdict ? `Finished after ${show(p.of)} games` : `${show(p.played)} of ${show(p.of)} games played`)),
+      h("div", { class: "stack" }, h("h3", null, show(p.name)), p.verdict ? h("p", null, h("strong", null, `Verdict: ${show(p.verdict)}. `), show(p.sentence).split(". ").slice(1).join(". ")) : null, tryLine(p.tip)));
   }
 
   /* Goals: up to three each, only for players who agreed to show theirs. A game's result is looked up by its number. */
   const aimsOf = p => list(p && p.goals).filter(a => a.now), person = name => players.find(p => p.name === name);
   const aimsIn = (g, name) => list((person(name) || {}).goals).flatMap(a => a.done.filter(d => d.id === g.id).map(d => ({ ...d, title: a.title })));
   const waits = a => `Starts in ${plural(a.waiting, "game")}, after our team practice.`;
+  // Before a goal starts, its arrow is the gap to pros. Once it counts, it is this player against their own past, and only from 4 games on.
+  function aimWay(a, hits, n, stat) {
+    if (!n) return stat ? Math.min(0, gap(stat)) : null;
+    const more = hits / n - a.before[0] / Math.max(1, a.before[1]);
+    return n < 4 ? null : Math.abs(more) < .1 ? 0 : Math.sign(more);
+  }
   function aimBox(a, p, tip, quiet) {
     const n = a.done.length, hits = a.done.filter(x => x.hit).length, old = `${a.before[0]} of ${a.before[1]}`, stat = list(p.stats).find(t => t.label === a.stat);
     const bars = n ? h("div", { class: "steps aim", role: "img", "aria-label": `${hits} hit and ${n - hits} missed, ${a.of - n} still to play` }, Array.from({ length: a.of }, (_, i) => h("i", { class: i >= n ? null : a.done[i].hit ? "on" : "missed" }))) : null;
-    return fact(stat ? Math.min(0, gap(stat)) : null, a.title, n ? `${plural(a.of - n, "game")} left` : a.waiting ? quiet ? null : waits(a) : `Counts from the next game as ${a.role}.`,
+    return fact(aimWay(a, hits, n, stat), a.title, n ? `${plural(a.of - n, "game")} left` : a.waiting ? quiet ? null : waits(a) : `Counts from the next game as ${a.role}.`,
       n ? `${hits} of ${n}` : old, n ? `before ${old}` : "recent games", bars, a.verdict ? h("p", null, a.verdict) : null, tip ? tryLine(a.tip) : null);
   }
   function aimSection(me) {
@@ -953,9 +964,32 @@ const DATA = /*DATA*/null;
     const me = person(memory.me);
     return [me ? myHero(me) : [hero(), players.length ? pool(null) : null],
       h("section", null, h("h2", null, me ? "What the team is practising" : "What we're practising", why("practice")), practiceBox(DATA.practice)),
+      weekSection(),
       aimSection(me),
       h("section", null, h("h2", null, "Players"), players.length ? h("ul", { class: "cards people" }, players.map(playerCard)) : h("p", { class: "muted" }, "No players yet."))].flat(Infinity).filter(Boolean);
   }
+  /* The weekly check-in: the same few lines on the page and in the group chat. About the team, never about one player. */
+  function weekLines(x) {
+    const p = DATA.practice, score = y => `${plural(y.wins, "win")}, ${plural(y.games - y.wins, "loss", "losses")}`;
+    return [["Result", score(x) + (x.before.games ? `. The week before: ${score(x.before)}` : "")],
+      x.goal != null && p ? [p.name, `${x.goal}. Target: ${p.target}`] : null,
+      x.better ? ["Better than usual", `${x.better.label}, ${x.better.now}. Usually ${x.better.usual}`] : null,
+      x.habit ? ["Kept coming up", `${x.habit.label}, in ${x.habit.count} of ${plural(x.games, "game")}`] : null].filter(Boolean);
+  }
+  function weekSection() {
+    const x = (DATA.patterns || {}).week;
+    if (!x) return null;
+    const short = t => show(t).replace(/ \d{4}$/, ""), days = x.from === x.to ? short(x.to) : `${short(x.from)} to ${short(x.to)}`, w = x.watch, g = w && games.find(y => y.id === w.id), film = w && `${w.at} ${low1(w.title)}${g ? `, ${short(g.when)}` : ""}`;
+    const text = [`Our week, ${days}`, ...weekLines(x).map(l => l.join(": ")), film ? "Rewatch: " + film : null, location.protocol === "https:" ? location.origin : null].filter(Boolean).join("\n");
+    const button = h("button", { type: "button", class: "button", on: { async click() {
+      try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch { button.textContent = "Couldn't copy"; }
+      setTimeout(() => { button.textContent = "Copy for the group chat"; }, 2000);
+    } } }, "Copy for the group chat");
+    return h("section", { id: "week" }, h("h2", null, "Our week", why("week")), h("p", { class: "muted" }, days),
+      h("dl", { class: "week" }, weekLines(x).map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))),
+      h("div", { class: "week-foot" }, film ? h("button", { type: "button", class: "button main", on: { click: () => toMoment(w.id, w.swing) } }, "Rewatch our biggest drop") : null, button));
+  }
+  const low1 = t => show(t).charAt(0).toLowerCase() + show(t).slice(1);
   function drawHome() {
     $("view-overview").replaceChildren(...home());
     if (open && cardOf(open)) cardOf(open).setAttribute("aria-current", "true");
