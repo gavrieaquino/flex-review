@@ -167,6 +167,14 @@ None of them changes the percentage or the order of the suggestions, and none is
 - **Tonight's lineup.** Pick who is on, and everyone gets the role where the five together are closest to what they usually play with the stack: the highest product of each player's share of games in their role, with half a game
   added to every role. Wins are not used, so it never says who is better at a role.
 
+## Our drafts across all games (2026-12-28)
+
+Rule written before any count was seen (`drafts.py`). For each check that passed its test: how many of our drafts had the problem, next to how often teams near our rank have it.
+- **Marked worse or better** only if a team with the usual rate would be at least that far off less than 1.7% of the time (exact binomial, one side, 5% shared by three checks). Otherwise it counts as about usual.
+- **What it goes with** is the check's weight from the 20,600 ranked games, in points of win chance. Our own win rate with and without the problem is not shown: a few dozen games can't tell.
+- **New champions:** in how many games someone had under 10,000 mastery points on their champion. No usual number is saved for this, so it is a count and is not judged.
+- Our games share the same few players and favourite champions, so they are less independent than the sum assumes, and a mark is a little too easy to get.
+
 ## Do pro games know something about our drafts?
 
 Asked for by the owner on 2026-12-27: give pro data more weight in the draft, because pros are our baseline. Rule fixed the same day, before running it (`pro_picks.py`).

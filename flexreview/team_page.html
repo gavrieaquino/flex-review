@@ -135,6 +135,7 @@ section > h2 { margin-bottom: 20px; }
 .steps.aim i.missed { align-self: end; height: 5px; border: 0; background: var(--bad); }
 .aims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px 40px; }
 .aims h3 a { display: inline-block; padding: 10px 0; }
+.tap { display: inline-block; padding: 13px 0; }
 .aims .fact + .fact { margin-top: 24px; }
 .aims .stack + .stack { margin-top: 24px; }
 /* Home for one player: a shorter picture, their name, then what to work on next to what goes well. */
@@ -667,6 +668,7 @@ const DATA = /*DATA*/null;
     pro: `The average for this role in ${PRO}, counted the same way as ours. Sources: Leaguepedia and Oracle's Elixir.`,
     habits: `Us and them: Riot's match data. Typical pro winners: the middle value among winning teams in ${PRO}.`,
     fit: `Champions the player has 50K mastery or more on come first. Then the order is win rate near our rank, moved up or down by what our other picks need: a tank, and a mix of physical and magic damage. Their picks don't change it, because matchups didn't predict wins when we tested them. Mastery is Riot's lifetime points${DATA.mastery ? ", saved on " + DATA.mastery : ""}, so an old main can still score high.`,
+    drafts: `${OURS}, checked the same way as ${NEAR} The points come from those games, not from ours. A dash means about usual. It shows what goes with losing, not what caused it.`,
     week: `${OURS}, from the seven days up to our newest game. "Kept coming up" is a habit below target in more than half of the games. "Better than usual" is compared with all our earlier games. A week is a small sample.`,
     change: "Every other champion each player has 10K mastery or more on, tried one at a time in the same role. This is the biggest gain in the win chance above. It is the best of many tries, so the real gain is probably smaller. It skips the bans only if they are filled in.",
     lineup: `${OURS}. Everyone gets the role where the five together are closest to what they usually play. Wins are not counted.`,
@@ -1069,7 +1071,7 @@ const DATA = /*DATA*/null;
   const mainOf = role => { const p = players.find(x => x.role === role); return p && art[p.champ]; };
   function habitCard(x) {
     const v = { type: "habit", key: x.key }, a = h("a", { class: "card " + (x.value ? "habit" : "game"), href: toHash(v), on: opens(() => v) }, ...(x.value ? [
-      x.alert ? bang("Clearly worse than pros") : null, h("div", { class: "art" }, isImage(x.art) ? h("img", { src: x.art, alt: "" }) : null),
+      x.alert ? bang(x.alarm || "Clearly worse than pros") : null, h("div", { class: "art" }, isImage(x.art) ? h("img", { src: x.art, alt: "" }) : null),
       h("div", { class: "say" }, h("span", { class: "big num" + (x.alert ? " bad" : "") }, x.value), h("strong", null, x.title), h("span", { class: "small muted" }, x.label))] : [
       h("div", { class: "row" }, h("strong", null, x.title), h("span", { class: "small muted" }, x.when || "")), h("span", { class: "title big" }, x.label)]));
     habitCards.set(x.key, a);
@@ -1181,6 +1183,14 @@ const DATA = /*DATA*/null;
     const role = far && SEATS_.find(x => x[0] === top);
     habit("deaths", { title: far ? "We die on the enemy's half of the lane" : "Where we die", value: far ? far.us + "%" : null, label: far ? `of early ${role[1]} deaths, pros ${far.pro}%` : "Same places as pros", alert: Boolean(far), art: far && mainOf(top === "jng" ? "jungle" : top === "sup" ? "support" : top), body: () => [picked, words, box, from_("deaths")] });
   }
+  function draftsSection(x) {
+    const worst = x.checks.find(c => c.way < 0), short = t => t.charAt(0).toLowerCase() + t.slice(1);
+    habit("drafts", { title: "Our drafts", ...(worst ? { value: `${worst.share}%`, label: `${short(worst.title)}. Usually ${worst.usual}%`, alert: true } : { label: "No clear problem" }), alarm: "Clearly more often than usual", art: mainOf("support"), body: () => [
+      h("p", null, worst ? "How often each draft problem happens to us, next to teams near our rank." : "None of these happens to us clearly more often than to other teams near our rank."),
+      h("div", { class: "aims" }, x.checks.map(c => h("div", null, fact(c.way, c.title, `Goes with about ${c.points} points less win chance`, `${c.share}%`, `usually ${c.usual}%`,
+        c.latest.length ? h("p", { class: "small" }, "Latest: ", c.latest.map((id, i) => { const g = games.find(y => y.id === id); return g ? [i ? ", " : "", toGame(id, "tap", show(g.when).replace(/ \d{4}$/, ""))] : null; })) : null)))),
+      x.new.games ? h("p", null, `In ${x.new.count} of ${plural(x.new.games, "game")} someone had under ${count(x.new.under)} mastery on their champion.`) : null, from_("drafts")] });
+  }
   function patternSections() {
     const d = DATA.patterns || {}, all = list(d.sessions);
     if (!all.length) return h("section", null, h("h2", null, "Habits"), h("p", { class: "muted" }, "No games yet."));
@@ -1188,6 +1198,7 @@ const DATA = /*DATA*/null;
     if (d.deaths) mapSection("deaths", d.deaths, null);
     if (list(d.setups).length) setupSection(d.setups);
     sessionSection(all);
+    if (d.drafts) draftsSection(d.drafts);
     if (DATA.wards) mapSection("wards", null, DATA.wards);
     if (DATA.tilt) tiltSection(DATA.tilt);
     if (DATA.farm) farmTestSection(DATA.farm);

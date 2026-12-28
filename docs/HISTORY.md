@@ -420,3 +420,11 @@ Three helpers in the draft room, from the list of ideas offered to the owner. Ru
   little or not at all, and 20 games can't tell. The owner chooses what to practise next.
 - **Our week:** a few lines on Home, and a button that copies them for the group chat. Seven days up to the newest game, about the team only. Rules in `docs/plans/patterns.md`.
 - **Fixed:** once a personal goal started counting, its arrow still showed the gap to pros, so one hit out of one was red. It now compares with the player's own past, from 4 games on (`docs/plans/goals.md`).
+
+## 2026-12-28 · Entry 40: our drafts across all games
+
+The owner asked early on what we do right and wrong in drafts. Until now the page only said so one game at a time. Rule in `docs/plans/draft.md`, written before the counts (`drafts.py`).
+
+- **No draft problem stands out** in 126 games. Nearly all one damage type: 10% of our drafts, 10% for teams near our rank. No tank: 12% against 19%, not a clear difference.
+- **Clearly better than usual:** someone outside their champion's usual roles in 6% of our drafts, against 16%.
+- **So** draft shape is not where our practice time should go. This only covers the three checks that passed their test, not which champions we pick.
