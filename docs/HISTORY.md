@@ -448,3 +448,12 @@ The download finished with 100,112 new drafts, and the test ran once by the rule
 - **What that means:** any effect is too small to show here. The power check would have found pairs worth about 1.2 points of win chance. It was one try on Gold to Emerald drafts, so it may be optimistic.
 - **So** the suggestions and the percentage stay as they are, and the draft room does not claim that a pair or a counter wins games.
 - **Not tested yet:** whether the new games give a better champion strength. That needs its own rule first.
+
+## 2026-12-30 · Entry 43: a 3D opening screen, and your champions on Home
+
+Both chosen by the owner, the opening screen from three live samples.
+
+- **Opening screen:** the website's password page now shows a 3D ward whose eye follows the pointer, with three headlines that change at random. The models are our own, nothing from the game's files.
+  It lives with the website, outside this repo. Strangers can load the page and its two scripts, which hold no names and no game data.
+- **Your champions:** once someone picks who they are, Home shows the five champions they have played most with the team (three on a phone) as cards that float and tilt, with their wins and losses.
+  The pictures are Riot's own loading-screen art.

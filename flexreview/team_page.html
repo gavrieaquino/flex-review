@@ -218,6 +218,18 @@ section > h2 { margin-bottom: 20px; }
   .person:hover .art img { filter: brightness(1.08); }
 }
 
+/* A player's own champions: cards that float and turn towards the pointer. The words sit nearer than the picture, which gives the depth. */
+.deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 2cqw, 28px); margin-top: 24px; padding-block: 10px; perspective: 1100px; }
+.deck a { display: block; position: relative; aspect-ratio: 308 / 500; transform-style: preserve-3d; color: #eef2fa; text-decoration: none; animation: float 7s calc(var(--i) * -1.7s) ease-in-out infinite alternate; }
+.deck a > div { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 200ms var(--curve); box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 14px 28px rgb(0 0 0 / .28); }
+.deck img, .deck a > div > .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.deck .plate { position: absolute; left: 0; right: 0; bottom: 18px; padding: 10px 12px; background: #090b11; transform: translateZ(34px) translateX(-8px); width: fit-content; max-width: 100%; }
+.deck .plate b { display: block; font: 400 clamp(1rem, 2.2cqw, 1.625rem)/1.05 var(--big); text-transform: uppercase; }
+.deck .plate i { display: block; margin-top: 4px; font-size: 1rem; font-style: normal; line-height: 1.2; color: #aab3c7; }
+@keyframes float { from { transform: translateY(-5px) rotateY(-7deg) rotateX(2deg); } to { transform: translateY(5px) rotateY(7deg) rotateX(-2deg); } }
+.deck a:is(:hover, :focus-visible) { animation-play-state: paused; z-index: 1; }
+@container (max-width: 700px) { .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .deck a:nth-child(n + 4) { display: none; } .deck .plate { padding: 7px 8px; bottom: 12px; transform: translateZ(24px) translateX(-5px); } }
+
 .face { flex: none; width: 34px; height: 34px; background: var(--line); color: var(--text); object-fit: cover; }
 span.face { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; overflow: hidden; }
 .faces { display: flex; gap: 3px; }
@@ -960,7 +972,18 @@ const DATA = /*DATA*/null;
           aims.map(a => h("li", null, aimBox(a, p, true, true))),
           tips.map(w => h("li", null, tipFact(w, p))), worse.length + aims.length + tips.length ? null : h("li", { class: "muted" }, "Nothing stood out in the numbers."))),
         h("div", null, h("h2", null, "Doing well", why("well")), well.length ? h("ul", { class: "points" }, well.map(w => h("li", null, wellFact(w)))) : h("p", { class: "muted" }, "Too few games in one role to say yet."))),
+      choosing ? null : deck(p),
       choosing ? null : homeDeaths(p)];
+  }
+  // The champions this player has played most with the team, all roles together
+  function deck(p) {
+    const got = new Map();
+    for (const c of list(p.champions)) { const x = got.get(c.champ) || { champ: c.champ, wins: 0, losses: 0 }; x.wins += c.wins; x.losses += c.losses; got.set(c.champ, x); }
+    const top = [...got.values()].sort((a, b) => b.wins + b.losses - a.wins - a.losses).slice(0, 5), v = () => ({ type: "player", name: p.name });
+    const turn = e => { if (e.pointerType !== "mouse") return; const box = e.currentTarget.getBoundingClientRect(), s = e.currentTarget.firstChild.style; s.setProperty("--ry", `${within((e.clientX - box.left) / box.width - .5, -.5, .5) * 26}deg`); s.setProperty("--rx", `${within((e.clientY - box.top) / box.height - .5, -.5, .5) * -20}deg`); };
+    const rest = e => { const s = e.currentTarget.firstChild.style; s.removeProperty("--rx"); s.removeProperty("--ry"); };
+    return top.length ? h("section", null, h("h2", null, "Your champions"), h("p", { class: "muted" }, "The ones you play most with the team, with your wins and losses."), h("div", { class: "deck" }, top.map((c, i) => h("a", { href: toHash(v()), style: { "--i": i }, on: { ...opens(v), pointermove: turn, pointerleave: rest } },
+      h("div", null, isImage(art[c.champ]) ? h("img", { src: art[c.champ], alt: "" }) : face(c.champ, true), h("div", { class: "plate" }, h("b", null, show(c.champ)), h("span", { class: "num" }, h("span", { class: "sr" }, `${plural(c.wins, "win")}, ${plural(c.losses, "loss", "losses")}`), h("i", { "aria-hidden": "true" }, `${c.wins}\u2013${c.losses}`)))))))) : null;
   }
   function home() {
     const me = person(memory.me);

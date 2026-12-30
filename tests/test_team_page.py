@@ -8,7 +8,7 @@ import pytest
 
 from flexreview import team_page
 from flexreview.game_report import prepare
-from flexreview.team_page import SLOT, collect, page
+from flexreview.team_page import SLOT, cards, collect, page
 from tests.test_review import FULL_MAP, MODEL, PRO, PROS, TYPICAL, NoArt
 from tests.test_review import game as made_up
 
@@ -65,6 +65,11 @@ def test_the_shape_is_the_one_in_the_plan():
             assert all(set(s) == {"label", "you", "pro", "usual", "shade", "far", "at", "usual_at"} for s in p["stats"])
         assert all(set(h) == {"label", "us", "them", "typical", "shade"} for h in g["habits"]) and all(set(f) == {"label", "us", "pro"} for f in g["firsts"])
     assert any(g["swings"] for g in d["games"]) and data([game(0)])["practice"] is None
+
+
+def test_large_cards_are_each_players_five_most_played():
+    champs = [{"champ": c, "games": n} for c, n in (("A", 1), ("B", 3), ("C", 4), ("D", 5), ("E", 6), ("F", 7), ("A", 3))]  # A in two roles: 4 games
+    assert cards([{"champ": "Z", "champions": champs}]) == {"Z", "A", "C", "D", "E", "F"}
 
 
 def test_faces_use_the_names_in_the_games():

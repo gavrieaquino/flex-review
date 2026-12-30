@@ -125,6 +125,17 @@ def champion_data(name: str, games: list[dict], art: Art, tests: dict) -> list[d
     return out
 
 
+def cards(people: list[dict]) -> set[str]:
+    """The champions the page shows as large cards: everyone's main, and the five each player has played most with the team."""
+    out = {p["champ"] for p in people}
+    for p in people:
+        games: Counter = Counter()
+        for c in p["champions"]:
+            games[c["champ"]] += c["games"]
+        out |= {c for c, _ in games.most_common(5)}
+    return out
+
+
 def farm_data(d: dict, facts: dict | None) -> list[dict | None]:
     """Farm against the usual for our five. CS is read at the last whole minute, gold and damage at the end."""
     fr, us, info = d["g"]["frames"], d["us"], d["info"]
@@ -218,7 +229,7 @@ def collect(games: list[dict], bench: dict, pro_map: dict, levers: dict, art: Ar
     faces = {c: f for c in sorted(champs) if (f := art.face(c))}
     star = max(done[-1]["players"], key=lambda p: p["kda"][0])["champ"] if done else None  # our player with the most kills in the newest game
     return {"made": f"{day(now)}, {now:%H:%M}", "record": {"games": len(wins), "wins": sum(wins), "losses": len(wins) - sum(wins), "last": [sum(wins[-20:]), len(wins[-20:])]},
-            "wards": tests.get("wards"), "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {p["champ"]: art.art("loading", p["champ"]) for p in people}, "splash": {p["champ"]: art.art("splash", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": {**patterns.collect(ready, done, tests.get("setup"), practice), "throws": throws.data(ready, habits.get("throws")), "deaths": deaths.data(ready, habits.get("deaths")), "drafts": drafts.data(done, tests["room"]["checks"], NEW) if tests.get("room") else None}, "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
+            "wards": tests.get("wards"), "tilt": tests.get("tilt"), "farm": tests.get("farm_test"), "streak": streak_data(tests.get("streak")), "practice": practice_data(practice), "map": art.map(), "faces": faces, "players": people, "art": {c: art.art("loading", c) for c in sorted(cards(people))}, "splash": {p["champ"]: art.art("splash", p["champ"]) for p in people}, "hero": art.art("splash", star) if star else None, "mastery": tests.get("mastery_day"), "games": done[::-1], "patterns": {**patterns.collect(ready, done, tests.get("setup"), practice), "throws": throws.data(ready, habits.get("throws")), "deaths": deaths.data(ready, habits.get("deaths")), "drafts": drafts.data(done, tests["room"]["checks"], NEW) if tests.get("room") else None}, "room": room, "pro": {"games": bench.get("games"), "even": (levers.get("games") or {}).get("check")}, "draft_note": (tests or {}).get("note", "Matchup numbers are still being tested.")}
 
 
 def room_data(tests: dict, people: list[dict], art: Art) -> dict | None:
