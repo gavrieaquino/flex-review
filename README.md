@@ -115,8 +115,7 @@ the timelines that `fetch_pro` downloads.
 
 The code is under the [MIT License](LICENSE). Champion art and the map in the samples belong to Riot Games, and the match data belongs
 to its sources, so the license doesn't cover those. The fonts Anton and Roboto Condensed are under
-the SIL Open Font License, in `flexreview/fonts`. The 3D library three.js (`flexreview/vendor`) is under the MIT License. The 3D figures
-in `flexreview/figures.js` are fan-made, but the characters belong to Riot Games.
+the SIL Open Font License, in `flexreview/fonts`.
 
 flex-review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved
 in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered

@@ -463,3 +463,10 @@ Both chosen by the owner, the opening screen from three live samples.
 - Home now shows your main champion as a low-poly 3D figure you can turn. Seven exist, one for each regular's most played champion (`flexreview/figures.js`). Anyone whose main has no figure yet gets the card.
 - They are built from simple shapes in code and are fan-made. No models were taken from the game. The page now carries the notice Riot asks of fan projects.
 - The 3D library three.js (MIT) sits inside the page and only runs when a figure is about to be seen.
+
+## 2026-12-31 · Entry 45: living splash art instead of 3D figures
+
+- The 3D figures are gone from Home. We tried more detailed ones, up to a painted and a film look, and the owner found them scary or not close enough to Riot's cinematics.
+- Your main champion is now Riot's own splash art, set gently in motion: near parts shift more than far ones, hair and cloth sway, magic glows and dust drifts.
+  The depth of each picture is traced by hand in `flexreview/living.js`, for each regular's most played champion. Anyone else's main gets the card.
+- The picture stays still for people who ask their device for less motion, and wherever WebGL is missing. The 3D library is no longer needed, so the page is smaller.

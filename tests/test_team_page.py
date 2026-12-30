@@ -274,7 +274,7 @@ def test_farm_is_only_shown_with_facts_and_never_for_the_support():
     assert all(p["farm"] is None for p in data(g)["games"][0]["players"])
 
 
-def test_the_3d_parts_are_inside_the_page_and_cannot_close_their_tags():
+def test_the_parts_are_inside_the_page_and_cannot_close_their_tags():
     folder = Path(team_page.__file__).parent
     template = (folder / "team_page.html").read_text(encoding="utf-8")
     for mark, file in team_page.PARTS.items():

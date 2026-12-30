@@ -35,7 +35,7 @@ from flexreview.team_summary import COLUMNS, aim, compare, pattern
 from flexreview.timeline import ROLES, read
 
 FONTS = "/*FONTS*/"  # where the fonts go
-PARTS = {"/*THREE*/": "vendor/three.min.js", "/*FIGURES*/": "figures.js"}  # the 3D library and our figures, as text until they are needed
+PARTS = {"/*LIVING*/": "living.js"}  # the moving splash art
 ASK = "/*ASK*/"  # where the question box goes in, from ask.js
 SLOT = "/*DATA*/null"  # where the data goes in the template
 FIRSTS = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron")

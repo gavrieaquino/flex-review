@@ -220,20 +220,20 @@ section > h2 { margin-bottom: 20px; }
 
 /* A player's own champions: cards that float and turn towards the pointer. The words sit nearer than the picture, which gives the depth. */
 .deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 2cqw, 28px); margin-top: 24px; padding-block: 10px; perspective: 1100px; }
-.deck.led { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; }
-.stage { grid-column: span 2; position: relative; height: clamp(340px, 38cqw, 480px); }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.stage canvas:active { cursor: grabbing; }
+.deck.led { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.deck.led a { aspect-ratio: auto; }
+.stage { grid-column: span 4; grid-row: span 2; position: relative; height: clamp(340px, 39cqw, 490px); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .deck .stage .plate { transform: none; bottom: 0; color: #eef2fa; pointer-events: none; }
 .deck a { display: block; position: relative; aspect-ratio: 308 / 500; transform-style: preserve-3d; color: #eef2fa; text-decoration: none; animation: float 7s calc(var(--i) * -1.7s) ease-in-out infinite alternate; }
 .deck a > div { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 200ms var(--curve); box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 14px 28px rgb(0 0 0 / .28); }
-.deck img, .deck a > div > .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.deck img, .deck a > div > .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .deck .plate { position: absolute; left: 0; right: 0; bottom: 18px; padding: 10px 12px; background: #090b11; transform: translateZ(34px) translateX(-8px); width: fit-content; max-width: 100%; }
 .deck .plate b { display: block; font: 400 clamp(1rem, 2.2cqw, 1.625rem)/1.05 var(--big); text-transform: uppercase; }
 .deck .plate i { display: block; margin-top: 4px; font-size: 1rem; font-style: normal; line-height: 1.2; color: #aab3c7; }
 @keyframes float { from { transform: translateY(-5px) rotateY(-7deg) rotateX(2deg); } to { transform: translateY(5px) rotateY(7deg) rotateX(-2deg); } }
 .deck a:is(:hover, :focus-visible) { animation-play-state: paused; z-index: 1; }
-@container (max-width: 700px) { .deck, .deck.led { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .stage { grid-column: 1 / -1; height: 400px; } .deck .stage .plate { bottom: 0; transform: none; } .deck:not(.led) a:nth-child(n + 4), .deck.led a:nth-child(n + 5) { display: none; } .deck .plate { padding: 7px 8px; bottom: 12px; transform: translateZ(24px) translateX(-5px); } }
+@container (max-width: 700px) { .deck, .deck.led { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .deck.led { grid-auto-rows: auto; } .deck.led a { aspect-ratio: 308 / 500; } .stage { grid-column: 1 / -1; grid-row: auto; height: 400px; } .deck .stage .plate { bottom: 0; transform: none; } .deck:not(.led) a:nth-child(n + 4), .deck.led a:nth-child(n + 5) { display: none; } .deck .plate { padding: 7px 8px; bottom: 12px; transform: translateZ(24px) translateX(-5px); } }
 
 .face { flex: none; width: 34px; height: 34px; background: var(--line); color: var(--text); object-fit: cover; }
 span.face { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; overflow: hidden; }
@@ -602,8 +602,9 @@ h2 .why, h3 .why { vertical-align: middle; }
   <div class="panel-body" id="panel-body"></div>
 </aside>
 
-<script type="text/plain" id="three">/*THREE*/</script>
-<script type="text/plain" id="figures">/*FIGURES*/</script>
+<script>
+/*LIVING*/
+</script>
 <script>
 "use strict";
 const DATA = /*DATA*/null;
@@ -982,58 +983,15 @@ const DATA = /*DATA*/null;
       choosing ? null : deck(p),
       choosing ? null : homeDeaths(p)];
   }
-  /* The 3D figure of a player's champion. The 3D code sits in the page as text and only runs once a figure is about to be seen. One canvas is kept and moved around. */
+  /* A player's champion as living splash art. One canvas is kept and moved around. The plain picture stays wherever it can't run. */
   let maker = null;
-  const FIGURES = () => new Set(($("figures").textContent.match(/^ {4}(?:"[^"]+"|[A-Z][A-Za-z]*)\(\) \{$/gm) || []).map(x => x.trim().replace(/\(\) \{$/, "").replaceAll('"', "")));
-  let modelled = null;
-  const hasFigure = champ => (modelled ||= FIGURES()).has(champ);
-  function studio() {
-    if (maker) return maker;
-    for (const id of ["three", "figures"]) document.head.append(Object.assign(document.createElement("script"), { textContent: $(id).textContent }));
-    const T = window.THREE, still = matchMedia("(prefers-reduced-motion: reduce)").matches, canvas = h("canvas", { role: "img" }), r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }), kit = window.figures(T);
-    r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .74; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 50), sun = new T.DirectionalLight("#fff", 2), made = new Map(), at = { turn: .3, speed: 0, x: null, look: 0, tilt: 0, lx: 0, ly: 0, t: 0, last: 0 };
-    scene.environment = kit.studio(r); sun.position.set(-2.5, 5, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 3.8, bottom: -2.5, near: 1, far: 14 }); sun.shadow.bias = -.0008; sun.shadow.normalBias = .02;
-    scene.add(sun, new T.HemisphereLight("#dfe8ff", "#1a2036", .35));
-    let now = null, seen = false, running = false;
-    function draw() {
-      now.group.rotation.y = at.turn + (still ? 0 : Math.sin(at.t * .5) * .28); now.body.position.y = still ? 0 : Math.sin(at.t * 1.8) * .012; now.head.rotation.y = at.look * .35; now.head.rotation.x = at.tilt * .18;
-      r.render(scene, cam);
-    }
-    function tick(ms) {
-      if (!seen || !canvas.isConnected || document.hidden) { running = false; return; }
-      const dt = Math.min(.05, (ms - at.last) / 1000 || 0); at.last = ms; at.t += dt; at.look += (at.lx - at.look) * Math.min(1, dt * 5); at.tilt += (at.ly - at.tilt) * Math.min(1, dt * 5);
-      if (at.x === null) { at.turn += at.speed * dt; at.speed *= Math.exp(-dt * 2.4); }
-      draw(); requestAnimationFrame(tick);
-    }
-    function wake() { if (!now) return; if (still) { if (seen) draw(); } else if (seen && !running) { running = true; requestAnimationFrame(tick); } }
-    function size() {
-      const box = canvas.parentElement && canvas.parentElement.getBoundingClientRect();
-      if (!box || !box.width || !box.height) return;
-      r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(box.width, box.height, false); cam.aspect = box.width / box.height; const far = Math.max((now ? now.high : 3) / 2 + .22, 1.45 / cam.aspect) / Math.tan(13 * Math.PI / 180) + .7, mid = (now ? now.high : 3) / 2 - .14; cam.position.set(0, mid + far * .09, far); cam.lookAt(0, mid, 0); cam.updateProjectionMatrix(); if (now) draw();
-    }
-    new ResizeObserver(size).observe(canvas); new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); }).observe(canvas); document.addEventListener("visibilitychange", wake);
-    canvas.addEventListener("pointerdown", e => { at.x = e.clientX; at.speed = 0; try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ } });
-    canvas.addEventListener("pointermove", e => {
-      const box = canvas.getBoundingClientRect();
-      if (e.pointerType === "mouse") { at.lx = within((e.clientX - box.left) / box.width * 2 - 1, -1, 1); at.ly = within((e.clientY - box.top) / box.height * 2 - .7, -1, 1); }
-      if (at.x === null) return;
-      const d = (e.clientX - at.x) / box.width * 5; at.x = e.clientX; at.turn += d; at.speed = at.speed * .7 + d * 14; if (still) draw();
-    });
-    for (const k of ["pointerup", "pointercancel"]) canvas.addEventListener(k, () => { at.x = null; });
-    canvas.addEventListener("pointerleave", () => { at.lx = at.ly = 0; });
-    return maker = { canvas, show(champ) {
-      if (!made.has(champ)) { const f = kit.make[champ](), box = new T.Box3().setFromObject(f.group); made.set(champ, { ...f, high: box.max.y - box.min.y }); }
-      if (now) scene.remove(now.group);
-      now = made.get(champ); scene.add(now.group); Object.assign(at, { turn: .3, speed: 0 }); canvas.setAttribute("aria-label", `3D figure of ${champ}. Drag to turn it.`); size(); wake();
-    } };
-  }
+  const moves = champ => living.has(champ) && isImage((DATA.splash || {})[champ]);
   function stage(c, words) {
-    const picture = isImage(art[c.champ]) ? h("img", { src: art[c.champ], alt: "", style: { "object-fit": "contain" } }) : null, box = h("div", { class: "stage" }, picture, words);
+    const src = DATA.splash[c.champ], picture = h("img", { src, alt: "", style: { "object-position": `${living.look(c.champ) * 100}% 50%` } }), box = h("div", { class: "stage" }, picture, words);
     const eye = new IntersectionObserver(x => {
       if (!x.some(y => y.isIntersecting)) return;
       eye.disconnect();
-      try { const s = studio(); box.prepend(s.canvas); s.show(c.champ); if (picture) picture.remove(); } catch { /* no 3D on this device: the picture stays */ }
+      try { maker ||= living.make(matchMedia("(prefers-reduced-motion: reduce)").matches); const m = maker; m.show(c.champ, src).then(() => { if (box.isConnected) picture.after(m.canvas); }, () => {}); } catch { /* no WebGL on this device */ }
     }, { rootMargin: "300px" });
     eye.observe(box);
     return box;
@@ -1046,8 +1004,8 @@ const DATA = /*DATA*/null;
     const turn = e => { if (e.pointerType !== "mouse") return; const box = e.currentTarget.getBoundingClientRect(), s = e.currentTarget.firstChild.style; s.setProperty("--ry", `${within((e.clientX - box.left) / box.width - .5, -.5, .5) * 26}deg`); s.setProperty("--rx", `${within((e.clientY - box.top) / box.height - .5, -.5, .5) * -20}deg`); };
     const rest = e => { const s = e.currentTarget.firstChild.style; s.removeProperty("--rx"); s.removeProperty("--ry"); };
     const plate = c => h("div", { class: "plate" }, h("b", null, show(c.champ)), h("span", { class: "num" }, h("span", { class: "sr" }, `${plural(c.wins, "win")}, ${plural(c.losses, "loss", "losses")}`), h("i", { "aria-hidden": "true" }, `${c.wins}\u2013${c.losses}`)));
-    const lead = top.find(c => hasFigure(c.champ));
-    return top.length ? h("section", null, h("h2", null, "Your champions"), h("p", { class: "muted" }, `The ones you play most with the team, with your wins and losses.${lead ? " Drag the figure to turn it." : ""}`), h("div", { class: "deck" + (lead ? " led" : "") }, lead ? stage(lead, plate(lead)) : null, top.filter(c => c !== lead).map((c, i) => h("a", { href: toHash(v()), style: { "--i": i }, on: { ...opens(v), pointermove: turn, pointerleave: rest } },
+    const lead = top.find(c => moves(c.champ));
+    return top.length ? h("section", null, h("h2", null, "Your champions"), h("p", { class: "muted" }, "The ones you play most with the team, with your wins and losses."), h("div", { class: "deck" + (lead ? " led" : "") }, lead ? stage(lead, plate(lead)) : null, top.filter(c => c !== lead).map((c, i) => h("a", { href: toHash(v()), style: { "--i": i }, on: { ...opens(v), pointermove: turn, pointerleave: rest } },
       h("div", null, isImage(art[c.champ]) ? h("img", { src: art[c.champ], alt: "" }) : face(c.champ, true), plate(c)))))) : null;
   }
   function home() {
@@ -1131,7 +1089,7 @@ const DATA = /*DATA*/null;
       h("div", { class: "view", id: "view-patterns" }, patternSections()),
       room ? h("div", { class: "view", id: "view-draft" }, roomSection()) : null,
       h("div", { class: "view", id: "view-ask" }, askSection()),
-      h("footer", { class: "small muted" }, h("p", null, "Flex review was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. The 3D figures are fan-made. Flex review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."))].flat().filter(Boolean));
+      h("footer", { class: "small muted" }, h("p", null, "Flex review was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Flex review isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."))].flat().filter(Boolean));
     drawRoom();
     gliding(page.querySelector(".filters .choices"), "choices");
     applyFilter();
