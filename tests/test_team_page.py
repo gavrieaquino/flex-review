@@ -3,6 +3,7 @@
 import copy
 import datetime as dt
 import json
+from pathlib import Path
 
 import pytest
 
@@ -271,3 +272,11 @@ def test_farm_is_only_shown_with_facts_and_never_for_the_support():
     with_facts = collect(copy.deepcopy(g), BENCH, FULL_MAP, PRO, Faces(), tests={"farm": facts})["games"][0]["players"]
     assert [p["farm"] is None for p in with_facts] == [False] * 4 + [True] and with_facts[0]["farm"]["over"] == 260 - 8 * 29 and with_facts[0]["farm"]["kind"] == "extra"
     assert all(p["farm"] is None for p in data(g)["games"][0]["players"])
+
+
+def test_the_3d_parts_are_inside_the_page_and_cannot_close_their_tags():
+    folder = Path(team_page.__file__).parent
+    template = (folder / "team_page.html").read_text(encoding="utf-8")
+    for mark, file in team_page.PARTS.items():
+        text = (folder / file).read_text(encoding="utf-8")
+        assert template.count(mark) == 1 and "</script" not in text.lower() and "<!--" not in text and SLOT not in text

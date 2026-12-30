@@ -457,3 +457,9 @@ Both chosen by the owner, the opening screen from three live samples.
   It lives with the website, outside this repo. Strangers can load the page and its two scripts, which hold no names and no game data.
 - **Your champions:** once someone picks who they are, Home shows the five champions they have played most with the team (three on a phone) as cards that float and tilt, with their wins and losses.
   The pictures are Riot's own loading-screen art.
+
+## 2026-12-30 · Entry 44: 3D figures of our main champions
+
+- Home now shows your main champion as a low-poly 3D figure you can turn. Seven exist, one for each regular's most played champion (`flexreview/figures.js`). Anyone whose main has no figure yet gets the card.
+- They are built from simple shapes in code and are fan-made. No models were taken from the game. The page now carries the notice Riot asks of fan projects.
+- The 3D library three.js (MIT) sits inside the page and only runs when a figure is about to be seen.

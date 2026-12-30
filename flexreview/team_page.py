@@ -35,6 +35,7 @@ from flexreview.team_summary import COLUMNS, aim, compare, pattern
 from flexreview.timeline import ROLES, read
 
 FONTS = "/*FONTS*/"  # where the fonts go
+PARTS = {"/*THREE*/": "vendor/three.min.js", "/*FIGURES*/": "figures.js"}  # the 3D library and our figures, as text until they are needed
 ASK = "/*ASK*/"  # where the question box goes in, from ask.js
 SLOT = "/*DATA*/null"  # where the data goes in the template
 FIRSTS = ("firstdragon", "firstherald", "firsttower", "firstmidtower", "firstbaron")
@@ -327,6 +328,8 @@ def page(data: dict, template: str) -> str:
     if SLOT not in template:
         raise ValueError(f"the template has no {SLOT} for the data to go in")
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    for mark, file in PARTS.items():
+        template = template.replace(mark, (Path(__file__).parent / file).read_text(encoding="utf-8"))
     return template.replace(FONTS, fonts()).replace(ASK, Path(__file__).with_name("ask.js").read_text(encoding="utf-8")).replace(SLOT, text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
