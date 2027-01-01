@@ -62,7 +62,7 @@ def test_the_shape_is_the_one_in_the_plan():
         for x in g["swings"]:
             assert set(x) == {"at", "good", "title", "story", "pro", "before", "after", "start", "from", "to"}
         for p in g["players"]:
-            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm", "tilt", "why"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
+            assert set(p) == {"name", "role", "champ", "kda", "gold15", "good", "work", "stats", "farm", "tilt", "why", "died"} and all(set(w) == {"title", "text", "tip"} for w in p["work"])
             assert all(set(s) == {"label", "you", "pro", "usual", "shade", "far", "at", "usual_at"} for s in p["stats"])
         assert all(set(h) == {"label", "us", "them", "typical", "shade"} for h in g["habits"]) and all(set(f) == {"label", "us", "pro"} for f in g["firsts"])
     assert any(g["swings"] for g in d["games"]) and data([game(0)])["practice"] is None

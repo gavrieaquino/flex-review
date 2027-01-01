@@ -1,6 +1,6 @@
 """Checks on which deaths a player is asked to explain, with made-up games."""
 
-from flexreview.own_deaths import code, costly, story
+from flexreview.own_deaths import code, costly, died, facts, outnumbered, story
 from tests.test_practice import game
 
 CHAMPS = ["Kayle", "Vi", "Ahri", "Jinx", "Lulu", "Darius", "Sejuani", "Zed", "Ashe", "Thresh"]
@@ -30,3 +30,16 @@ def test_the_story_only_says_what_is_in_the_data():
 
 def test_a_game_keeps_its_code():
     assert code(1766400000000) == code(1766400000000.0) != code(1766400000001) and len(code(1)) == 10
+
+
+def test_the_facts_an_answer_is_held_against():
+    g = with_deaths(300)
+    for p, (x, y) in zip(g["frames"][5], [(3000, 12000), (3500, 12000), (12000, 2000), (12000, 2000), (12000, 2000)] + [(3000, 12000)] * 5):
+        p[0], p[1] = x, y
+    f = facts(g, g["kills"][0], 0)
+    assert f == {"half": "river", "hit": 2, "mates": 1} and not outnumbered(f)
+    deep = [300, 6, 1, [7, 8], 12000.0, 12500.0]
+    assert facts(g, deep, 0) == {"half": "theirs", "hit": 3, "mates": 0} and facts(g, [300, 1, 6, [], 12000.0, 12500.0], 5)["half"] == "ours"
+    unknown = facts(g, [300, 0, 1, [], None, None], 0)
+    assert unknown == {"half": None, "hit": 0, "mates": None} and not outnumbered(unknown)
+    assert died({**g, "kills": [*g["kills"], deep]}, 0, 0) == {"n": 2, "theirs": 1, "crowd": 1} and died(g, 0, 2)["n"] == 0

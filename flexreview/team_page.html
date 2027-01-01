@@ -149,12 +149,18 @@ section > h2 { margin-bottom: 20px; }
 .lead-in { margin-bottom: 20px; }
 @container (max-width: 700px) { .hero.mine .hero-art { height: 150px; } .both { grid-template-columns: minmax(0, 1fr); } }
 .pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-/* Explain your own deaths: a still map with numbers, next to one row for each death. */
+/* Explain your own deaths: the map, next to one question at a time. */
 .own { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px 40px; }
-.own.plain-list { grid-template-columns: minmax(0, 1fr); }
 @container (max-width: 800px) { .own { grid-template-columns: minmax(0, 1fr); } }
 .own .map { max-width: 420px; }
-.own .spot { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px; background: var(--text); color: var(--bg); font-weight: 700; }
+.own .map { position: relative; }
+.own .spot { position: absolute; width: 44px; height: 44px; margin: -22px; border: 3px solid var(--bad); pointer-events: none; }
+.pin.me { outline: 3px solid var(--text); z-index: 2; }
+.aim { font: 400 clamp(1.375rem, 3cqw, 2rem)/1.2 var(--font); max-width: 30ch; }
+#why-died .stack { display: grid; gap: 16px; align-content: start; }
+#why-died .note { margin: 0; }
+#why-died h3[tabindex] { outline: none; }
+#why-died > .fact { margin-bottom: 28px; max-width: 640px; }
 .own .row { gap: 8px 16px; }
 .button.play { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .button.play svg { width: 12px; height: 14px; }
@@ -675,7 +681,7 @@ const DATA = /*DATA*/null;
   const SOURCES = {
     streak: DATA.streak ? `Ranked Flex games only, with at least ${DATA.streak.together} of our regulars on the same team. Solo/duo and remakes don't count. A loss sets it back to zero. Based on ${count(DATA.streak.games)} games up to ${DATA.streak.until}.` : "",
     well: `${OURS}. Compared with the average pro, with the opponents in the same role in the same games, or with your own earlier games. Only clear differences are shown, unless it says "closest to pros".`,
-    own: "Up to three deaths in a game, the ones where our win chance fell the most from the minute before to about two minutes later. Teammates who die in the same fight share the same drop, so it isn't all down to you. Your answers are your own opinion. They stay in this browser on this device.",
+    own: "Up to three deaths in a game, the ones where our win chance fell the most from the minute before to about two minutes later. Teammates who die in the same fight share the same drop, so it isn't all down to you. Where you died and who got the kill are exact. Teammates count as near within about two screens, at the closest whole minute, so that part can be off. Your answers are your own opinion. They stay in this browser on this device.",
     goal: `${OURS}. Each player picks up to three goals, set where they reached it about 4 times in 10 over their last 30 games in their main role. Only finished games in that role count. After 10 games it is raised, kept or changed. Ten games are few, so most changes could be luck.`,
     practice: `${OURS}. Start is our average over the 40 games before the goal was set, and now is our average since. The target was fixed at the start, as the smallest change that 20 games can show.`,
     replay: `${OURS}. Riot saves where everyone is once a minute, so the movement in between is a straight-line guess. Deaths are at their real time and place. Win chance: gold, XP, towers, dragons and Baron each minute, compared with ${PRO}.`,
@@ -932,28 +938,85 @@ const DATA = /*DATA*/null;
     return [h("h3", null, "Why you die, in your own words"), h("div", { class: "tally" }, rows.flatMap(([k, c]) => [h("span", null, WHYS[k][0]), h("i", { style: { width: 100 * c / first[1] + "%" } }), h("span", { class: "num" }, c)])),
       h("p", { class: "small muted" }, `Your last ${n} answers.${n < 10 ? " Still few, so don't read much into it." : ""}`), leads ? tryLine(WHYS[first[0]][1]) : null].filter(Boolean);
   }
-  function ownDeaths(g, name, onHome) {
-    const rows = deathsOf(g, name);
-    const spots = rows.map(d => d.place[0] == null ? null : d.place.map(v => within(v / 10, 4, 96)));
-    for (let turn = 0; turn < 20; turn++) spots.forEach((a, i) => spots.slice(i + 1).forEach(b => {  // nudge numbers apart until all can be read
-      if (!a || !b) return;
-      const dx = b[0] - a[0] || .1, dy = b[1] - a[1], far = Math.hypot(dx, dy), push = (8.5 - far) / 2;
-      if (push > 0) for (const [q, way] of [[a, -1], [b, 1]]) { q[0] = within(q[0] + way * push * dx / far, 4, 96); q[1] = within(q[1] + way * push * dy / far, 4, 96); }
-    }));
-    const marks = spots.map((q, i) => q && h("span", { class: "spot num", style: { left: q[0] + "%", top: q[1] + "%" } }, i + 1));
-    const watch = d => { const run = () => { if (playing) playing.show(d.t - 20, d.t + 10); }; if (onHome) go({ type: "game", id: g.id, who: list(g.players).findIndex(p => p.name === name) }); run(); };
-    return h("div", null, rows.length ? h("div", { class: "own" + (onHome ? "" : " plain-list") }, onHome ? h("div", { class: "map", role: "img", "aria-label": "Map with a number where each death happened." }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null, marks) : null,
-      h("ol", { class: "points" }, rows.map((d, i) => {
-        const pick = h("div", { class: "whys", role: "group", "aria-label": `Why did you die at ${d.at}?` });
-        const draw = () => { const now = answers(name, g)[d.t]; pick.replaceChildren(...Object.entries(WHYS).map(([k, [label]]) => h("button", { type: "button", class: "button", "data-why": k, "aria-pressed": String(now === k), on: { click() { answer(name, g, d.t, now === k ? null : k); draw(); pick.querySelector(`[data-why=${k}]`).focus({ preventScroll: true }); } } }, label))); };
-        draw();
-        return h("li", null, fact(d.before - d.after >= 15 ? -2 : -1, `${onHome ? i + 1 + ". " : ""}Died at ${d.at}`, `${d.text} Our win chance went from ${d.before}% to ${d.after}%.`, `\u2212${d.before - d.after}`, "win chance", g.replay ? h("button", { type: "button", class: "button play", on: { click: () => watch(d) } }, playIcon(), "Watch it") : null, pick));
-      }))) : h("p", { class: "muted" }, "None of your deaths came with a big drop in our win chance."), h("div", { "data-tally": "", class: "note" }, tally(name)));
+  // What the data says back. It can back an answer up, question it, or say it can't tell. The rules are in docs/plans/own_deaths.md.
+  const packed = d => isNum(d.mates) && d.hit > d.mates + 1;
+  function reply(key, d) {
+    const near = isNum(d.mates) ? d.mates ? `${plural(d.mates, "teammate")} near you` : "no teammate near you" : null, crowd = d.hit ? `${d.hit} of them in on the kill${near ? `, ${near}` : ""}` : "no enemy champion in on the kill", theirs = d.half === "theirs";
+    if (key === "far") return theirs ? ["The map agrees.", "You were on their half."] : d.half === "ours" ? ["The map doesn't show it.", `You were on our half${packed(d) ? `. It looks more like a bad fight: ${crowd}` : ""}.`] : ["The map can't settle it.", d.half ? "You were by the river, between the two halves." : "The place wasn't saved."];
+    if (key === "fight") return packed(d) ? ["The numbers agree.", `There were ${crowd}.`] : !d.hit || near === null ? ["We can't check this one.", `There was ${crowd}.`] : ["The numbers don't show it.", `There ${d.hit === 1 ? "was" : "were"} ${crowd}${theirs ? ". It looks more like going too far: you were on their half" : ""}.`];
+    if (key === "blind") return ["We can't check this one.", `The data doesn't show what you could see. It does show ${crowd}.`];
+    return theirs || packed(d) ? ["There may have been something.", `${theirs ? "You were on their half" : "You were outnumbered"}, with ${crowd}.`] : ["Nothing in the data says otherwise.", d.hit ? `There ${d.hit === 1 ? "was" : "were"} ${crowd}.` : ""];
+  }
+  function replyBox(key, d) { const [first, rest] = reply(key, d); return h("div", { class: "reply" }, h("p", null, h("strong", null, first), " ", rest), tryLine(WHYS[key][1])); }
+  // The four buttons. `done` runs after every tap.
+  function picker(g, name, d, done) {
+    const pick = h("div", { class: "whys", role: "group", "aria-label": `Why did you die at ${d.at}?` });
+    const draw = () => { const now = answers(name, g)[d.t]; pick.replaceChildren(...Object.entries(WHYS).map(([k, [label]]) => h("button", { type: "button", class: "button", "data-why": k, "aria-pressed": String(now === k), on: { click() { answer(name, g, d.t, now === k ? null : k); draw(); pick.querySelector(`[data-why=${k}]`).focus({ preventScroll: true }); done(); } } }, label))); };
+    draw();
+    return pick;
+  }
+  const deathFact = (d, title, ...more) => fact(d.before - d.after >= 15 ? -2 : -1, title, `${d.text} Our win chance went from ${d.before}% to ${d.after}%.`, `\u2212${d.before - d.after}`, "win chance", ...more);
+  // On a game's own page: every costly death of that game in a list
+  function ownDeaths(g, name) {
+    return h("div", null, h("ol", { class: "points" }, deathsOf(g, name).map(d => {
+      const said_ = h("div", { "aria-live": "polite" }), tell = () => { const k = answers(name, g)[d.t]; said_.replaceChildren(...(Object.hasOwn(WHYS, k || "") ? [replyBox(k, d)] : [])); };
+      tell();
+      return h("li", null, deathFact(d, `Died at ${d.at}`, g.replay ? h("button", { type: "button", class: "button play", on: { click: () => { if (playing) playing.show(d.t - 20, d.t + 10); } } }, playIcon(), "Watch it") : null, picker(g, name, d, tell), said_));
+    })), h("div", { "data-tally": "", class: "note" }, tally(name)));
+  }
+
+  /* On Home: one death at a time, from the last ten games. */
+  let asking = null, homeFilm = null;  // {name, code, at} and the small replay
+  const waiting = (name, g) => deathsOf(g, name).filter(d => !Object.hasOwn(WHYS, answers(name, g)[d.t] || "")).length;
+  // The answer given most in a game. A tie goes to the death that cost the most.
+  function mostSaid(name, g) {
+    const got = deathsOf(g, name).map(d => [answers(name, g)[d.t], d.before - d.after]).filter(([k]) => Object.hasOwn(WHYS, k || "")), n = k => got.filter(x => x[0] === k).length;
+    return got.length ? got.sort((a, b) => n(b[0]) - n(a[0]) || b[1] - a[1])[0][0] : null;
+  }
+  const CHECKS = { far: ["theirs", "Deaths on their half"], fight: ["crowd", "Deaths while outnumbered"] };
+  // Did the thing they blamed last time happen less in the newest game?
+  function since(name, mine) {
+    const g = mine[0], before = mine.slice(1).find(x => mostSaid(name, x)), key = before && mostSaid(name, before), check = key && CHECKS[key], of = x => (list(x.players).find(p => p.name === name) || {}).died;
+    if (!check || !of(g) || !of(before)) return null;
+    const now = of(g)[check[0]], then = of(before)[check[0]];
+    if (!now && !then) return null;
+    return fact(Math.sign(then - now), `${check[1]}, last game`, `You blamed "${WHYS[key][0]}" on ${show(before.when)}. One game is only a hint.`, now, `${then} that day`);
   }
   function homeDeaths(p) {
-    const g = games.find(x => plays(x, p.name)), rows = g ? deathsOf(g, p.name) : [], left = rows.filter(d => !answers(p.name, g)[d.t]).length;
-    if (left) return h("section", null, h("h2", null, "Why did you die?", why("own")), h("p", { class: "muted lead-in" }, `Your costliest deaths in "${show(g.headline)}", ${show(g.when)}. Only you see your answers.`), ownDeaths(g, p.name, true));
-    return given(p.name).length ? h("section", null, h("h2", null, "Your deaths", why("own")), h("div", { "data-tally": "" }, tally(p.name))) : null;
+    const name = p.name, mine = games.filter(x => plays(x, name)).slice(0, 10), box = h("div", null), left = () => mine.reduce((n, g) => n + waiting(name, g), 0);
+    if (!mine.some(g => deathsOf(g, name).length)) return null;
+    if (!asking || asking.name !== name || !mine.some(g => g.code === asking.code)) asking = { name, code: mine[0].code, at: Math.max(0, deathsOf(mine[0], name).findIndex(d => !answers(name, mine[0])[d.t])), done: !waiting(name, mine[0]) };
+    const begin = g => { asking = { name, code: g.code, at: Math.max(0, deathsOf(g, name).findIndex(d => !answers(name, g)[d.t])), done: false }; draw(true); };
+    function draw(moved) {
+      if (homeFilm) homeFilm.stop();
+      homeFilm = null;
+      const g = mine.find(x => x.code === asking.code), rows = deathsOf(g, name), where = h("h3", { tabindex: "-1" });
+      box.replaceChildren(...(asking.done || !rows.length ? finish(g, rows, where) : question(g, rows, where)));
+      if (moved) where.focus();
+    }
+    function question(g, rows, where) {
+      const d = rows[asking.at], last = asking.at === rows.length - 1, out = h("div", { class: "stack", "aria-live": "polite" }), spot = d.place[0] == null ? null : h("span", { class: "spot", style: { left: within(d.place[0] / 10, 4, 96) + "%", top: within(d.place[1] / 10, 4, 96) + "%" } }, h("span", { class: "sr" }, "You died here"));
+      const keep = playing, film = g.replay ? replay(g, [d.t - 20, d.t + 10]) : null;
+      playing = keep; homeFilm = film;
+      if (film) { const pin = film.nodes[0].querySelectorAll(".pin")[list(g.team).findIndex(x => x.name === name)]; if (pin) pin.classList.add("me"); }
+      const map = film ? film.nodes : [h("div", { class: "map", role: "img", "aria-label": "Map with the place you died." }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null)];
+      if (spot) map[0].append(spot);
+      const tell = () => { const k = answers(name, g)[d.t]; out.replaceChildren(...(Object.hasOwn(WHYS, k || "") ? [replyBox(k, d)] : []), h("div", { class: "whys" },
+        asking.at ? h("button", { type: "button", class: "button", on: { click() { asking.at--; draw(true); } } }, "Back") : null,
+        h("button", { type: "button", class: "button" + (k ? " main" : ""), on: { click() { if (last) asking.done = true; else asking.at++; draw(true); } } }, !k ? "Skip" : last ? "Finish" : "Next death"))); };
+      tell();
+      where.append(`Death ${asking.at + 1} of ${rows.length}`);
+      return [h("p", { class: "muted lead-in" }, `From "${show(g.headline)}", ${show(g.when)}. Only you see your answers.`), h("div", { class: "own" }, h("div", null, ...map), h("div", { class: "stack" }, where, deathFact(d, `Died at ${d.at}`), picker(g, name, d, tell), out))];
+    }
+    function finish(g, rows, where) {
+      const key = mostSaid(name, g), next = mine.find(x => waiting(name, x)), n = left();
+      where.append(!rows.length ? "No costly deaths last game" : key ? "Next game" : "No answers yet");
+      return [h("div", { class: "stack" }, where, key ? h("p", { class: "aim" }, WHYS[key][1]) : null, key && CHECKS[key] ? h("p", { class: "small muted" }, `After it, you'll see here if ${CHECKS[key][1].toLowerCase()} went down.`) : null,
+        h("div", { "data-tally": "", class: "note" }, tally(name)),
+        h("div", { class: "whys" }, next ? h("button", { type: "button", class: "button main", on: { click: () => begin(next) } }, `Answer ${plural(n, "more death")}`) : null, rows.length ? h("button", { type: "button", class: "button", on: { click() { asking = { name, code: g.code, at: 0, done: false }; draw(true); } } }, "Change my answers") : null))];
+    }
+    draw();
+    return h("section", { id: "why-died" }, h("h2", null, "Why did you die?", why("own")), since(name, mine), box);
   }
 
   function pool(me) {
@@ -1304,7 +1367,8 @@ const DATA = /*DATA*/null;
   /* Replay: everyone slides in a straight line between the places Riot saves once a minute. The chart under the map moves with it. */
   let playing = null;
   const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  function replay(g) {
+  // `clip` is a part of the game to play, from and to in seconds. Without one it plays the whole game.
+  function replay(g, clip) {
     const R = g.replay, last = R ? list(R.at).length - 1 : 0;
     playing = null;
     if (!R || last < 2) return null;
@@ -1313,7 +1377,7 @@ const DATA = /*DATA*/null;
     const paths = who.map((_, i) => [...R.at.map((f, m) => [time(m), f[2 * i], f[2 * i + 1], false]).filter(p => p[1] != null), ...R.kills.filter(k => k[2] === i && k[3] != null).map(k => [k[0], k[3], k[4], true])].sort((a, b) => a[0] - b[0]));
     const pins = who.map((c, i) => h("div", { class: "pin " + (i < 5 ? "us" : "them") }, face(c, true))), marks = h("div", { class: "marks-layer" });
     const map = h("div", { class: "map film", role: "img", "aria-label": "Map of all ten players moving through the game. What happens is written below it." }, isImage(DATA.map) ? h("img", { class: "ground", src: DATA.map, alt: "" }) : null, marks, pins);
-    const news = h("p", { class: "news" }), at = h("span", { class: "big num" }), button = h("button", { type: "button", class: "button main", on: { click: () => frame ? pause() : start(now >= R.end - 1 ? 0 : now, R.end, 50) } }, "Play");
+    const news = h("p", { class: "news" }), at = h("span", { class: "big num" }), button = h("button", { type: "button", class: "button main", on: { click: () => frame ? pause() : clip ? start(within(clip[0], 0, R.end), Math.min(clip[1], R.end), 6) : start(now >= R.end - 1 ? 0 : now, R.end, 50) } }, clip ? "Watch it" : "Play");
     const told = [...R.kills.map(k => [k[0], k[1] < 0 ? `${who[k[2]]} died` : `${who[k[1]]} killed ${who[k[2]]}`]), ...R.took.map(k => [k[0], `${k[1] ? "We" : "They"} took ${k[2]}`])].sort((a, b) => a[0] - b[0]);
     let now = 0, frame = 0, crosses = "";
     function draw(t) {
@@ -1335,7 +1399,7 @@ const DATA = /*DATA*/null;
       at.textContent = clock(now);
       if (film.follow) film.follow(minute(now));
     }
-    function pause() { cancelAnimationFrame(frame); frame = 0; button.textContent = "Play"; }
+    function pause() { cancelAnimationFrame(frame); frame = 0; button.textContent = clip ? "Watch again" : "Play"; }
     // `pace` is how many seconds of the game pass in one real second.
     function start(from, to, pace) {
       pause();
@@ -1352,10 +1416,11 @@ const DATA = /*DATA*/null;
     }
     film.minute = minute;
     film.busy = () => Boolean(frame);
+    film.stop = () => { cancelAnimationFrame(frame); frame = 0; };
     film.seek = m => { pause(); draw(m > last - 1 ? (last - 1) * 60 + (m - last + 1) * (R.end - (last - 1) * 60) : m * 60); };
     film.show = (from, to) => { $("replay").scrollIntoView({ block: "start" }); button.focus({ preventScroll: true }); from = within(from, 0, R.end); draw(from); start(from, Math.min(to, R.end), 12); };
     film.nodes = [map, h("div", { class: "film-bar" }, button, at, news)];
-    draw(0);
+    draw(clip ? clip[0] : 0);
     playing = film;
     return film;
   }
@@ -1394,7 +1459,7 @@ const DATA = /*DATA*/null;
       h("div", { class: "watch" },
         film ? fill(section(["Watch the game", why("replay")], film.nodes, graph), { id: "replay" }, []) : section(["Our win chance", why("chance")], graph),
         all.length ? section(["Big moments", why("moment")], h("ul", { class: "moments" }, all.map(o => moment(o, o === lead ? g.win && !o.x.good ? "Our biggest scare" : o.x.good ? "Our best moment" : "Cost us most" : null)))) : null),
-      person(memory.me) && deathsOf(g, memory.me).length ? section(["Why did you die?", why("own")], ownDeaths(g, memory.me, false)) : null,
+      person(memory.me) && deathsOf(g, memory.me).length ? section(["Why did you die?", why("own")], ownDeaths(g, memory.me)) : null,
       section("Players", h("p", { class: "small muted" }, "Tap a name for the details."), h("div", { class: "folds" }, ps.map((p, i) => playerRow(g, p, i === at)))),
       section("More about this game", h("div", { class: "folds" },
         fold("Draft", wrong.length ? wrong.map(c => show(c.label).toLowerCase()).join(", ") + " looked wrong" : list(d.checks).length ? "nothing looked wrong" : null, ...draft(g)),
@@ -2019,7 +2084,7 @@ const DATA = /*DATA*/null;
   // It waits while you are touching the page, watching a replay or have a draft filled in.
   let touched = Date.now(), newer = false;
   for (const e of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
-  const busy = () => Date.now() - touched < 10_000 || (playing && playing.busy()) || live === "draft" || (view === "draft" && [...table_.us, ...table_.them].some(Boolean)) || (view === "ask" && Boolean(chat.querySelector(".asked") || $("question").value));
+  const busy = () => Date.now() - touched < 10_000 || (playing && playing.busy()) || (homeFilm && homeFilm.busy()) || live === "draft" || (view === "draft" && [...table_.us, ...table_.them].some(Boolean)) || (view === "ask" && Boolean(chat.querySelector(".asked") || $("question").value));
   async function check() {
     if (!newer) { const got = await fetch("/version.txt", { cache: "no-store" }); if (!got.ok) throw new Error("no version"); newer = ![DATA.made, ""].includes((await got.text()).trim()); }
     return newer;

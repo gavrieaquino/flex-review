@@ -470,3 +470,10 @@ Both chosen by the owner, the opening screen from three live samples.
 - Your main champion is now Riot's own splash art, set gently in motion: near parts shift more than far ones, hair and cloth sway, magic glows and dust drifts.
   The depth of each picture is traced by hand in `flexreview/living.js`, for each regular's most played champion. Anyone else's main gets the card.
 - The picture stays still for people who ask their device for less motion, and wherever WebGL is missing. The 3D library is no longer needed, so the page is smaller.
+
+## 2027-01-01 · Entry 46: "Why did you die?" answers back, and Docker with MLflow
+
+- Home now asks about one death at a time, from your last ten games instead of only the last one, with the replay beside the question.
+- Each answer is held against what the data shows: whose half it was, how many of them were in on the kill and how many teammates were near. "Didn't see them" can't be checked, and the page says so. The rules are in `docs/plans/own_deaths.md`, written before looking at anyone's deaths with them.
+- It ends with one thing to try next game. If that was about going too far or a bad fight, Home later shows whether those deaths went down.
+- `docker compose up -d` opens every saved test result in MLflow, and `docker compose run --rm app` runs the tests in a clean Linux. No test was run again: `flexreview/research/runs.py` only copies results in.

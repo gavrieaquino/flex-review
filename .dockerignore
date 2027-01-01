@@ -1,0 +1,15 @@
+# Nothing goes into the image unless it is named here, so keys, names and match data can't slip in.
+*
+!flexreview
+!tests
+!docs
+!reports
+reports/*
+!reports/results
+!reports/sample
+!requirements.txt
+!pyproject.toml
+!practice.json
+!stack.example.json
+!README.md
+**/__pycache__

@@ -23,7 +23,7 @@ from flexreview import deaths, drafts, goals, patterns, streak, throws, twins
 from flexreview.farm import farm
 from flexreview.game_report import prepare
 from flexreview.moments import clock, death_runs, first_to_watch, player_lines, score, verdict
-from flexreview.own_deaths import code, costly
+from flexreview.own_deaths import code, costly, died
 from flexreview.paths import ROOT
 from flexreview.players import FEWER, SHORT, arrow_count, game_rows
 from flexreview.poster import ROLE_NAMES, Art, headline
@@ -155,7 +155,7 @@ def game_data(number: int, d: dict, bench: dict, pro_map: dict, levers: dict, dr
         stats = [{**{k: t[k] for k in ("label", "you", "pro", "usual", "shade", "far")}, "at": round(float(t["at"]), 1),
                   "usual_at": None if t["usual_at"] is None else round(float(t["usual_at"]), 1)} for t in p["table"]]
         people.append({"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "kda": [line["kills"], line["deaths"], line["assists"]], "gold15": line["gold15"],
-                       "good": p["good"], "work": [{"title": a, "text": b, "tip": c} for a, b, c in p["work"]], "stats": stats, "farm": fed[i], "tilt": death_runs(g, us + i + 1), "why": costly(g, d["wc"], us, i, champs) if info["roster"][i] else []})
+                       "good": p["good"], "work": [{"title": a, "text": b, "tip": c} for a, b, c in p["work"]], "stats": stats, "farm": fed[i], "tilt": death_runs(g, us + i + 1), "why": costly(g, d["wc"], us, i, champs) if info["roster"][i] else [], "died": died(g, us, i) if info["roster"][i] else None})
     return {"id": number, "code": code(info["date"]), "win": info["win"], "when": info["when"], "minutes": round(info["minutes"]), "headline": " ".join(headline(info["win"], d["wc"], info["minutes"])),
             "score": [list(row) for row in score(g, us == 0)],
             "team": [{"name": names[i], "role": ROLE_NAMES[i], "champ": champs[us + i], "mine": bool(info["roster"][i])} for i in range(5)], "against": champs[5 - us:][:5],

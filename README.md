@@ -73,6 +73,18 @@ games with a sub.
 
 `practice.json` holds this team's own starting numbers, not a general target. `practice start` replaces it with yours.
 
+## With Docker (optional)
+
+Everything above works without it. Docker gives you two things:
+
+```
+docker compose up -d              # every saved test result in MLflow, at http://localhost:5001
+docker compose run --rm app       # the tests, in a clean Linux
+docker compose down               # stop it, the results are kept
+```
+
+After a new test, `docker compose up -d` again adds its result. Your key, names and match data never go into the images.
+
 ## What's in the folder
 
 | Path | What it holds |

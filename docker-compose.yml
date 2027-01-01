@@ -1,0 +1,30 @@
+# docker compose up -d         results at http://localhost:5001 (this PC only)
+# docker compose run --rm app  the tests
+# docker compose down          stop it. The results are kept.
+services:
+  mlflow:
+    build: { context: ., target: mlflow }
+    image: flex-review-mlflow
+    ports: ["127.0.0.1:5001:5000"]  # 5000 is lol-autoresearch's
+    environment:
+      MLFLOW_SERVER_ALLOWED_HOSTS: "localhost:*,127.0.0.1:*,mlflow:*"
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"  # background workers for AI features we do not use, over 1 GB of memory
+    volumes: ["results:/mlflow"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  record:  # copies every saved test result in, then stops
+    image: flex-review-mlflow
+    command: ["python", "-m", "flexreview.research.runs"]
+    environment: { MLFLOW_TRACKING_URI: "http://mlflow:5000" }
+    volumes: ["./flexreview:/app/flexreview:ro", "./reports/results:/app/reports/results:ro"]
+    depends_on: { mlflow: { condition: service_healthy } }
+  app:
+    build: { context: ., target: app }
+    image: flex-review
+    profiles: ["app"]
+    volumes: ["./data:/app/data", "./reports/private:/app/reports/private"]
+volumes:
+  results:
